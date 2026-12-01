@@ -1,0 +1,29 @@
+# Changelog
+
+Repository changes, not deployment claims. Current state and verification belong in [STATE.md](STATE.md).
+
+## Unreleased
+
+### Added
+
+- Runnable Phase 1 ticket workflow with tenant-bound bootstrap credentials, PostgreSQL row-level security, audit writes and real Redis/database readiness checks.
+- React operations dashboard, demo/live separation, ticket creation/status/search, topology view, planned training view and Pages base-path build.
+- Pinned Compose/Docker builds, isolated database tests, safe project-scoped lifecycle helpers, readiness probes, live persistence smoke test and Postman collection.
+- Regression coverage for cross-tenant access, credential destinations, accessible dialogs, mutation-refresh failures, project-name overrides and sanitized gateway logs.
+
+- Ongoing screenshot evidence requirements for visible milestones and incident diagnosis/recovery, with safe storage and provenance rules.
+
+- GitHub Pages dashboard delivery requirement, with early static-build support and explicit demo/live boundaries while keeping backend services private.
+
+- Requirements and agent instructions for the Project Resolve enterprise SaaS homelab.
+- Phase 0 architecture proposal with topology, identity/tenant boundaries, local integration design, observability and incident recovery.
+- Delivery roadmap with measurable phase gates and dependency pinning requirements.
+- Twenty learner exercise specifications and separate instructor injection/validation designs.
+- Engineering competency matrix and synthetic customer discovery, implementation, RCA and portfolio templates.
+- README, ignored local-secret/runtime paths and an empty-secret `.env.example` contract.
+
+### Not yet implemented
+
+- Enterprise authentication/onboarding, customer configuration APIs, telemetry, webhook workers, fault adapters and CI.
+- Later-phase dependency/image pins and their compatibility validation.
+- Completed exercises, measured performance results and customer case studies.

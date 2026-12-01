@@ -1,0 +1,137 @@
+# Project Resolve — authoritative session state
+
+## Restart Point
+
+Screenshot requirement: use computer use yourself to capture verified visible milestones throughout development, following docs/PORTFOLIO.md. Mando explicitly authorized project-scoped navigation/viewing and screenshot capture; no repeat permission request is needed. Two reviewed browser screenshots now exist in docs/screenshots/INDEX.md. Windows computer-use node_repl was unavailable; Playwright was the disclosed fallback.
+
+Latest requirement: build toward a high-tech dashboard launchable from GitHub Pages. See the dashboard sections in PROJECT_SPEC.md and docs/ARCHITECTURE.md and the cross-phase roadmap requirement. Preserve private lab defaults; publishing and public backend exposure are not authorized.
+
+Coordination status: **Phase 1 core slice verified; ready to continue remaining Phase 1 scope**. User said Continue after the architecture and dashboard/screenshot requirements. Plan: docs/PHASE1_PLAN.md. Prior documentation-only observations below are historical.
+
+Read `AGENTS.md`, then this file, README.md, docs/VERIFICATION.md and docs/PHASE1_PLAN.md. React/FastAPI/PostgreSQL/Redis/NGINX are running locally on loopback port 8088. Dependency lockfiles, API docs, tests and screenshots exist. No CI, enterprise SSO or executed training exercises exist.
+
+1. Check `git status` on feature/phase1-core and preserve changes. No push/publication authorization exists.
+2. Reproduce `python scripts/lab.py test` (15 backend, 8 frontend tests) and `python -m unittest discover -s scripts -p test_safety.py` (2 tests) before changing behavior. Container tests are authoritative; host Node is too old for the pinned jsdom support range.
+3. Continue remaining Phase 1 scope: organization/configuration workflow and acceptance coverage, then Phase 2 Keycloak/onboarding/TLS. Bootstrap access is temporary and local-only. Do not call the entire Phase 1 complete.
+4. For the running lab use `python scripts/lab.py recover` or project-scoped rebuild; `start` deliberately refuses an occupied port. All Compose calls must pass `--project-name project-resolve`.
+5. Screenshot current verified milestones; keep raw captures ignored and reviewed copies with metadata. No training completions may be fabricated from demo tickets or smoke checks.
+
+## 2026-12-01 — Phase 1 core implementation
+
+### Delivered and verified
+
+- Branch feature/phase1-core. Implemented a React operations console with demo/live separation, search/create/update tickets, topology, training roadmap, responsive layout, accessible dialogs, and hash routing for Pages.
+- Real FastAPI ticket persistence with two server-token-bound synthetic tenants, PostgreSQL non-owner RLS role, transaction-local tenant context and audit writes. Redis/database readiness is measured; no invented operational metrics.
+- Hash-locked Python dependencies, npm lockfile, official patch+digest image pins, Compose project isolation, loopback-only web publication, random local secret setup, dry-run lifecycle helper, non-destructive recovery, Postman collection and readiness probes.
+- `python scripts/lab.py test`: backend `15 passed, 1 warning in 1.31s`; frontend `Tests 8 passed (8)`. Safety suite: `Ran 2 tests` / `OK`. Live smoke after API restart and again after recovery: `8 live smoke checks passed (including API restart persistence)`.
+- Browser demo ticket creation/update succeeded; Pages subpath build/direct navigation/refresh succeeded. Two screenshots captured, reviewed and copied to docs/screenshots with source hashes and UTC times. Screenshot assets reflect rebuilt/reloaded code.
+- Read-only review found four issues: Compose environment scope override, stale mutation refresh, Swagger CSP mismatch and query-bearing gateway logs. Added failing regressions and fixed all four. Added a separate failing/passing guard test preventing Pages-hosted bootstrap credential transmission.
+- Test database stopped; core project services remain running. Temporary static preview on 8099 stopped. No unrelated containers or host network settings changed. `.env` exists locally, is ignored, and its values were never printed.
+
+### Decisions and limitations
+
+- Ruling: continue in the explicitly requested project folder on a feature branch, preserving the initial uncommitted handoff instead of creating a sibling worktree. Risk: changes are not isolated from another agent editing this same folder; no other editor was observed.
+- Ruling: use local tenant-bound bootstrap secrets until Phase 2, never a client-selected unauthenticated tenant. Risk: bootstrap has no enterprise user identity/rotation UI, so it must remain private and temporary.
+- Ruling: Windows computer use cannot run without node_repl. Took screenshots myself with available browser tooling and labeled the fallback; exact requested Windows capture method remains unverified.
+- Ruling: temporarily disabled interactive Swagger/ReDoc rather than weaken CSP; OpenAPI JSON and Postman collection provide the contract. Risk: less convenient API exploration until local docs assets are added.
+- Deferred minor: static preview favicon 404. Dependency caveat: one Starlette httpx deprecation warning; host Node is below test-tool support range. Core container tests pass. Later-phase stack/security/license audits remain open.
+- Entire Phase 1 is not complete: customer organization/configuration APIs remain. Later phases include Keycloak, TLS, workers/webhooks, telemetry, diagnostics/fault adapters, CI and portfolio case studies.
+
+Detailed evidence: docs/VERIFICATION.md. Capture inventory: docs/screenshots/INDEX.md. No GitHub push or Pages publication performed.
+
+Final document check: `39 local documentation links verified; AGENTS.md within 150 lines`. Secret-value scan of all nonignored candidate files returned `Secret-value scan: PASS`; `.env`, artifacts, browser logs and attachment output are ignored. Final Docker inspection: API/PostgreSQL/Redis running healthy; web running with only `127.0.0.1:8088->8080/tcp` published. Memory snapshot: API 47.52 MiB, PostgreSQL 42.18 MiB, Redis 5.793 MiB, web 6.324 MiB (not a load benchmark). Local milestone commit subject: `Build tenant-isolated lab and dashboard; verify 25 tests and 8 live checks`. Confirm the commit in git log before starting new changes.
+
+## 2026-12-01 — resumed Phase 0 documentation
+
+### Dashboard direction added
+
+Computer-use authorization follow-up: Mando instructed the agent to take screenshots itself using computer use. Persisted project-scoped navigation/viewing/capture authorization in AGENTS.md and portfolio guidance. Read the computer-use SKILL.md; no application capture is available yet. Verification returned exactly `3 screenshot authorization checks passed`.
+
+Screenshot follow-up: user requested screenshots throughout development. Added milestone capture requirements to AGENTS.md, ROADMAP.md and docs/PORTFOLIO.md, including ignored raw captures, reviewed portfolio copies, timestamps/build provenance, demo/live labels, responsive views and incident before/during/after evidence. No images captured or browser control performed in this documentation update. Verification returned exactly `6 screenshot documentation checks passed`.
+
+User requested a future high-tech dashboard launchable from GitHub Pages and asked that it guide development now. Recorded static React deployment, project subpath handling, typed/configurable API access, explicitly labeled demo/live modes, private-backend connectivity constraints and release acceptance checks. No dashboard code or publication was performed. Verification: `5 dashboard requirement checks passed` (required coverage in specification, architecture, roadmap, changelog and this state file).
+
+### Deliverables
+
+- Created README, roadmap, skills matrix, changelog, `.gitignore` and `.env.example`; expanded project spec and architecture pointers.
+- Added `docs/ARCHITECTURE.md` with Mermaid topology, service/port table, tenant/RLS boundaries, OIDC/SAML direction, outbox/webhook design, diagnostics, telemetry, resource budgets and scoped recovery.
+- Added dependency-selection gate and customer discovery, proposal, implementation, troubleshooting, RCA and demo templates.
+- Designed twenty exercises in `docs/EXERCISES.md`, with separate actual-fault/repair/validation/hint specifications in `docs/INSTRUCTOR.md`. All are planned, none executed. Every exercise maps to the skills matrix.
+- Design recommends a modular FastAPI service plus worker, real Compose dependencies, and Tempo as a local trace store. No model runtime, GPU or cloud service is needed.
+
+### Environment follow-up
+
+Approved read-only host query returned exactly:
+
+```json
+{"Caption":"Microsoft Windows 11 Pro","TotalVisibleMemorySize":66926944,"FreePhysicalMemory":33565204}
+{"Name":"D","Used":2060131516416,"Free":1940636807168}
+```
+
+Memory values are KiB (about 63.8 GiB total, 32.0 GiB free); disk values are bytes (about 1.76 TiB free). These are snapshots, not capacity guarantees. Docker-specific allocation and actual stack usage remain unmeasured. This supersedes the earlier unknown RAM/disk observation below. Recheck before startup. Proposal scan returned no `status: new` matches; project `RTK.md` was absent.
+
+### Verification
+
+- PowerShell document validation returned exactly `60 documentation checks passed`: required files nonempty, AGENTS within 150 lines, R01–R20 present in order in all three catalogs, relative Markdown links resolve, Markdown has no trailing whitespace, example secret fields empty, and Restart Point present.
+- `git check-ignore --no-index` reported `.env`, `.env.local`, `secrets/example.key`, `artifacts/probe.json`, and `node_modules/example.js` ignored.
+- `.env.example` ignore probe exited 1 as expected; wrapper printed `Example environment file is not ignored`.
+- Git warns that the sandbox cannot read the global ignore file; project ignore checks still produced the results above.
+- No application suite exists; no application tests or performance measurements were run. No services were started or modified. Exact dependency pins are not selected or validated yet.
+- Read-only builder review found no material blocker to implementation planning. It identified missing Keycloak-to-database network membership; corrected with an explicit internal `identity-data` network joining Keycloak and PostgreSQL.
+- All fourteen project files are saved locally. No commit or push was made. Application implementation and the final Phase 0 design-approval gate remain open.
+
+## 2026-12-01 — inspection and interrupted setup
+
+### User intent and decisions
+
+- Full requirements are captured in `PROJECT_SPEC.md`.
+- User supplied `github.com/ArmandoSNHU/project-resolve`. No remote was configured when `git remote -v` ran; it returned no output. No push was requested or performed.
+- Proposed by the assistant, not finalized: modular FastAPI application with a separate worker and isolated Compose services; tentative localhost ingress ports 8088/8443.
+- Initial task was interrupted by requests to start Codex remote control; latest request was to create this save point.
+
+### Repository inspection
+
+- Initially only `.git` existed. No project instructions, source, state, or coordination board existed.
+- `git status --short --branch` returned `## No commits yet on master` before this save point.
+- Read `D:\AGENTS.md` as required. No `RTK.md` was found at the explicitly checked paths: `D:\RTK.md`, `D:\FDE\RTK.md`, project root, and `C:\Users\sshuser\.codex\RTK.md`. Its rules remain unavailable.
+- Proposal check under `D:\ARCHIMEDES\proposals` returned no file names or `status: new` matches. No proposal was modified. Keep work inside this project.
+
+### Observed environment
+
+| Check | Observed output/result |
+|---|---|
+| PowerShell | `5.1.26100.9818` |
+| Git | `git version 2.53.0.windows.2` |
+| Python | `Python 3.13.13` |
+| Node | `v24.14.1` |
+| npm | `11.11.0` |
+| Docker CLI | `Docker version 29.4.3, build 055a478` |
+| Compose | `Docker Compose version v5.1.3` |
+| WSL | Ubuntu-24.04 and docker-desktop running, both version 2 |
+| Proposed ports | No listeners returned for 8088, 8443, 3001, 9091, 5173 at inspection time |
+| Port conflict | `127.0.0.1:8000` was listening |
+| RAM/disk | Unknown; initial sandbox access failed, elevated mixed-format output omitted numerical fields |
+
+Docker/WSL/CIM queries initially hit sandbox permission errors. An approved read-only elevated retry confirmed the daemon and WSL status. Installed tool versions are observations, not selected project dependency pins.
+
+Unrelated containers observed, never changed: `openshorts-frontend` up with host port 5175; `openshorts-backend` healthy with host port 8010; `openshorts-renderer` restarting. Do not troubleshoot or modify them as part of this project.
+
+### Codex remote-control attempt
+
+- Installed CLI: `codex-cli 0.163.0`; help confirms experimental `remote-control start|stop|pair`.
+- PowerShell blocked `codex.ps1` under execution policy. Use `codex.cmd`; no policy changes were made.
+- Elevated start returned: `Error: start the Windows daemon from a non-elevated terminal; shared clients must not inherit administrator privileges`.
+- Sandbox start used the sandbox user's profile, spawned a daemon, then returned: `Error: Remote control is enabled on Aurora but the connection is errored.`
+- Cleanup with `codex.cmd remote-control stop` returned `Remote control stopped.`
+- User was advised to run the following in their own normal, non-administrator PowerShell window. Successful pairing/connection has NOT been verified:
+
+```powershell
+Set-Location D:\FDE\Project-Resolve
+codex.cmd remote-control start
+```
+
+### Verification and handoff
+
+No application tests exist and none were run. No services for Project Resolve were started. No dependencies or models were downloaded for the project. No commits or pushes were made. This save point contains instructions, captured requirements, and state only; Phase 0 remains incomplete.
+
+Save-point verification returned exactly `5 save-point checks passed`: three required files exist and are nonempty, STATE.md has a Restart Point, and AGENTS.md is within 150 lines. Git status lists all three as untracked. `git diff --check` returned no errors, but does not inspect untracked files. Git emitted a warning that the sandbox could not read the user's global ignore file. Files are saved on disk; there is no Git commit yet.

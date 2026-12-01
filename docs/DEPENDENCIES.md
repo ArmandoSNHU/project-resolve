@@ -1,0 +1,22 @@
+# Dependency selection and pinning gate
+
+Phase 1 exact pins are recorded in `backend/requirements.in`, hash-locked `backend/requirements.lock` and `backend/requirements-dev.lock`, `frontend/package.json`/`package-lock.json`, and `images.lock.json`. Dockerfiles and Compose use patch tags plus immutable digests. Later-phase components remain unselected; do not infer their compatibility from the core build.
+
+Registry selection on 2026-12-01: FastAPI 0.165.0, Uvicorn 0.55.0, psycopg 3.3.9, redis-py 8.2.0, pytest 9.2.0, httpx 0.29.0; React/React DOM 19.3.1, TypeScript 7.0.2, Vite 8.4.0, Vitest 5.1.2. Container runtimes: Python 3.12.16, Node 24.23.0, PostgreSQL 18.7, Redis 8.8.4 and NGINX 1.30.8. Sources: package-owned PyPI/npm records and official Docker Hub image tag/digest metadata. Complete transitive versions/hashes are in the lockfiles.
+
+Build/test compatibility is recorded in [VERIFICATION.md](VERIFICATION.md). Host Node 24.14.1 is below jsdom 31.0.1's supported minimum; use the pinned test container as authoritative. Python locks were generated under Python 3.12. Starlette currently warns that the supported httpx test transport is deprecated in favor of httpx2; tests pass, and a future dependency update should migrate that transport. No claim of a complete security/license audit is made; that remains a release gate.
+
+| Component group | Selection requirement | Required committed artifact |
+|---|---|---|
+| Python / FastAPI / validation / ORM / PostgreSQL driver / worker / OTel SDK | Supported Python minor with compatible wheels and instrumentation; use one toolchain across CI/container tests | Exact runtime image tag + digest; locked direct/transitive versions and hashes |
+| Node / React / TypeScript / build/test tools | Supported Node LTS and compatible React/toolchain peer dependencies | Exact build image tag + digest; package manifest + npm lockfile; deterministic `npm ci` |
+| PostgreSQL / Redis / NGINX / Keycloak | Supported release lines; verify Keycloak database support and proxy settings | Exact patch tags and immutable image digests in Compose |
+| Prometheus / Grafana / Loki / OTel collector / Tempo | Verify exporter/protocol/storage configuration compatibility | Exact tags/digests and checked-in configuration |
+| Fault/receiver/diagnostic tools | Local-only targets; bounded privileges; reproducible networking behavior | Locked dependencies and image digests |
+| GitHub Actions | Least-privilege permissions, no secrets on untrusted pull requests | Actions pinned to full commit SHA, with release label comments |
+
+For each selected component, record version, source release/support URL, check date, license, image platform/digest and compatibility test result. Never use `latest`, a floating major-only image tag, or an unlocked install in CI. A lockfile is not proof of compatibility: build and test the complete set.
+
+Official starting points: [Node releases](https://nodejs.org/en/about/previous-releases), [Python versions](https://devguide.python.org/versions/), [PostgreSQL support](https://www.postgresql.org/support/versioning/), [Keycloak containers](https://www.keycloak.org/server/containers), [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/), [OpenTelemetry collector](https://opentelemetry.io/docs/collector/).
+
+Upgrade through a branch with lockfile/digest diffs, migration backup/restore validation, security scan results and full test output. Retain a known-good configuration for rollback; database migrations require an explicit restore/forward-repair plan.

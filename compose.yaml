@@ -1,0 +1,117 @@
+name: project-resolve
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql://resolve_app:${APP_DB_PASSWORD:?Run local setup}@postgres:5432/resolve
+  REDIS_URL: redis://redis:6379/0
+  RESOLVE_BOOTSTRAP_ENABLED: ${RESOLVE_BOOTSTRAP_ENABLED:-false}
+  NORTHSTAR_TOKEN: ${NORTHSTAR_TOKEN:-}
+  CEDAR_TOKEN: ${CEDAR_TOKEN:-}
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    environment:
+      POSTGRES_DB: resolve
+      POSTGRES_USER: resolve_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run local setup}
+    volumes: [postgres-data:/var/lib/postgresql]
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U resolve_admin -d resolve]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+  redis:
+    image: redis:8.8.4@sha256:20ffc84326887d4d951e0d173c790f105a2daa836d1610ca126cbae27d617894
+    command: [redis-server, --maxmemory, 64mb, --maxmemory-policy, allkeys-lru, --save, '', --appendonly, 'no']
+    networks: [data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+  migrate:
+    build: {context: ., dockerfile: backend/Dockerfile, target: base}
+    command: [python, -m, resolve.migrate]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://resolve_admin:${POSTGRES_PASSWORD}@postgres:5432/resolve
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    networks: [data]
+    depends_on: {postgres: {condition: service_healthy}}
+    mem_limit: 256m
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile, target: base}
+    environment: *api-env
+    networks: [edge, data]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=8)"]
+      interval: 10s
+      timeout: 9s
+      retries: 6
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+  web:
+    build: {context: ., dockerfile: frontend/Dockerfile, target: runtime}
+    ports: ["127.0.0.1:${RESOLVE_HTTP_PORT:-8088}:8080"]
+    networks: [edge]
+    depends_on: {api: {condition: service_healthy}}
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+  postgres-test:
+    profiles: [test]
+    image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    environment:
+      POSTGRES_DB: resolve_test
+      POSTGRES_USER: resolve_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    tmpfs: [/var/lib/postgresql]
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U resolve_admin -d resolve_test]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+  migrate-test:
+    profiles: [test]
+    build: {context: ., dockerfile: backend/Dockerfile, target: base}
+    command: [python, -m, resolve.migrate]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://resolve_admin:${POSTGRES_PASSWORD}@postgres-test:5432/resolve_test
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    networks: [data]
+    depends_on: {postgres-test: {condition: service_healthy}}
+  test:
+    profiles: [test]
+    build: {context: ., dockerfile: backend/Dockerfile, target: test}
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgresql://resolve_app:${APP_DB_PASSWORD}@postgres-test:5432/resolve_test
+      RESOLVE_BOOTSTRAP_ENABLED: 'true'
+    networks: [data]
+    depends_on:
+      migrate-test: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+  frontend-test:
+    profiles: [test]
+    build: {context: ., dockerfile: frontend/Dockerfile, target: test}
+    network_mode: none
+
+networks:
+  edge: {}
+  data: {internal: true}
+volumes:
+  postgres-data: {}

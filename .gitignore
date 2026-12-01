@@ -1,0 +1,36 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+certs/
+# Runtime data and private diagnostic evidence
+data/
+backups/
+artifacts/
+*.log
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# JavaScript and generated output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+# Editor / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+.playwright-mcp/
+.codex-attachments/
