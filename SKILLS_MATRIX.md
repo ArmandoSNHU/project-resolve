@@ -27,6 +27,10 @@ This maps planned exercises to skills. **No competencies have been demonstrated 
 
 ## Role coverage
 
+### Linux evidence track
+
+The [Linux Operations guide](docs/LINUX_OPERATIONS.md) provides reproducible practice for Bash, exit codes/timeouts, Unix permissions, process/network namespaces, service discovery and least-privilege containers. Implementation test/live-probe evidence is recorded in docs/VERIFICATION.md. These agent-executed checks demonstrate repository capability; they do not certify Mando's independent exercise completion. Learner run IDs and resolution times remain unassigned until observed. VM administration, SSH, systemd and packet capture remain planned.
+
 | Target role | Relevant exercise IDs / scenario | Additional portfolio evidence |
 |---|---|---|
 | Technical Support Engineer | R05–R07, R14–R18, R20 | Ticket triage, impact/severity, hypothesis log and escalation |

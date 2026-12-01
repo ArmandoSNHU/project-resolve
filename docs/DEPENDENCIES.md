@@ -20,3 +20,6 @@ For each selected component, record version, source release/support URL, check d
 Official starting points: [Node releases](https://nodejs.org/en/about/previous-releases), [Python versions](https://devguide.python.org/versions/), [PostgreSQL support](https://www.postgresql.org/support/versioning/), [Keycloak containers](https://www.keycloak.org/server/containers), [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/), [OpenTelemetry collector](https://opentelemetry.io/docs/collector/).
 
 Upgrade through a branch with lockfile/digest diffs, migration backup/restore validation, security scan results and full test output. Retain a known-good configuration for rollback; database migrations require an explicit restore/forward-repair plan.
+
+
+Linux tools reuse the pinned Python/Bookworm base from images.lock.json; direct apt package versions are in [linux/packages.lock](../linux/packages.lock). The built image includes the full installed package inventory. Transitive apt resolution is not snapshot-locked; see [Linux dependency basis](LINUX_OPERATIONS.md) for official support sources and rebuild limitations.

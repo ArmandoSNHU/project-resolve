@@ -1,5 +1,8 @@
 # Architecture proposal
 
+Optional Linux Operations: the `tools` profile adds a one-shot, non-root Debian diagnostic container on the internal data network only. It publishes no ports and has no host mounts or lab credentials. See [Linux Operations](LINUX_OPERATIONS.md) for network vantage, command limits and evidence. This is separate from the application path and is not a full Linux VM.
+
+
 This document describes the target architecture. The Phase 1 core is now implemented locally: NGINX/React, FastAPI, PostgreSQL and Redis on loopback HTTP 8088. Identity/TLS, worker/integrations, observability and incident adapters below remain planned. Current executable interfaces are documented in [API.md](API.md), and actual results in [VERIFICATION.md](VERIFICATION.md). Requirements are in [PROJECT_SPEC.md](../PROJECT_SPEC.md).
 
 Phase 1 deviation: explicit local bootstrap tokens map to two fixed synthetic tenants until Keycloak and organization onboarding land. No client header can change membership. The runtime DB role is non-owning with transaction-local RLS context. This is an initial vertical slice, not the complete Phase 1 customer-configuration scope. Hosted dashboard builds are demo-only and refuse credential-bearing live requests; live API access currently requires the same-origin local dashboard.

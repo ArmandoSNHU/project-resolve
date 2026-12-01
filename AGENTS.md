@@ -35,6 +35,7 @@ python scripts/lab.py preflight
 python scripts/lab.py test
 python -m unittest discover -s scripts -p test_safety.py
 python scripts/smoke.py --restart
+docker compose --project-name project-resolve --profile tools run --rm --no-deps linux-tools python test_linux.py
 ```
 
 For setup/start/recovery commands see README.md. Use `--dry-run` before lifecycle side effects. All Compose commands must explicitly pass `--project-name project-resolve`; inherited environment must never select another project. Startup checks port availability; keep secrets out of command output. Tests run in a separate ephemeral PostgreSQL database.

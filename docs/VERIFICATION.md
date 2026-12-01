@@ -2,6 +2,8 @@
 
 ## Operations/security documentation follow-up
 
+See the Linux milestone section at the end for the newer layer verification. This section records the earlier documentation-only inspection.
+
 Read-only inspection on 2026-12-01 against the core implementation at `dd2e28a` produced the following results. No service restart, incident injection or application change was needed for this documentation pass. The functional suite results below are from the implementation pass, not a new suite execution.
 
 | Check | Actual output / observation |
@@ -53,3 +55,27 @@ Final inspection found API/PostgreSQL/Redis healthy and web running. One idle-me
 - Static preview emitted one favicon 404; application JS/CSS and hash-route refresh succeeded. A favicon is deferred polish.
 - Screenshot capture used the available Playwright browser tool because the Windows computer-use runtime was unavailable. See [capture provenance](screenshots/INDEX.md).
 - No enterprise SSO/TLS, customer configuration API, webhook worker, telemetry pipeline, incident injection, CI workflow, full backup-restore drill, security audit or public deployment is claimed. Phase 1 is an initial working core slice; its remaining requirements stay open.
+
+
+## Linux Operations milestone - 2026-12-01
+
+New optional tools profile verified with fresh one-shot containers after final rebuild. [Linux guide](LINUX_OPERATIONS.md), [actual report](evidence/2026-12-01-linux-report.txt), [screenshot](screenshots/2026-12-01_linux-operations.png) and [troubleshooting record](troubleshooting/linux-layer.md) preserve the commands, vantage and limitations.
+
+| Executed check | Actual result |
+|---|---|
+| Linux unittest suite | `Ran 10 tests in 0.602s` / `OK` |
+| ShellCheck on both scripts and test stub | Exit 0, no findings |
+| Dry-run / capability check | Exit 0; fixed targets listed / `capabilities=ready network_calls=0` |
+| Live DNS/TCP/HTTP from internal data network | `checks=7 failures=0`, timestamp `2026-12-01T23:21:47Z` |
+| Disposable permission deny and repair | `uid=10002 initial_mode=0`; `unreadable=confirmed`; `repair=verified mode=600 cleanup=on-exit`; exit 0 |
+| Effective runtime assertions | UID 10002, capabilities 0, no-new-privileges 1, root read-only, Docker socket absent, lab credentials absent |
+| Parsed Compose assertions | Data network only; no ports, bind mounts or credential environment; restricted user/capabilities |
+| Full backend regression | `15 passed, 1 warning in 1.43s` |
+| Full frontend regression | `Test Files 2 passed (2)`; `Tests 8 passed (8)` |
+| Safety suite | `Ran 2 tests in 0.004s` / `OK` |
+| Core HTTP smoke | `7 live smoke checks passed`; synthetic ticket retained |
+| Final core state | API/PostgreSQL/Redis healthy; web running with only `127.0.0.1:8088->8080/tcp` published |
+
+Total automated coverage is 35 cases/methods (15 backend, 8 frontend, 2 safety, 10 Linux), excluding extra unittest parameter subtests. Live probes and smoke are separate counts. The permission test validates cleanup. No dependency outage or Linux VM administration is claimed. Test database and temporary localhost report server stopped; one-shot tools containers removed themselves. Core services remained running.
+
+The initial tests failed before implementation. A subsequent failure exposed noexec PATH fall-through to real tools; this was corrected before final verification. The screenshot renders actual recorded command output, not a terminal or live dashboard. No learner credit is assigned.

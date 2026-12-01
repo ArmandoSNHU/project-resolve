@@ -4,6 +4,8 @@ This connects operational/security claims to **tests that exist**, what they act
 
 ## Run the general verification
 
+The additional [Linux layer](LINUX_OPERATIONS.md) has ten unittest methods in `linux/test_linux.py`: no-network dry-run, invalid arguments, capability probe, successful seven-check report, DNS failure continuation, TCP failure, HTTP redirects/unavailable status, HTTP client failure, permission dry-run and actual non-root deny/repair/cleanup. Network clients are mocked in these tests; live probes are separate. ShellCheck runs during the image build and can be rerun using the Linux guide. The 25-case core inventory below is unchanged; the Linux suite adds 10 methods for a total of 35 automated cases/methods, excluding parameter subtest counting and live checks.
+
 ```powershell
 Set-Location D:\FDE\Project-Resolve
 python scripts/lab.py test

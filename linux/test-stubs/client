@@ -1,0 +1,6 @@
+#!/bin/bash
+# Only selected by test_linux.py; never on the runtime PATH.
+printf '%s\n' "${0##*/} $*" >> "$CALLS"
+[[ "${FAIL_TOOL:-}" != "${0##*/}" ]] || exit 1
+[[ "${0##*/}" != curl ]] || printf '%s' "${HTTP_CODE:-200}"
+exit 0

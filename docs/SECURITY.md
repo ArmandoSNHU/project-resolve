@@ -4,6 +4,8 @@ This is the implemented local lab baseline, not a production certification or pe
 
 ## Trust boundaries
 
+The optional [Linux diagnostic container](LINUX_OPERATIONS.md) joins only the internal data network as UID 10002. It has no published ports, credentials, bind mounts or Docker socket; its root filesystem is read-only, all capabilities are dropped, no-new-privileges is set, and CPU/memory/PID/tmpfs limits apply. Its interactive shell can reach data-network services, including Redis which currently has no ACL; this is a trusted operator tool, not an untrusted-user sandbox. Fixed-target restrictions apply to the diagnostic script, not arbitrary interactive shell commands. Container isolation shares the Docker Linux kernel and is not VM isolation.
+
 The browser reaches localhost NGINX, which proxies to FastAPI. FastAPI authenticates a bootstrap token, selects the server-side tenant, and sets transaction-local PostgreSQL tenant context. PostgreSQL enforces row policies for the restricted runtime role. Redis is an internal availability dependency. Host/Docker administrators and migration credentials are trusted; this lab does not defend against an administrator controlling its containers or secrets.
 
 GitHub Pages is a future static demo delivery surface. Its demo data and UI are not a deployed backend or an authenticated remote-control channel. The client refuses bootstrap access from public origins. Publishing remains a separate action.

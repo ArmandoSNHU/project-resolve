@@ -1,0 +1,43 @@
+Project Resolve - Linux verification
+Captured UTC: 2026-12-01T23:21:45.107521+00:00
+Actual command output; agent-executed, not learner completion.
+
+bash diagnose.sh --dry-run
+exit_code=0
+dry_run=true vantage=linux-tools:data targets=api:8000,postgres:5432,redis:6379 checks=dns,tcp,http no_changes=true
+
+bash diagnose.sh --check-tools
+exit_code=0
+capabilities=ready network_calls=0
+
+bash diagnose.sh run
+exit_code=0
+checked_at=2026-12-01T23:21:47Z vantage=linux-tools:data target=project-resolve
+check=dns target=api status=PASS
+check=tcp target=api:8000 status=PASS
+check=dns target=postgres status=PASS
+check=tcp target=postgres:5432 status=PASS
+check=dns target=redis status=PASS
+check=tcp target=redis:6379 status=PASS
+check=http target=api:8000 status=PASS
+checks=7 failures=0
+
+bash permissions.sh --dry-run
+exit_code=0
+dry_run=true disposable=/tmp/resolve-permissions.XXXXXX action=create-deny-inspect-repair-verify-cleanup
+
+bash permissions.sh run
+exit_code=0
+uid=10002 initial_mode=0
+unreadable=confirmed
+repair=verified mode=600 cleanup=on-exit
+
+runtime security assertions
+exit_code=0
+PASS uid=10002 capabilities=0 no_new_privileges=1 root_read_only=true docker_socket=absent lab_credentials=absent
+
+shellcheck diagnose.sh permissions.sh test-stubs/client
+exit_code=0
+
+
+PASS Compose: data network only; no ports, bind mounts or credentials; restricted user/capabilities.

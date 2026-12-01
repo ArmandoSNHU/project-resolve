@@ -2,6 +2,8 @@
 
 ## Restart Point
 
+Coordination: **Linux Operations layer verified; preparing milestone push**. Guide: docs/LINUX_OPERATIONS.md. Plan: docs/superpowers/plans/2026-12-01-linux-operations.md. Full Linux VM, systemd/SSH and packet capture remain future work. Continue remaining Phase 1 application scope after this milestone; retain Linux tests in verification.
+
 2026-12-01 push cadence: Mando requested one step at a time with a few seconds between pushes and sensitive-information checks first. Persisted a minimum five-second interval and sequential verification in AGENTS.md. Existing milestones were already pushed; this change records the workflow preference only.
 
 Workflow documentation validation: `PASS: configured secrets and selected credential signatures absent from candidate files and local commit history; .env excluded`. `git diff --check` passed. No application behavior changed; no application tests rerun. Scan coverage is limited to known local secrets and selected credential signatures, with manual review of the two documentation changes before push.
@@ -25,6 +27,18 @@ Read `AGENTS.md`, then this file, README.md, docs/VERIFICATION.md and docs/PHASE
 3. Continue remaining Phase 1 scope: organization/configuration workflow and acceptance coverage, then Phase 2 Keycloak/onboarding/TLS. Bootstrap access is temporary and local-only. Do not call the entire Phase 1 complete.
 4. For the running lab use `python scripts/lab.py recover` or project-scoped rebuild; `start` deliberately refuses an occupied port. All Compose calls must pass `--project-name project-resolve`.
 5. Screenshot current verified milestones; keep raw captures ignored and reviewed copies with metadata. No training completions may be fabricated from demo tickets or smoke checks.
+
+
+## 2026-12-01 - Linux Operations delivery
+
+- Added the optional tools profile and non-root Debian diagnostic image. Internal data network only; no ports, credentials or host mounts; read-only root, noexec temporary filesystem, zero capabilities and resource limits.
+- Added dry-run/capability probes, seven fixed-target DNS/TCP/HTTP checks, disposable Unix permission denial/repair and ten Linux test methods. Direct package versions pinned after official Debian index inspection; transitive apt packages are not snapshot-locked.
+- Test-first: `Ran 10 tests in 0.059s` / `FAILED (failures=14)` before implementation. First implemented run exposed noexec PATH fall-through; documented the actual diagnosis and fix in docs/troubleshooting/linux-layer.md. Final: `Ran 10 tests in 0.602s` / `OK`; ShellCheck exit 0.
+- Full regression: `15 passed, 1 warning in 1.43s`; `Tests 8 passed (8)`; safety `Ran 2 tests in 0.004s` / `OK`; `7 live smoke checks passed`. Total 35 automated cases/methods, plus separate live checks. Smoke retained a synthetic ticket; no training completion was created.
+- Live Linux probe: `checks=7 failures=0`; actual permission denial and mode-600 repair passed. Effective UID, zero capabilities, no-new-privileges, read-only root, absent socket/credentials and Compose network/port/mount restrictions verified.
+- Reviewed screenshot and text report retained in docs/screenshots and docs/evidence. Screenshot is browser-rendered recorded command output, not a terminal or live dashboard; node_repl unavailable, Playwright fallback disclosed. Test database and temporary report server stopped; no tools containers left running. Core services healthy.
+- Pre-push verification: `94 local documentation links verified; AGENTS.md within 150 lines`; `Candidate secret scan PASS; .env excluded; screenshot manually reviewed`; `git diff --check` passed.
+- Restart: read the Linux guide and troubleshooting record; rerun Linux tests alongside core tests for relevant changes. Learner completions remain unassigned. No host firewall/network changes, VM provisioning or public deployment.
 
 ## 2026-12-01 - Layer checks, verification and security documentation
 

@@ -8,6 +8,19 @@ x-api-env: &api-env
   CEDAR_TOKEN: ${CEDAR_TOKEN:-}
 
 services:
+  linux-tools:
+    profiles: [tools]
+    build: {context: ., dockerfile: linux/Dockerfile}
+    networks: [data]
+    user: '10002:10002'
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.5
+    restart: 'no'
   postgres:
     image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     environment:

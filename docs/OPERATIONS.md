@@ -4,6 +4,8 @@ This is the operator's guide to **what to check, what the result proves, and wha
 
 ## Start here: three different kinds of evidence
 
+The optional [Linux Operations layer](LINUX_OPERATIONS.md) adds a separate internal-data-network vantage, fixed-target Bash probes and a disposable permissions demonstration. It does not replace host ingress or customer workflow verification.
+
 - **Health check:** can a process or dependency answer a narrow request now?
 - **Functional verification:** can an authorized customer complete a real transaction, while another tenant is denied?
 - **Monitoring:** collect signals over time and detect a change. Current monitoring is Docker health polling plus operator-requested checks/log inspection. There is no historical metrics store, alert delivery or unattended response yet.

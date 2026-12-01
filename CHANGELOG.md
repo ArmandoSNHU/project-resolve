@@ -6,6 +6,8 @@ Repository changes, not deployment claims. Current state and verification belong
 
 ### Added
 
+- Optional non-root Linux tools profile, fixed-target Bash diagnostics, disposable permission recovery, ten behavioral test methods and Linux operations/troubleshooting documentation.
+
 - Layer-by-layer operations runbook, test-to-control matrix and security baseline with explicit monitoring/coverage gaps and read-only runtime evidence.
 
 - Runnable Phase 1 ticket workflow with tenant-bound bootstrap credentials, PostgreSQL row-level security, audit writes and real Redis/database readiness checks.

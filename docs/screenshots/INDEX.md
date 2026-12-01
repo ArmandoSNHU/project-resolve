@@ -1,5 +1,13 @@
 # Screenshot evidence
 
+## Linux Operations report
+
+[Linux verification capture](2026-12-01_linux-operations.png), captured 2026-12-01 at approximately 23:23:18Z with a 1440 x 1200 viewport and full-page capture. This is a real Playwright screenshot of the locally rendered [recorded command output](../evidence/2026-12-01-linux-report.txt), not a terminal screenshot or live dashboard. It shows actual agent-executed Linux probes and permission recovery; no learner exercise completion is claimed. Reviewed visually for secrets and legibility. Source was the uncommitted Linux milestone on feature/phase1-core; the report server at localhost:8099 was stopped after capture. Windows computer-use node_repl remained unavailable, so the browser fallback was disclosed.
+
+SHA-256 report: `8852e7fc85abf204dfc0b4985e125f6f35ecd89dcd4cb3665e076dac4f7cbed3`. Screenshot: `2a9bbb8b96ba20e531e4856c516d9508da3ad8de9524ea5c10b29343ab0954f1`.
+
+## Core dashboard captures
+
 These are real captures of the running React dashboard, **in demo mode** with synthetic fixtures. They do not show measured service metrics, enterprise SSO or completed training exercises. Both were visually inspected for layout and exposed secrets before copying from ignored raw artifacts.
 
 | Capture | UTC capture time | Browser viewport | What it demonstrates |
