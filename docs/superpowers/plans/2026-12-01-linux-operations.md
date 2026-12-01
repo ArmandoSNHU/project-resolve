@@ -15,6 +15,6 @@
 - [x] Implement scripts and hardened tools service; verify tests and ShellCheck in Linux.
 - [x] Run real dependency probes and permission recovery; capture sanitized evidence and a browser screenshot of the actual report if Windows computer-use remains unavailable.
 - [x] Update layer docs, troubleshooting record and state; run core regression suites and scoped live validation.
-- [ ] Review secrets and exact diff, commit and push one milestone; verify remote matches.
+- [x] Review secrets and exact diff, commit and push one milestone; verify remote matches.
 
 Success means tests pass, live probes return measured results, permission failure is reproduced and repaired only inside temporary lab storage, and documentation distinguishes automation evidence from the user's completed exercises.

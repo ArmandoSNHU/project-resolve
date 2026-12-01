@@ -2,7 +2,7 @@
 
 ## Restart Point
 
-Coordination: **Linux Operations layer verified; preparing milestone push**. Guide: docs/LINUX_OPERATIONS.md. Plan: docs/superpowers/plans/2026-12-01-linux-operations.md. Full Linux VM, systemd/SSH and packet capture remain future work. Continue remaining Phase 1 application scope after this milestone; retain Linux tests in verification.
+Coordination: **Linux Operations layer verified and pushed**. Guide: docs/LINUX_OPERATIONS.md. Plan: docs/superpowers/plans/2026-12-01-linux-operations.md. Full Linux VM, systemd/SSH and packet capture remain future work. Continue remaining Phase 1 application scope after this milestone; retain Linux tests in verification.
 
 2026-12-01 push cadence: Mando requested one step at a time with a few seconds between pushes and sensitive-information checks first. Persisted a minimum five-second interval and sequential verification in AGENTS.md. Existing milestones were already pushed; this change records the workflow preference only.
 
@@ -37,6 +37,7 @@ Read `AGENTS.md`, then this file, README.md, docs/VERIFICATION.md and docs/PHASE
 - Full regression: `15 passed, 1 warning in 1.43s`; `Tests 8 passed (8)`; safety `Ran 2 tests in 0.004s` / `OK`; `7 live smoke checks passed`. Total 35 automated cases/methods, plus separate live checks. Smoke retained a synthetic ticket; no training completion was created.
 - Live Linux probe: `checks=7 failures=0`; actual permission denial and mode-600 repair passed. Effective UID, zero capabilities, no-new-privileges, read-only root, absent socket/credentials and Compose network/port/mount restrictions verified.
 - Reviewed screenshot and text report retained in docs/screenshots and docs/evidence. Screenshot is browser-rendered recorded command output, not a terminal or live dashboard; node_repl unavailable, Playwright fallback disclosed. Test database and temporary report server stopped; no tools containers left running. Core services healthy.
+- Git delivery: Linux milestone `164dd9b` pushed to origin/feature/phase1-core and confirmed by remote ref. A five-second pause followed that push before the handoff update. Exact staged-content scan passed for 24 intended files; no configured secrets or selected credential signatures found.
 - Pre-push verification: `94 local documentation links verified; AGENTS.md within 150 lines`; `Candidate secret scan PASS; .env excluded; screenshot manually reviewed`; `git diff --check` passed.
 - Restart: read the Linux guide and troubleshooting record; rerun Linux tests alongside core tests for relevant changes. Learner completions remain unassigned. No host firewall/network changes, VM provisioning or public deployment.
 
