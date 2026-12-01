@@ -1,5 +1,27 @@
 # Phase 1 verification — 2026-12-01
 
+## Operations/security documentation follow-up
+
+Read-only inspection on 2026-12-01 against the core implementation at `dd2e28a` produced the following results. No service restart, incident injection or application change was needed for this documentation pass. The functional suite results below are from the implementation pass, not a new suite execution.
+
+| Check | Actual output / observation |
+|---|---|
+| Scoped Compose process/publication inspection | API, PostgreSQL and Redis `running healthy`; web `running`, only `127.0.0.1:8088->8080/tcp` published |
+| HTTP readiness through NGINX | `ready`; API/PostgreSQL/Redis `healthy`; timestamp `2026-12-01T16:04:15.639246-06:00` |
+| HTTP liveness and selected response headers | `200`; CSP self-only resource policy with `frame-ancestors 'none'`; nosniff; frame `DENY`; cache `no-store` |
+| PostgreSQL listener | `/run/postgresql:5432 - accepting connections` |
+| Redis command | `PONG` |
+| Runtime database role metadata | `resolve_app`: `rolsuper=f`, `rolbypassrls=f` |
+| Table policy metadata | `tickets` and `audit_events`: `relrowsecurity=t`, `relforcerowsecurity=t` |
+| Migration version | `1` |
+| Effective API process user | `uid=10001(resolve) gid=10001(resolve) groups=10001(resolve)` |
+| Web read-only filesystem / configured user | `true nginx` |
+| NGINX configuration test | `syntax is ok`; `test is successful` |
+
+These observations prove selected runtime properties at inspection time. Metadata alone is not an authorization test; listener/PING alone is not a customer workflow. See [OPERATIONS.md](OPERATIONS.md), [TEST_MATRIX.md](TEST_MATRIX.md) and [SECURITY.md](SECURITY.md) for reproducible commands, enforcement tests and limitations.
+
+## Core implementation verification
+
 Executed against the working Phase 1 core slice, before its initial commit. This verifies the implemented ticket/dashboard/deployment scope, not the full roadmap or production readiness.
 
 | Command/check | Actual result |

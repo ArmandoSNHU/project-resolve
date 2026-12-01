@@ -2,19 +2,35 @@
 
 ## Restart Point
 
+2026-12-01 Git workflow: Mando authorized pushing each verified layer as we build. Remote inspection succeeded and advertised no refs. Preparing the existing core commit plus documentation milestone for the feature/phase1-core branch at ArmandoSNHU/project-resolve. Historical no-push notes below describe earlier decisions; AGENTS.md contains the current authorization.
+
+2026-12-01 requirement update: Mando requested ongoing documentation of troubleshooting during the build. Persisted in AGENTS.md completion standard: record investigations and evidence as failures occur, including failed hypotheses, root cause, fix and regression verification; retain unresolved findings honestly. Apply this on the next implementation step.
+
+Coordination update: **operations, verification and security documentation complete**. Read docs/OPERATIONS.md, docs/TEST_MATRIX.md and docs/SECURITY.md alongside the verification record. Keep these current as each layer is implemented. No application behavior changed.
+
 Screenshot requirement: use computer use yourself to capture verified visible milestones throughout development, following docs/PORTFOLIO.md. Mando explicitly authorized project-scoped navigation/viewing and screenshot capture; no repeat permission request is needed. Two reviewed browser screenshots now exist in docs/screenshots/INDEX.md. Windows computer-use node_repl was unavailable; Playwright was the disclosed fallback.
 
-Latest requirement: build toward a high-tech dashboard launchable from GitHub Pages. See the dashboard sections in PROJECT_SPEC.md and docs/ARCHITECTURE.md and the cross-phase roadmap requirement. Preserve private lab defaults; publishing and public backend exposure are not authorized.
+Latest requirement: build toward a high-tech dashboard launchable from GitHub Pages. See the dashboard sections in PROJECT_SPEC.md and docs/ARCHITECTURE.md and the cross-phase roadmap requirement. Preserve private lab defaults; Pages deployment and public backend exposure are not authorized.
 
 Coordination status: **Phase 1 core slice verified; ready to continue remaining Phase 1 scope**. User said Continue after the architecture and dashboard/screenshot requirements. Plan: docs/PHASE1_PLAN.md. Prior documentation-only observations below are historical.
 
 Read `AGENTS.md`, then this file, README.md, docs/VERIFICATION.md and docs/PHASE1_PLAN.md. React/FastAPI/PostgreSQL/Redis/NGINX are running locally on loopback port 8088. Dependency lockfiles, API docs, tests and screenshots exist. No CI, enterprise SSO or executed training exercises exist.
 
-1. Check `git status` on feature/phase1-core and preserve changes. No push/publication authorization exists.
+1. Check `git status` on feature/phase1-core and preserve changes. Incremental milestone pushes are authorized; Pages deployment/public backend exposure remain unauthorized.
 2. Reproduce `python scripts/lab.py test` (15 backend, 8 frontend tests) and `python -m unittest discover -s scripts -p test_safety.py` (2 tests) before changing behavior. Container tests are authoritative; host Node is too old for the pinned jsdom support range.
 3. Continue remaining Phase 1 scope: organization/configuration workflow and acceptance coverage, then Phase 2 Keycloak/onboarding/TLS. Bootstrap access is temporary and local-only. Do not call the entire Phase 1 complete.
 4. For the running lab use `python scripts/lab.py recover` or project-scoped rebuild; `start` deliberately refuses an occupied port. All Compose calls must pass `--project-name project-resolve`.
 5. Screenshot current verified milestones; keep raw captures ignored and reviewed copies with metadata. No training completions may be fabricated from demo tickets or smoke checks.
+
+## 2026-12-01 - Layer checks, verification and security documentation
+
+- Added an operator runbook covering host/engine, containers, network, ingress, frontend, API, authentication, database, storage, Redis, audit, dependencies and recovery. Commands explain expected results, failure interpretation and side effects.
+- Added a matrix mapping every current test definition to its assertions and limitations, plus prioritized future tests. Added a security inventory with source/evidence links and residual risks.
+- Linked the guides from README and added their ongoing maintenance requirement to AGENTS.md. Fresh read-only runtime evidence is in docs/VERIFICATION.md; services were not restarted or changed.
+- Runtime checks: API/PostgreSQL/Redis healthy; web localhost-only; readiness ready; HTTP 200 and selected security headers; PostgreSQL accepting connections; Redis PONG; restricted database role and forced RLS metadata; schema version 1; API UID 10001; web read-only root/user nginx; NGINX syntax/test successful.
+- Exact documentation validation: `73 local documentation links verified; AGENTS.md within 150 lines` and `22 test definitions matched to documentation (backend parameterization produces 25 cases total)`. `git diff --check` passed.
+- No application suite rerun for documentation-only changes. Earlier 15 backend + 8 frontend + 2 safety results remain historical evidence. No incident completions or metrics invented. No screenshot added because no visible UI changed. Saved locally; not committed or pushed.
+- Restart: continue remaining Phase 1 scope above, reproduce behavioral suites before implementation, and keep layer checks/test/security documentation aligned with changes.
 
 ## 2026-12-01 — Phase 1 core implementation
 

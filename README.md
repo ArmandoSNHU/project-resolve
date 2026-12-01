@@ -23,6 +23,9 @@ Training covers technical/customer support, network and cloud support, applicati
 | [Learner exercises](docs/EXERCISES.md) | Twenty customer tickets, evidence sources and success criteria |
 | [Portfolio guide](docs/PORTFOLIO.md) | Discovery, proposal, RCA and demonstration templates |
 | [Dependency policy](docs/DEPENDENCIES.md) | Selection, pinning and compatibility gate |
+| [Operations guide](docs/OPERATIONS.md) | Layer-by-layer checks, expected results, logs and recovery |
+| [Test matrix](docs/TEST_MATRIX.md) | Existing assertions, general verification and coverage gaps |
+| [Security controls](docs/SECURITY.md) | Implemented safeguards, verification and residual risks |
 | [Changelog](CHANGELOG.md) | Repository changes |
 
 Instructor material is deliberately excluded from the learner reading path. Repository readers can still find it; source visibility is not a security boundary. The future application must enforce instructor authorization on the server.

@@ -1,0 +1,46 @@
+# Security controls and verification
+
+This is the implemented local lab baseline, not a production certification or penetration-test report. Use only synthetic data. [OPERATIONS.md](OPERATIONS.md) gives inspection commands; [TEST_MATRIX.md](TEST_MATRIX.md) maps controls to actual tests and missing coverage. Executed evidence is in [VERIFICATION.md](VERIFICATION.md).
+
+## Trust boundaries
+
+The browser reaches localhost NGINX, which proxies to FastAPI. FastAPI authenticates a bootstrap token, selects the server-side tenant, and sets transaction-local PostgreSQL tenant context. PostgreSQL enforces row policies for the restricted runtime role. Redis is an internal availability dependency. Host/Docker administrators and migration credentials are trusted; this lab does not defend against an administrator controlling its containers or secrets.
+
+GitHub Pages is a future static demo delivery surface. Its demo data and UI are not a deployed backend or an authenticated remote-control channel. The client refuses bootstrap access from public origins. Publishing remains a separate action.
+
+## Implemented controls and their limits
+
+| Boundary | Implemented control / source | Verification | Residual risk |
+|---|---|---|---|
+| Host exposure | Only web publishes `127.0.0.1:8088`; data network is internal; [Compose](../compose.yaml) | Operations H2 runtime port inspection | HTTP has no TLS; local users/processes remain within reach. No host firewall changes or external egress allowlist |
+| Service operations | Explicit Compose project name; fixed lifecycle targets; start checks occupied port; [lab.py](../scripts/lab.py) | Project-name regression and dry-run inspection | Dry-run previews actions, not proof all capabilities succeed. Docker access is privileged |
+| Bootstrap authentication | Random setup secrets; minimum length and distinct tenant tokens; disabled unless configured; [config.py](../backend/resolve/config.py) | Missing/bad token and disabled/weak-token tests | Shared tenant credential, no individual identity, expiry, MFA or rotation workflow; Keycloak not implemented |
+| Tenant boundary | Token determines tenant; client header cannot select membership; [main.py](../backend/resolve/app.py) | Spoofed-header and cross-tenant CRUD tests | Future resources need their own authorization tests |
+| Database authorization | Non-owner runtime role; no superuser/BYPASSRLS; forced RLS; transaction-local tenant context; [migration](../backend/resolve/migrate.py) | Direct RLS enforcement tests plus H7 role/policy metadata | Compromised application credentials can select another tenant context; DBA bypass is outside this boundary |
+| Data input | Typed fields, UUIDs, bounded values, forbidden extra fields | Invalid ticket/status/ID tests | Not comprehensive fuzzing or penetration testing; no general rate limiter |
+| Audit | Ticket mutation and audit insert use one transaction; runtime audit access limited to SELECT/INSERT | Source review; dedicated atomicity/privilege regressions planned | Admin can alter audit records; no external immutable audit store or individual user attribution |
+| Browser credential handling | Token stays in memory; API client permits same-origin loopback only; [api.ts](../frontend/src/api.ts) | Three credential-destination tests | Browser extensions, compromised scripts and redirect behavior are not comprehensively audited; no enterprise session controls |
+| Browser response policy | CSP, nosniff, frame denial, no-referrer; API no-store; [NGINX](../infra/nginx.conf) | H3 live headers; interactive docs disabled test | CSP is defense in depth, not proof of no XSS. TLS/HSTS not configured |
+| Resource boundaries | NGINX 16 KiB request-body cap and upstream timeouts; DB/Redis timeouts; container CPU/memory limits | Configuration inspection; effective ingress limit tests planned | No load benchmark, capacity guarantee or denial-of-service certification |
+| Container privilege | API UID 10001; web nginx user and read-only root with tmpfs | H5 effective runtime inspection | API filesystem is writable; no blanket capability-drop policy. No Docker socket/privileged/host-network mount declared |
+| Secret handling | Ignored `.env`; generated values never displayed by setup; build ignores exclude secrets; separate migration/runtime DB credentials | Prior candidate-file secret-value scan; ignored-path inspection | Secrets exist in local files/container environment and are visible to trusted administrators; no vault or automated file ACL management |
+| Logs | API custom request metadata; NGINX safe access format omits query, referrer, headers and body | Static access-format regression | Error/dependency logs may contain sensitive details. No complete redaction audit or configured rotation/retention; review before sharing |
+| Redis | No host port; internal network; bounded memory; used for PING only | H8 PING and Compose inspection | No Redis authentication/ACL, persistence or business cache behavior yet |
+| Supply chain | Python hash locks, npm lockfile, image tags/digests; [dependency policy](DEPENDENCIES.md) | Container build/test evidence | Pins are reproducibility controls, not proof of vulnerability freedom. No automated scans, SBOM or CI yet |
+| Recovery | Named PostgreSQL volume; scoped recovery preserves data | Recorded recovery and API restart smoke | No tested backup/restore procedure; volume retention is not a backup; no measured disaster-recovery RPO/RTO |
+
+## Safe evidence handling
+
+Never publish `.env`, bearer headers, full container inspection/environment output, database connection strings or unreviewed logs/screenshots. Report secret names only. Prefer the narrowly formatted inspection commands in the operations guide. Raw artifacts stay ignored until reviewed; screenshots follow the [portfolio evidence rules](PORTFOLIO.md).
+
+If a credential is exposed, stop sharing the artifact, identify the affected secret by name, replace it locally and restart affected project services using scoped commands. Confirm the old credential fails and the new credential succeeds without printing either. This is an operator procedure, not an implemented automated rotation feature. A committed secret needs separate repository-history remediation; deleting the current file alone is insufficient.
+
+## Security work still required
+
+1. Implement Keycloak identities, roles and tenant membership, session validation and local TLS before describing this as enterprise authentication.
+2. Add real ingress/security-header, audit privilege/rollback and scoped dependency-failure tests from the test matrix.
+3. Implement backup/restore verification, bounded log retention and actionable monitoring with tested alert delivery.
+4. Add dependency/image/secret scanning to CI, retain findings and document remediation. No vulnerability-free claim is supported today.
+5. Before integrations or incident execution, implement webhook signature/replay checks, destination restrictions, project-service allowlists, dry-run capability checks and reliable recovery tests.
+
+Public backend exposure requires a separate validated design and authorization. The current localhost bootstrap lab is not ready for Internet-facing deployment.

@@ -6,6 +6,8 @@ Repository changes, not deployment claims. Current state and verification belong
 
 ### Added
 
+- Layer-by-layer operations runbook, test-to-control matrix and security baseline with explicit monitoring/coverage gaps and read-only runtime evidence.
+
 - Runnable Phase 1 ticket workflow with tenant-bound bootstrap credentials, PostgreSQL row-level security, audit writes and real Redis/database readiness checks.
 - React operations dashboard, demo/live separation, ticket creation/status/search, topology view, planned training view and Pages base-path build.
 - Pinned Compose/Docker builds, isolated database tests, safe project-scoped lifecycle helpers, readiness probes, live persistence smoke test and Postman collection.

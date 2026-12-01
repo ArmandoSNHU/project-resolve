@@ -1,0 +1,101 @@
+# Verification and test coverage matrix
+
+This connects operational/security claims to **tests that exist**, what they actually assert, and gaps still to close. The latest executed result remains in [VERIFICATION.md](VERIFICATION.md); this matrix is not itself a test run. [OPERATIONS.md](OPERATIONS.md) supplies diagnostic commands and [SECURITY.md](SECURITY.md) explains control limits.
+
+## Run the general verification
+
+```powershell
+Set-Location D:\FDE\Project-Resolve
+python scripts/lab.py test
+python -m unittest discover -s scripts -p test_safety.py
+python scripts/smoke.py --restart
+```
+
+The first command builds containers and writes to the isolated ephemeral test database. The smoke command writes a synthetic live ticket and restarts the project API; schedule it around a demonstration. Never use `python -O` for the smoke script: it relies on Python assertions. Host Node is below the pinned jsdom support range; container results are authoritative. No automated CI execution is configured yet.
+
+Current suite inventory: 15 backend cases (12 functions, one expanded into four parameter cases), 8 frontend cases, 2 lifecycle/logging cases = **25 automated cases**. The smoke helper separately performs 7 live assertions, or 8 with restart. Assertions, test cases and coverage percentage are different measures; no coverage percentage or successful exercise count is claimed.
+
+## Backend — real PostgreSQL/Redis integration
+
+Source: [backend/tests/test_api.py](../backend/tests/test_api.py). Requests use FastAPI TestClient; database and Redis dependencies run as real containers. These tests do not pass through NGINX or an actual browser.
+
+| Test function | Layer / control | Assertion and expected outcome | Scope limit |
+|---|---|---|---|
+| `test_auth_required` | API authentication | Missing/wrong bearer returns 401 | Does not test SSO, expiry, MFA or rate limits |
+| `test_header_cannot_change_membership` | Tenant identity | Valid Northstar token plus Cedar header still resolves Northstar | A specific spoofing path, not an exhaustive authorization audit |
+| `test_ticket_roundtrip_and_tenant_isolation` | Business/API/DB | Create/read/update own ticket; other tenant cannot list/read/PATCH it | Does not prove every future resource is isolated |
+| `test_invalid_ticket_rejected` (4 cases) | Input validation | Blank/oversized title, invalid severity and extra tenant field return 422 | No fuzzing/property suite; not every size boundary covered |
+| `test_bad_status_and_id_rejected` | Input validation | Invalid status and non-UUID ID return 422 | Not a general injection/encoding test |
+| `test_persistence_across_app_instances` | Application persistence | New application instance can read prior ticket | Not a PostgreSQL restart or backup restore |
+| `test_runtime_role_rls_without_context` | Database authorization | Runtime not superuser/BYPASSRLS; no context sees no rows; Cedar context cannot read Northstar row or insert Northstar data | Does not simulate compromised app credentials choosing another valid context |
+| `test_health_and_readiness` | Process/dependencies | Live/ready succeed; API/PostgreSQL/Redis status and timestamp present | Availability only; Redis business semantics not implemented |
+| `test_readiness_failure_is_honest` | Failure reporting | Mocked DB ping false yields ready 503 while live stays 200 | A response-contract test, **not a real database outage injection**; Redis failure path not directly tested |
+| `test_bootstrap_off_and_weak_tokens_fail` | Secure configuration | Disabled mode denies token; weak token rejected at configuration load | Distinct-token validation exists but no dedicated equal-token regression yet |
+| `test_api_docs_match_routes` | Documentation contract | Every supported OpenAPI operation appears in API.md | One-way check; does not reject extra stale documentation rows |
+| `test_interactive_docs_not_advertised_until_self_hosted` | Browser/API boundary | `/docs` and `/redoc` 404; OpenAPI JSON 200 | Does not assert live NGINX security headers |
+
+## Frontend — jsdom behavior and client boundaries
+
+Sources: [App.test.tsx](../frontend/src/App.test.tsx), [api.test.ts](../frontend/src/api.test.ts). These are React/jsdom tests. Mocked network failures are labeled below; they do not prove the real network path.
+
+| Exact test name | What it verifies | Scope limit |
+|---|---|---|
+| `dialog closes with escape and returns focus` | Escape closes the dialog and restores opener focus | Not a full keyboard/screen-reader/accessibility audit |
+| `demo is explicit and never claims completed exercises` | Demo label and no-verified-runs text | Does not verify all future dashboard widgets |
+| `ticket search and creation work in demo` | In-memory fixture create and search/no-results state | Not real database persistence |
+| `live errors do not silently become demo data` | Mocked fetch rejection produces error and removes fixture ticket | Not a physical network outage |
+| `successful creation is acknowledged even if the following refresh fails` | Mock POST succeeds, refresh fails; creation acknowledged and stale readings removed | Does not implement server-side POST idempotency or retry safety after ambiguous transport failure |
+| `bootstrap tokens cannot be sent to external origins` | Cross-origin constructor rejected | Initial destination validation, not an audit of every possible redirect or browser extension |
+| `reject credential-bearing or ambiguous API URLs` | Userinfo/query/path-bearing URL rejected | Selected malformed URL examples |
+| `Pages demo cannot send a bootstrap token to its hosting origin` | Public Pages origin cannot construct live bootstrap client | Does not create a private remote-access solution |
+
+## Lifecycle and gateway safety
+
+Source: [scripts/test_safety.py](../scripts/test_safety.py).
+
+| Test | Assertion | Scope limit |
+|---|---|---|
+| `test_compose_project_cannot_be_overridden` | Mocked command includes explicit `--project-name project-resolve` despite hostile inherited project name | No real unrelated container is touched; not a complete environment-variable audit |
+| `test_gateway_logs_exclude_request_query_and_referrer` | Config uses named safe access format and excludes specified sensitive variables | Static access-format check, not proof that error/dependency logs never contain sensitive data |
+
+## Live verification — NGINX through database
+
+Source: [scripts/smoke.py](../scripts/smoke.py). It reads token values from local `.env` without printing them, issues real HTTP requests through ingress, and retains the generated synthetic ticket.
+
+| Check | Expected result |
+|---|---|
+| Readiness | HTTP 200 |
+| Unauthenticated ticket list | HTTP 401 |
+| Northstar ticket creation | HTTP 201 |
+| Cedar reads Northstar ticket | HTTP 404 |
+| Cedar updates Northstar ticket | HTTP 404 |
+| Northstar updates ticket | `investigating` |
+| Optional API restart and reread | Persisted status remains `investigating` |
+| Final owner update | `resolved` |
+
+This is the general operational acceptance check. It does not restart PostgreSQL, restore a backup, test browser login, validate an incident repair or award a competency. Retained smoke tickets are clearly synthetic.
+
+## Evidence-backed manual checks
+
+- [Operations H2/H3/H5/H7/H8](OPERATIONS.md): published ports, HTTP readiness/headers, NGINX syntax, non-root/read-only runtime, database role/policy metadata and Redis PING.
+- Browser demo create/update was exercised; Pages-style base-path navigation/refresh and desktop/mobile layout were inspected. See [screenshots](screenshots/INDEX.md). These are recorded manual checks, not a committed end-to-end browser suite.
+- Recovery plus smoke was run. Restart persistence is not disaster recovery.
+
+## Next tests to build, by priority
+
+These are **planned**, not included in the 25-case count.
+
+| Priority / layer | Test to add | Passing evidence |
+|---|---|---|
+| P1 — identity | Equal bootstrap tokens; missing secret; unknown role/membership after Keycloak integration | Fail-closed behavior; no secret in response/log |
+| P1 — monitoring | Real scoped Redis/database outage and return to service, only after dry-run adapter coverage | Readiness transitions healthy → degraded → healthy; live response remains truthful; recovery preserves data |
+| P1 — audit/data | Mutation + audit atomic rollback; audit role denied UPDATE/DELETE; cross-tenant audit reads | Atomic outcomes and restricted role SQL assertions |
+| P1 — ingress | HTTP header contract, 16 KiB body rejection, query-string leak probe and timeout behavior through NGINX | Expected status/headers; reviewed log evidence; include error log behavior |
+| P1 — recovery | PostgreSQL restart persistence and isolated backup restore into another project-owned database | Row integrity and tenant policy checks after restore; documented RPO/RTO based on actual measurements |
+| P1 — transaction safety | POST idempotency and timeout-after-commit ambiguity | Retried request produces one durable ticket/effect |
+| P2 — containers | Automated effective port/user/read-only/no-socket assertions; bounded log rotation | Actual runtime configuration matches policy |
+| P2 — browser | Committed real-browser live workflow, keyboard focus trap, narrow viewport, offline mode and hash back/refresh | Reproducible browser test run plus screenshots |
+| P2 — supply chain | CI secret/dependency/image scans and lock/digest consistency check | Retained reports; explicit handling of findings; no unsupported “zero vulnerabilities” claim |
+| With each future phase | SSO/SAML, webhook signatures/replay, telemetry correlation, fault recovery | Add the test and layer/security rows before marking the capability delivered |
+
+For every new feature/fix: write the behavior test, observe its failure, implement the smallest correction, observe the pass, and run the full relevant suite. Save exact results with the commit and environment. An intentionally failed test during development is regression evidence, not an unresolved production incident.

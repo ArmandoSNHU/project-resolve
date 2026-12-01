@@ -20,7 +20,7 @@ Build a local enterprise SaaS troubleshooting and solutions engineering lab on A
 - Pin dependency and image versions after checking current official compatibility/support information. Never describe proposed versions as tested.
 - Follow test-first development for features/fixes: failing test, minimal implementation, passing test, full suite. Restart changed services before live validation.
 - Never fabricate operational measurements, exercise completion records, or test results.
-- Do not push without explicit project authorization. The supplied GitHub URL alone is not push authorization.
+- Mando authorizes incremental commits and pushes of each verified layer/milestone to https://github.com/ArmandoSNHU/project-resolve. Include tests, troubleshooting evidence and documentation; check staged content for secrets first. Push the working feature branch without force; this does not authorize automatic merges, Pages deployment or public backend exposure.
 
 ## Current safe commands
 
@@ -42,6 +42,10 @@ For setup/start/recovery commands see README.md. Use `--dry-run` before lifecycl
 `PROJECT_SPEC.md` preserves requirements. `STATE.md` records observations, progress and pending choices. `docs/ARCHITECTURE.md` owns the architecture/topology proposal; `ROADMAP.md` defines phase gates. `docs/EXERCISES.md` is learner-facing; `docs/INSTRUCTOR.md` contains solutions and must never enter learner API responses or frontend bundles. `SKILLS_MATRIX.md` defines evidence requirements. Do not duplicate changing implementation status here.
 
 ## Completion standard
+
+Document troubleshooting as the build proceeds, not only at phase completion. For each substantive failure, retain symptoms/impact, reproduction and environment, hypotheses, diagnostic commands and sanitized results, unsuccessful attempts, confirmed root cause (or explicitly unresolved), fix, regression test and verification evidence. Link relevant screenshots and commits when available. Keep investigation records under `docs/troubleshooting/`, promote reusable procedures into `docs/OPERATIONS.md`, and reference records from `STATE.md`. Never invent missing historical evidence or count build debugging as completed training exercises.
+
+For each infrastructure layer or capability added, update `docs/OPERATIONS.md`, `docs/TEST_MATRIX.md` and `docs/SECURITY.md`: document its checks, expected results, actual tests, controls and gaps. Keep executed evidence in `docs/VERIFICATION.md`; never represent planned monitoring or tests as implemented.
 
 Capture screenshots yourself using the computer-use skill as visible features and troubleshooting milestones are verified. Mando explicitly authorizes project-scoped computer use to navigate/view Project Resolve and take these screenshots; do not ask him to capture them manually or request the same permission again. This does not authorize unrelated apps, external sends, publication or host configuration changes. Follow `docs/PORTFOLIO.md` for storage, naming, metadata and redaction. Do not substitute mockups for running-system evidence or claim captures that were not taken.
 

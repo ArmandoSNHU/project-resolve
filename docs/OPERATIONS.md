@@ -1,0 +1,154 @@
+# Infrastructure checks and monitoring runbook
+
+This is the operator's guide to **what to check, what the result proves, and what to do next** at each layer of Project Resolve. It describes the implemented core at commit `dd2e28a`; the target architecture includes services that are not deployed yet. Use [test coverage](TEST_MATRIX.md), [security controls](SECURITY.md), and [recorded verification](VERIFICATION.md) alongside this guide.
+
+## Start here: three different kinds of evidence
+
+- **Health check:** can a process or dependency answer a narrow request now?
+- **Functional verification:** can an authorized customer complete a real transaction, while another tenant is denied?
+- **Monitoring:** collect signals over time and detect a change. Current monitoring is Docker health polling plus operator-requested checks/log inspection. There is no historical metrics store, alert delivery or unattended response yet.
+
+The dashboard opens in demo mode. Its fixture counts and topology are not monitoring evidence. Connect the local lab to see actual service checks; readings update on connection/refresh and show a check timestamp. Do not present an old reading as current health.
+
+## Layer-by-layer coverage
+
+| Layer | Current check/signal | What a pass proves | Failure interpretation / next check | Security evidence |
+|---|---|---|---|---|
+| Windows / WSL2 / Docker engine | H1: engine reachability and WSL state; H2: container resource snapshot | Host virtualization/container platform is available at inspection time | If Docker is unreachable, application results are inconclusive; inspect Docker Desktop/WSL before app configuration | No host firewall/routing changes or public exposure are part of the project |
+| Compose / process lifecycle | H2: project `ps`; migration exit status; restart counts when investigating | Required processes run; DB/cache/API have configured health checks | `running` alone does not prove readiness; inspect H3 and project logs | Explicit project name, scoped helper and fixed service targets |
+| Network / ingress | H2 publication list and H3 HTTP requests from host loopback | Host → NGINX → API path responds; only intended port is published | Connection refused: check binding/process. Gateway failure: compare direct API probe H4 with H3 | Only 127.0.0.1:8088 published; internal data network; no host networking/socket mount |
+| NGINX / browser boundary | H3 response headers, H5 config test, H6 gateway access logs | Syntax is accepted; HTTP route and response headers work | 502/504: inspect API health and upstream timings; syntax pass does not prove upstream connectivity | CSP, frame denial, nosniff, referrer policy, non-root/read-only web runtime |
+| React / static deployment | Browser load, ticket controls, demo/live labels, Pages subpath refresh | Assets render and selected interactions work | Blank screen: inspect asset requests/console; do not infer backend failure from frontend alone | No bundled secrets; API client rejects public-origin/bootstrap and cross-origin use |
+| FastAPI | H3 live/ready, H4 internal live probe, request logs | Live proves request handling; ready checks PostgreSQL table access and Redis PING | Live 200 + ready 503 means dependency readiness failed; inspect per-service result | Input validation, bearer requirement, tenant binding, no-store, sanitized API logger |
+| Authentication / tenant context | Automated negative tests and functional smoke | Missing/wrong credentials denied; tenant headers cannot grant membership; cross-tenant objects denied | 401: credentials/bootstrap state. 404 with another tenant: expected denial, not necessarily missing data | Local bootstrap only; Keycloak/user-level RBAC is not implemented |
+| PostgreSQL / schema / isolation | H7 pg_isready, migration version, role/RLS metadata; integration suite | Listener/schema metadata exist; test suite proves selected isolation/write paths | Healthy listener with failed transactions: inspect app errors, locks and permissions without exposing query contents | Non-owner runtime role, FORCE RLS, transaction-local tenant scope, separate migration credentials |
+| Persistent storage | Named volume declaration; real smoke with API restart | A ticket survives API process restart | This does not test host failure, volume corruption or backup restore; do not delete volumes to troubleshoot | No volume deletion in normal recovery; no verified backup system yet |
+| Redis | H8 PING and readiness dependency result | Redis responds to a command | PING does not prove cache correctness, queue delivery or persistence | No published port; internal data network. No Redis ACL/password is configured yet |
+| Audit / evidence | Ticket mutation inserts audit row in the same DB transaction; H7 aggregate inspection | Mutation history can be inspected without dumping customer payloads | Audit record completeness/immutability needs dedicated tests; currently not independently assessed | Runtime role can insert/select but is not granted update/delete on audit table |
+| Dependencies / build | Hash locks, npm lock, image digests, deterministic container builds | Selected artifacts resolve/build and tests pass together | A reproducible build is not a vulnerability/license audit | Pinning and secret-excluding Docker context; automated scanning remains open |
+| Recovery | Scoped dry-run → recover → functional smoke | Tested process recovery preserves ticket data and restores a working route | Capture evidence first; if recovery fails, stop and investigate rather than prune/reseed | Scope regression prevents inherited project-name override |
+
+## Read-only checks
+
+Run from `D:\FDE\Project-Resolve`. Commands below assume the default port 8088; substitute the configured port if changed. Docker commands may require normal Docker Desktop access outside an agent sandbox. Never dump `.env`, full container environment, or rendered Compose configuration into evidence; use `config --quiet`.
+
+### H1 — host and engine
+
+```powershell
+docker version --format '{{.Server.Version}}'
+wsl --list --verbose
+python scripts/lab.py preflight
+```
+
+Expected: engine version, intended distributions available, and `Compose configuration valid; project scope is project-resolve`. WSL state is an observation, not permission to restart unrelated distributions. Preflight validates Compose configuration; it does not run functional checks. The start helper separately checks its configured port before starting.
+
+### H2 — processes, published ports and resource usage
+
+```powershell
+docker compose --project-name project-resolve ps --format '{{.Service}} {{.State}} {{.Health}} {{.Ports}}'
+docker compose --project-name project-resolve ps --all migrate
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' project-resolve-api-1 project-resolve-postgres-1 project-resolve-redis-1 project-resolve-web-1
+```
+
+Expected: API/PostgreSQL/Redis running healthy; web running with `127.0.0.1:8088->8080/tcp`; migration exited 0. The web service has **no dedicated Docker healthcheck**, so verify HTTP separately. `5432/tcp` or `6379/tcp` without a host mapping is not public publication. Memory/CPU output is one snapshot; retain repeated samples before calling something a trend.
+
+Current configured health intervals: PostgreSQL and Redis every 3 seconds (3-second timeout, 20 retries); API every 10 seconds (9-second Docker timeout, 6 retries). These are probe settings, not measured outage-detection SLAs. `unless-stopped` is configured for core services; no separate remediation loop responds to unhealthy status.
+
+### H3 — end-to-end HTTP and headers
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8088/health/live
+Invoke-RestMethod http://127.0.0.1:8088/health/ready | ConvertTo-Json -Depth 5
+$response = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8088/health/live
+$response.StatusCode
+$response.Headers['X-Request-ID']
+$response.Headers['Cache-Control']
+$response.Headers['Content-Security-Policy']
+$response.Headers['X-Content-Type-Options']
+$response.Headers['X-Frame-Options']
+```
+
+Expected: live `alive`, ready `ready`, three healthy entries, HTTP 200, an API request ID, `no-store`, same-origin CSP, `nosniff` and `DENY`. On readiness 503, PowerShell may throw; inspect the HTTP status and response body rather than treating the exception as a separate failure. These unauthenticated checks do not test authorization or ticket writes.
+
+Alternative wrappers: [PowerShell readiness probe](../scripts/diagnose.ps1) and [Bash readiness probe](../scripts/diagnose.sh). Both target loopback, include capture time/vantage, and return failure on an unsuccessful request. Run Bash where its loopback reaches the published host port; a WSL namespace is not automatically the Windows host. Do not change host networking to make a probe pass.
+
+### H4 — distinguish API failure from reverse-proxy failure
+
+```powershell
+docker compose --project-name project-resolve exec -T api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health/live',timeout=5).status)"
+```
+
+Internal 200 with failed H3 points to the ingress/network path. Both failing points first to API/process state. Do not publish port 8000 as a workaround; it is intentionally internal.
+
+### H5 — proxy configuration and runtime restrictions
+
+```powershell
+docker compose --project-name project-resolve exec -T web nginx -t
+docker compose --project-name project-resolve exec -T api id
+docker inspect --format '{{.HostConfig.ReadonlyRootfs}} {{.Config.User}}' project-resolve-web-1
+```
+
+Expected: NGINX syntax/test successful; API UID 10001 (`resolve`); web output `true nginx`. The narrowly formatted inspect avoids exposing container environment secrets. Read-only root filesystem applies to web, not every container; web uses writable `/tmp` tmpfs.
+
+### H6 — request/error evidence
+
+```powershell
+docker compose --project-name project-resolve logs --since 10m --tail 100 api web
+```
+
+API lines contain request ID, method, status and duration in milliseconds. Gateway access lines contain their own request ID, method, status and duration in seconds. Match the **API response's X-Request-ID** to API logs. NGINX and API currently generate different IDs; cross-layer ID propagation and distributed traces are not implemented. Use timestamps/status while investigating the gateway, and state that correlation is provisional.
+
+The custom access/application formats omit query strings, request bodies and credentials. **Do not assume all logs are sanitized:** NGINX error logs, dependency errors and future diagnostic exports may contain request details. Review locally before publishing. No log rotation/retention policy is configured by the project yet; bounded `--tail` controls retrieval, not stored log growth.
+
+### H7 — database availability, schema and security metadata
+
+```powershell
+docker compose --project-name project-resolve exec -T postgres pg_isready -U resolve_admin -d resolve
+docker compose --project-name project-resolve exec -T postgres psql -U resolve_admin -d resolve -c "SELECT version FROM schema_migrations ORDER BY version;"
+docker compose --project-name project-resolve exec -T postgres psql -U resolve_admin -d resolve -c "SELECT rolname,rolsuper,rolbypassrls FROM pg_roles WHERE rolname='resolve_app'; SELECT relname,relrowsecurity,relforcerowsecurity FROM pg_class WHERE relname IN ('tickets','audit_events');"
+```
+
+Expected: accepting connections, migration 1, runtime superuser/BYPASSRLS both false, RLS and FORCE RLS true for both tables. These privileged metadata checks are **not isolation tests**: the admin account bypasses normal application restrictions. Run the runtime-role tests in [TEST_MATRIX.md](TEST_MATRIX.md) to verify enforcement.
+
+Optional read-only investigation queries (run against the same lab database; do not dump SQL text or customer payloads):
+
+```powershell
+docker compose --project-name project-resolve exec -T postgres psql -U resolve_admin -d resolve -c "SELECT state,wait_event_type,count(*) FROM pg_stat_activity WHERE datname=current_database() GROUP BY state,wait_event_type; SELECT action,count(*) FROM audit_events GROUP BY action;"
+```
+
+Interpret active waits and audit counts in context; these queries have no universal passing count. Any lock-removal action is separate and must target a proven lab-owned session. Never terminate arbitrary sessions.
+
+### H8 — Redis availability
+
+```powershell
+docker compose --project-name project-resolve exec -T redis redis-cli ping
+```
+
+Expected: `PONG`. Redis currently participates in readiness, not ticket caching or a delivery queue. It has a 64 MB configured maxmemory with allkeys-lru and persistence disabled; durable records belong in PostgreSQL. The container limit is 128 MiB. Do not use `FLUSHALL` as a health check.
+
+## General verification and recovery
+
+| Level | Command | Side effects | Acceptance |
+|---|---|---|---|
+| Configuration | `python scripts/lab.py preflight` | Read-only validation | Exit 0; no secrets printed |
+| Automated contracts | `python scripts/lab.py test` | Builds/starts project test services; writes isolated test DB; uses shared project Redis for PING | Backend and frontend suites pass; retain exact output |
+| Lifecycle/log safety | `python -m unittest discover -s scripts -p test_safety.py` | Mocked commands/static config reads | Both tests pass |
+| Live workflow | `python scripts/smoke.py` | Creates/updates/retains one synthetic ticket in live lab | 7 checks pass; not an exercise completion |
+| Restart persistence | `python scripts/smoke.py --restart` | Same writes plus API restart | 8 checks pass, including post-restart read |
+| Recovery | `python scripts/lab.py recover --dry-run`, then `python scripts/lab.py recover`, then smoke | Restarts project services; preserves volumes; migration may reapply its idempotent setup | Readiness and business flow pass; compare evidence before/after |
+
+Capture logs before recovery when possible. A dry-run currently reports fixed scope and intended action; it is not a comprehensive capability or permission test. Test profile services can remain after the suite; stop the unused test DB with `docker compose --project-name project-resolve --profile test stop postgres-test`. Do not stop core Redis while the live lab is in use.
+
+## Operator routine and escalation
+
+At session start, run H1–H3. Before a demo, also check a real customer transaction and the correct demo/live label. After a change, run affected tests plus the full relevant suite; rebuild/restart changed services before live checks. During an issue, capture timestamp, vantage, layer, request ID, expected/actual output and hypothesis before making a repair.
+
+Suggested investigation triggers, **not configured alerts**: readiness fails, restart count rises, latency differs materially from the observed baseline, resource use approaches its configured limit, unauthorized data is returned, or schema/policy metadata differs from the committed design. For suspected cross-tenant access, stop the affected demo and preserve evidence; do not broaden privileges. For host-wide issues, leave unrelated workloads alone and escalate to the operator.
+
+Future monitoring acceptance: deploy Prometheus/Grafana/Loki/OTel and trace storage; prove one real failure appears in metrics/logs/traces; set retention and cardinality bounds; establish measured baselines; test alert delivery only after explicit authorization. SSO, webhooks and incident adapters must each gain checks, tests and security rows before being called operational.
+
+## Portfolio explanation and evidence record
+
+“I separate process health, dependency readiness and customer transactions. I first check the host and container boundary, then ingress and application behavior, then database/cache dependencies. I test tenant isolation both through HTTP and directly with the restricted database role. A passing PING is not proof of customer success, so I also run a persisted transaction across an API restart. I retain outputs and document where monitoring or security coverage is still incomplete.”
+
+For each demonstration record: date/timezone, commit, environment/vantage, layer/check ID, exact command, exit code, sanitized output, interpretation, limitations and evidence path. Store raw output under ignored `artifacts/`; publish only reviewed extracts. Link screenshots only when they show the relevant state; a topology picture is not proof of network reachability.
