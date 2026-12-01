@@ -24,6 +24,8 @@ Build a local enterprise SaaS troubleshooting and solutions engineering lab on A
 
 ## Current safe commands
 
+Push milestones sequentially: inspect the exact staged files and outgoing commits for sensitive information, commit only the intended milestone, push its explicit branch, and verify success before proceeding. Leave at least five seconds between pushes. Never batch parallel pushes or include credentials, private raw logs, unreviewed captures or runtime data. Secret scans supplement manual review; they are not a guarantee that all sensitive content is detected.
+
 ```powershell
 Set-Location D:\FDE\Project-Resolve
 git status --short --branch

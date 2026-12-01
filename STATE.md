@@ -2,6 +2,10 @@
 
 ## Restart Point
 
+2026-12-01 push cadence: Mando requested one step at a time with a few seconds between pushes and sensitive-information checks first. Persisted a minimum five-second interval and sequential verification in AGENTS.md. Existing milestones were already pushed; this change records the workflow preference only.
+
+Workflow documentation validation: `PASS: configured secrets and selected credential signatures absent from candidate files and local commit history; .env excluded`. `git diff --check` passed. No application behavior changed; no application tests rerun. Scan coverage is limited to known local secrets and selected credential signatures, with manual review of the two documentation changes before push.
+
 2026-12-01 Git workflow: Mando authorized pushing each verified layer as we build. Remote inspection succeeded and advertised no refs. Pushed core commit dd2e28a and documentation milestone 4bce844 to origin/feature/phase1-core at ArmandoSNHU/project-resolve; upstream tracking configured. Push dry-run and real push both succeeded. Before push: 73 local documentation links verified; configured secret-value scan passed for current files and local commit history; .env excluded. No behavioral tests rerun for documentation-only changes. Historical no-push notes below describe earlier decisions; AGENTS.md contains the current authorization.
 
 2026-12-01 requirement update: Mando requested ongoing documentation of troubleshooting during the build. Persisted in AGENTS.md completion standard: record investigations and evidence as failures occur, including failed hypotheses, root cause, fix and regression verification; retain unresolved findings honestly. Apply this on the next implementation step.
