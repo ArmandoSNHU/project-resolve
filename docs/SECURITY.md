@@ -105,3 +105,5 @@ Only resolve-rotation-fixture-v1 is updated. Provider contract, parent realm, re
 ## Transient browser-to-tool credentials
 
 OIDC acceptance uses actual browser PKCE tokens, saved briefly under protected ignored secrets/identity. The handoff is bounded, fixed-path, rejects linked paths and wrong/stale claims, is consumed once, and is removed on parser/preflight failure. This is not JWT signature validation; every live request is verified by the API. Browser download copy is deleted; an interrupted automation process can leave transient local material until explicit cleanup/expiry. Postman environment/raw report remain temporary and deleted, no token argv or console output. CA validation is enabled. Python references and process exit are not guaranteed memory zeroization. No long-lived credentials rotated. Tooling final review was local due independent reviewer usage exhaustion.
+
+Live member/support mutation acceptance confirms server-side enforcement: member create201 but update403 with unchanged state; support update200 with reason and persisted support_engineer actor audit. Screenshot reviewed contains no credentials.

@@ -154,3 +154,11 @@ test('late membership discovery cannot reconnect after signout',async()=>{
  await act(async()=>{finish({ok:true,json:async()=>({auth_mode:'oidc',memberships:[{tenant_id:'northstar',role:'customer_admin'}]})});await new Promise(resolve=>setTimeout(resolve,30));});
  expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+
+test('topology shows the canonical TLS lab ingress', () => {
+  render(<App />);
+  expect(screen.getByText('LOCALHOST / HTTPS')).toBeTruthy();
+  expect(screen.getByText('NGINX · :8443')).toBeTruthy();
+  expect(screen.queryByText('NGINX · :8088')).toBeNull();
+});

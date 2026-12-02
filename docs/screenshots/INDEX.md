@@ -57,3 +57,7 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-02_oidc-cedar-member.png](2026-12-02_oidc-cedar-member.png): captured 2026-12-02 approximately 08:26-08:27Z, 973 x 1338, full-page Playwright fallback. Live trusted HTTPS deployment, uncommitted OIDC acceptance increment; Northstar administrator or Cedar member as named. Visually reviewed: synthetic rows only, no credentials. Shows tenant/role and four healthy services. Static topology labels still show the older HTTP ingress; they are not TLS evidence. Captured before the later POST-logout rebuild; no visual layout change in that rebuild. SHA-256 `28e8902dcbb61bd1bb3dda04a1cb8f675ad852499930885ebb90bc75c3e4a7b6`.
+
+## Corrected TLS topology
+
+[Live TLS topology](2026-12-02_tls-topology.png), captured 2026-12-02T16:45:39.328835+00:00, 973 x 1077 full page. Actual trusted HTTPS Northstar administrator workspace after web rebuild/recreation; uncommitted topology correction on af0be7e. Playwright fallback; computer-use node_repl unavailable. Visually reviewed: synthetic rows only, no credentials or unrelated apps. Corrects earlier captures showing HTTP8088. Diagram labels describe architecture; live four-service summary is separately measured. No exercise completion. SHA256 `de35b282fca26da45ff3f29df48f2ee66618891f79f636558f1d430618e3e2a3`.
