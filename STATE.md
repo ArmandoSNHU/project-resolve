@@ -2,6 +2,24 @@
 
 ## Restart Point
 
+**Full-auto authorization - 2026-12-02:** Continue Project Resolve implementation, testing, documentation and sequential feature-branch commits/pushes without routine process prompts. Preserve explicit project safety boundaries.
+
+Coordination: **working - TLS milestone verified; Keycloak next**. Branch `feature/phase1-core`. TLS documentation/capture and fresh read-only review are complete. Review found no critical or important findings. Milestone commit/push is the next delivery action; use git log/status to confirm it before starting identity edits.
+
+Existing `.env`, `certs/resolve` and persistent data are preserved. Do not regenerate certificates. Optional HTTPS is running at https://localhost:8443; base HTTP remains at 127.0.0.1:8088. Authentication remains bootstrap. Host/browser trust is not installed, normal browser trust is unverified, and no Keycloak/Kubernetes service exists yet. Use [TLS lifecycle](docs/TLS.md); base-only web recreation may remove the TLS overlay.
+
+Resume verification: `python -m unittest discover -s scripts -p 'test_*.py'` returned `Ran 26 tests in 1.377s` / `OK`. `python scripts/tls.py verify --run` exited 0 with TLSv1.3, two healthy endpoints and both hostname/untrusted-CA rejections; CA fingerprint matches prior evidence. Earlier application/Linux baseline remains `28 passed, 1 warning in 2.16s`, frontend `Tests 12 passed (12)`, Linux `Ran 10 tests in 0.669s` / `OK` (not rerun during documentation closure). No smoke/Postman synthetic writes made on resume.
+
+Reviewed [TLS report screenshot](docs/screenshots/2026-12-02_tls-verification.png) and [capture metadata](docs/screenshots/INDEX.md). Temporary report server on 8107 stopped. Core services remain running. Codex remote control started successfully on Aurora at Mando's request. Windows node_repl unavailable; Playwright screenshot fallback disclosed.
+
+Next: write and execute the next Keycloak implementation plan against [approved identity design](docs/superpowers/specs/2026-12-01-identity-design.md). Start with dry-run provisioning and isolated database/realm recovery, then JWT/membership/roles and frontend PKCE. Official Keycloak pages rechecked on resume: 26.8.2, PostgreSQL 18.x supported. Registry digest resolved but no image downloaded or identity implementation performed yet. Preserve bootstrap until explicit tested cutover. Host/browser CA installation still requires specific approval when concrete browser validation is ready. Kubernetes remains required after the first Compose identity slice; Mini excluded; no Pi actions authorized.
+
+## 2026-12-02 TLS closure session
+
+Finished TLS guide, operations/test/security/dependency/verification documentation and reviewed screenshot. Reproduced script suite and live TLS with unchanged CA fingerprint. Fresh independent review found no critical or important findings; prior review's three fixes and actual red/green evidence remain in [TLS troubleshooting](docs/troubleshooting/tls-foundation.md). No existing secret, certificate or database content changed. No training exercise completion claimed. Git delivery verification follows below when executed.
+
+## Historical restart notes
+
 Coordination: **Kubernetes requirement incorporated**. Read docs/KUBERNETES_TRACK.md for proposed K0-K4 and ten troubleshooting scenarios. Recommended sequence: first Compose identity slice, then dedicated kind cluster and application parity. Identity design review remains pending below. No Kubernetes cluster or tool was installed.
 
 Coordination: **Phase 2 identity design ready for user review**. Read docs/superpowers/specs/2026-12-01-identity-design.md. Independent builder review found no important unanswered questions. Next: obtain design approval (or explicit instruction to proceed without further design questions), then write the implementation plan and execute 2A with test-first verification. No application, container, credential or host-trust changes in this design milestone.
@@ -220,3 +238,7 @@ Save-point verification returned exactly `5 save-point checks passed`: three req
 - Kubernetes remains planned. No test, screenshot, incident completion or cluster operational claims added. Existing services, host settings and identity design preserved. Next: review the pending identity design with Kubernetes deployment compatibility in mind, then implement and verify incremental layers.
 
 - Documentation verification: `131 local documentation links verified`; `git diff --check` passed; exact staged scan passed for eight documentation files with no configured secrets or selected credential signatures. No behavioral tests rerun for this scope-only milestone.
+
+## 2026-12-02 save-point verification
+
+Final script rerun: `Ran 26 tests in 1.514s` / `OK`. Save-point file/plan/source, ignored credentials, restart contract and stopped report listener checked. Work remains local and uncommitted; next session must finish documentation/capture/security scan before pushing TLS.

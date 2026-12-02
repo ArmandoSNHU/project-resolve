@@ -23,3 +23,7 @@ Upgrade through a branch with lockfile/digest diffs, migration backup/restore va
 
 
 Linux tools reuse the pinned Python/Bookworm base from images.lock.json; direct apt package versions are in [linux/packages.lock](../linux/packages.lock). The built image includes the full installed package inventory. Transitive apt resolution is not snapshot-locked; see [Linux dependency basis](LINUX_OPERATIONS.md) for official support sources and rebuild limitations.
+
+## TLS tooling
+
+TLS reuses the pinned NGINX image; no new image or package was selected. Existing Git OpenSSL 3.5.5 is enforced by `scripts/tls.py --check-tools` and was executed successfully on 2026-12-02. Windows certificate creation requires Python >=3.12.4 for protected mkdir ACL behavior. Conda OpenSSL 3.5.6 on PATH is deliberately not selected. This records tested local tooling, not an independent OpenSSL vulnerability audit or a claim of cross-platform validation.

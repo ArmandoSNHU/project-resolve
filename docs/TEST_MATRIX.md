@@ -125,3 +125,9 @@ Organization audit rollback is now tested. Ticket-specific audit rollback and au
 `scripts/test_postman.py` has 11 tests: local request/assertion inventory, external target/script guard, empty committed credentials, child environment filtering, safe command flags, aggregate-only reports, failure/missing-count rejection, side-effect-free dry run, exception cleanup, preservation of preexisting files and stale-summary invalidation. Run with the two existing safety tests using `python -m unittest discover -s scripts -p 'test_*.py'`.
 
 The real collection has 14 named assertions covering the flows listed in [POSTMAN.md](POSTMAN.md); the independent intentional-failure probe verifies CLI nonzero behavior. These supplement prior backend/frontend/Linux suites, which were not rerun for this tooling-only milestone. No OIDC, TLS, load, webhook or penetration-test coverage is implied.
+
+## TLS foundation
+
+`scripts/test_tls.py` adds 13 tests: side-effect-free default; existing and partial material preservation; certificate SAN/chain/key checks; wrong hostname and mismatched key rejection; resolved-path containment; Compose scope/leaf mounts; occupied-port refusal; modern protocol/safe logging; remote Docker override filtering; Windows ACL version gate; replaced-directory cleanup preservation. They generate only disposable certificates under ignored artifacts. The combined scripts suite now has 26 tests (13 TLS, 11 Postman, 2 safety).
+
+`python scripts/tls.py verify --run` separately validates real TLS, two HTTPS health endpoints and wrong-hostname/untrusted-CA rejection. Earlier runtime inspection checked mounts/ports, three private-path probes and disable/re-enable recovery. These are not browser trust, OIDC or learner exercise tests. Backend/frontend/Linux counts remain 28/12/10 from the recorded TLS baseline. See [verification](VERIFICATION.md).

@@ -38,3 +38,7 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## Postman acceptance capture
 
 [Postman verification](2026-12-01_postman-verification.png), captured 2026-12-02 at approximately 01:28:50Z (December 1 local), 1440 x 1100 full-page image. Playwright screenshot of locally rendered [recorded command output](../evidence/2026-12-01-postman.txt) on localhost:8107; temporary server stopped afterward. Windows computer-use node_repl unavailable, browser fallback disclosed. Visually reviewed: count-only results, no tokens/customer data. Minor separator glyphs render as question marks; results are legible. Source: uncommitted Postman milestone on feature/phase1-core, collection hash recorded in evidence. Not live telemetry, a terminal screenshot or an exercise completion. SHA-256 image: `76a6c2be19005521f578161b97b6ddcb4d1f20aeccfde901d86e2c6944789c16`.
+
+## TLS foundation report
+
+[TLS verification capture](2026-12-02_tls-verification.png), captured 2026-12-02 at approximately 06:22:30Z, 1440 x 1100 full-page image. Playwright fallback after reading computer-use skill; node_repl unavailable. Visually reviewed for secrets and legibility. Shows locally rendered [recorded TLS results](../evidence/2026-12-02-tls.txt), not normal browser trust, a terminal capture, Keycloak login or learner completion. Source: uncommitted TLS milestone on feature/phase1-core; source hash is in the report. Temporary server on 127.0.0.1:8107 stopped after capture. SHA-256 image: `541336c3e4f6182ed0665b50d334a3b5c92bbff3d8f84fbf7e936315da603244`.

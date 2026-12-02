@@ -165,3 +165,7 @@ During an API restart, NGINX can briefly return an HTML 502 page. Diagnostic cli
 ## Local Postman acceptance
 
 Follow [POSTMAN.md](POSTMAN.md): dry-run, capability check, then explicit run against the local lab. Expected: 14 requests and assertions, zero errors, exit 0. The run creates one synthetic ticket and one same-value configuration revision. A missing summary or nonzero exit is a failed verification; diagnose readiness/version/configuration before retrying. Do not share raw reports. Cleanup, conflict handling and credential controls are documented in that guide.
+
+## Optional TLS gateway
+
+Follow [TLS lifecycle and recovery](TLS.md). Run `python scripts/tls.py verify --run`; expected two healthy HTTPS endpoints and both negative trust/hostname checks rejected. Check tools and existing certificate access before changing services. Do not regenerate material. Base-only web recreation can remove the overlay; use TLS disable/enable with dry runs for scoped recovery. HTTP remains available during this milestone. Browser trust and OIDC remain pending.

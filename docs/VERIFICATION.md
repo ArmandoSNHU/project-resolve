@@ -107,3 +107,13 @@ Changed services rebuilt/restarted before capture, and the browser explicitly re
 Executed with Postman CLI 1.96.0. `--dry-run` performed no secret read/CLI launch; `--check-tools` confirmed the version. Full script suite: `Ran 13 tests in 0.016s` / `OK`. Authenticated collection at 2026-12-02T01:27:09Z: **14 requests, 14 assertions, zero request/assertion/script errors, exit 0**. Intentional false assertion: **1 assertion, 1 failed assertion, exit 1**, expected negative control. [Exact aggregate record](evidence/2026-12-01-postman.txt), [capture](screenshots/2026-12-01_postman-verification.png), [investigation](troubleshooting/postman-cli.md).
 
 One synthetic ticket and one same-value organization audit/version revision retained. Raw credential-bearing reports discarded. Prior 28 backend / 12 frontend / 10 Linux results remain historical; those suites were not rerun here because no application/container behavior changed. No learner completions created. Capture is a browser rendering of recorded results, not live telemetry or a terminal capture.
+
+## 2026-12-02 TLS resume verification
+
+`python -m unittest discover -s scripts -p 'test_*.py'`: `Ran 26 tests in 1.377s` / `OK`. Intentional failure-path tests print sanitized Postman/TLS failure messages; these are not failed live checks.
+
+`python scripts/tls.py verify --run` exited 0: `valid: true`, `https_live: true`, `tls_protocol: TLSv1.3`, `health_checks: 2`, `wrong_hostname_rejected: true`, `untrusted_ca_rejected: true`, `host_trust_changed: false`. CA SHA-256 matches the [saved evidence](evidence/2026-12-02-tls.txt). Separate tools/certificate/live stage probes all returned PASS. Existing secrets, certificates and persistent data were not changed.
+
+Earlier TLS implementation baseline (not rerun during documentation closure): backend `28 passed, 1 warning in 2.16s`; frontend `Tests 12 passed (12)`; Linux `Ran 10 tests in 0.669s` / `OK`; disable/re-enable, three private-path nondisclosure probes and read-only leaf-only loopback mounts passed. Red/green review corrections are documented in [troubleshooting](troubleshooting/tls-foundation.md).
+
+Captured and visually reviewed the recorded evidence report via Playwright at localhost:8107, then stopped that temporary server. The screenshot shows historical command output, not a browser-trusted HTTPS page, live telemetry or completed training. No browser trust installed; Keycloak remains pending.

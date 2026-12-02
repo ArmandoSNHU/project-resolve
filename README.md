@@ -23,6 +23,7 @@ Training covers technical/customer support, network and cloud support, applicati
 | [Learner exercises](docs/EXERCISES.md) | Twenty customer tickets, evidence sources and success criteria |
 | [Portfolio guide](docs/PORTFOLIO.md) | Discovery, proposal, RCA and demonstration templates |
 | [Dependency policy](docs/DEPENDENCIES.md) | Selection, pinning and compatibility gate |
+| [Local TLS](docs/TLS.md) | Optional HTTPS, CA-file verification and scoped recovery |
 | [Operations guide](docs/OPERATIONS.md) | Layer-by-layer checks, expected results, logs and recovery |
 | [Linux Operations](docs/LINUX_OPERATIONS.md) | Non-root Debian shell, Bash probes and disposable permission recovery |
 | [Organization configuration](docs/ORGANIZATION_GUIDE.md) | Tenant settings, conflict handling, migrations and customer handoff checks |
@@ -77,7 +78,7 @@ $env:BASE_PATH = '/project-resolve/'
 npm.cmd run build
 ```
 
-Output is `frontend/dist/`. Hosted Phase 1 mode is demo-only: the API client rejects bootstrap credentials outside localhost and rejects cross-origin endpoints. No GitHub Pages deployment or push has been performed. Future private connectivity needs its own validated access design.
+Output is `frontend/dist/`. Hosted Phase 1 mode is demo-only: the API client rejects bootstrap credentials outside localhost and rejects cross-origin endpoints. No GitHub Pages deployment has been performed; feature-branch source pushes are authorized. Future private connectivity needs its own validated access design.
 
 ## Screenshots and verification
 
@@ -87,7 +88,7 @@ See [screenshot evidence](docs/screenshots/INDEX.md) for desktop/mobile captures
 
 React/TypeScript, FastAPI/Python, PostgreSQL, Redis, NGINX and Keycloak will run through Docker Compose. Prometheus, Grafana, Loki and OpenTelemetry will provide observability; a local trace backend will retain traces. GitHub Actions, Postman-compatible collections, and PowerShell/Bash probes will make the work reproducible.
 
-All published development ports bind to loopback. Phase 1 publishes only HTTP 8088; TLS is planned with identity integration. No host firewall/routing changes, unrelated-container changes, public exposure, or paid cloud provisioning are part of the lab. Only synthetic customer data is allowed. [`.env.example`](.env.example) documents current configuration names with empty secret fields.
+All published development ports bind to loopback. Base Compose publishes HTTP 8088; the optional TLS overlay adds localhost HTTPS 8443 with explicit CA-file verification. See [TLS setup and recovery](docs/TLS.md); browser trust and identity integration remain pending. No host firewall/routing changes, unrelated-container changes, public exposure, or paid cloud provisioning are part of the lab. Only synthetic customer data is allowed. [`.env.example`](.env.example) documents current configuration names with empty secret fields.
 
 ## Evidence standard
 

@@ -11,6 +11,8 @@ Build a local enterprise SaaS troubleshooting and solutions engineering lab on A
 
 ## Scope and safety
 
+Mando authorizes full-auto execution of Project Resolve implementation, testing, troubleshooting, documentation, screenshots and incremental feature-branch commits/pushes. Do not ask for repeated design/process confirmations or routine project-scoped actions. Apply this authorization to existing plans; platform-enforced tool approvals still apply. Preserve the explicit constraints below; this is not authorization for unrelated machines, paid services, public exposure or destructive data loss.
+
 - Work only within `D:\FDE\Project-Resolve`. Do not modify other repositories or containers.
 - Do not change host firewall, routing, or network settings. Bind published development services to localhost and check port conflicts before starting them.
 - Cloud/paid API calls, model downloads, and model runtimes require explicit approval. No paid cloud provisioning.

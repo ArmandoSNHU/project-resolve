@@ -1,0 +1,22 @@
+PROJECT RESOLVE - RECORDED TLS VERIFICATION
+
+{
+  "valid": true,
+  "ca_sha256": "f90a62e09848aa1ee036fbaba3070dd455317a7d1afdce4b892941e5f2beba77",
+  "host_trust_changed": false,
+  "https_live": true,
+  "tls_protocol": "TLSv1.3",
+  "health_checks": 2,
+  "wrong_hostname_rejected": true,
+  "untrusted_ca_rejected": true,
+  "checked_at": "2026-12-02T06:04:04.463791+00:00",
+  "script_suite": "26 tests OK",
+  "linux_suite": "10 tests OK",
+  "rollback_reenable": "passed",
+  "browser_trust": "not installed; validation pending",
+  "source_sha256": "a829d3df39bfecf34b292a64072d88564989ad8159af094c614ef56e66bca77d"
+}
+
+Real HTTPS checks using an explicit CA file.
+Not a browser-trust or Keycloak sign-in demonstration.
+No training exercise completion claimed.

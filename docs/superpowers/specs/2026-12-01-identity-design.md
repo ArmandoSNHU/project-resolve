@@ -1,6 +1,6 @@
 # Phase 2 identity and onboarding design
 
-Status: proposed, awaiting Mando's design review. This is a design, not implemented authentication or test evidence. Design choices below are architect recommendations within the existing roadmap, not newly approved user decisions.
+Status: proceeding following Mando's instruction to continue the project after design review. This is a design, not implemented authentication or test evidence. Design choices below are architect recommendations within the existing roadmap, not newly approved user decisions.
 
 ## Purpose and existing behavior
 
