@@ -2,7 +2,7 @@
 
 ## Restart Point
 
-Coordination: **organization configuration verified; preparing milestone push**. Guide: docs/ORGANIZATION_GUIDE.md. Added tenant profiles, version conflicts, audited saves and dashboard settings. Current suite: 28 backend + 12 frontend + 2 safety + 10 Linux = 52. Next milestone: Phase 2 Keycloak/OIDC roles, onboarding and local TLS design; no public signup or enterprise identity implemented yet.
+Coordination: **organization configuration verified and pushed**. Guide: docs/ORGANIZATION_GUIDE.md. Added tenant profiles, version conflicts, audited saves and dashboard settings. Current suite: 28 backend + 12 frontend + 2 safety + 10 Linux = 52. Next milestone: Phase 2 Keycloak/OIDC roles, onboarding and local TLS design; no public signup or enterprise identity implemented yet.
 
 Prior milestone: **Linux Operations layer verified and pushed**. Guide: docs/LINUX_OPERATIONS.md. Plan: docs/superpowers/plans/2026-12-01-linux-operations.md. Full Linux VM, systemd/SSH and packet capture remain future work. Continue remaining Phase 1 application scope after this milestone; retain Linux tests in verification.
 
@@ -41,6 +41,7 @@ Read `AGENTS.md`, then this file, README.md, docs/VERIFICATION.md and docs/PHASE
 - Independent read-only review found no blocking tenant/transaction issue. Both recommendations addressed: mode-switch notice regression and exact audit-count assertion.
 - Captured and reviewed desktop/mobile demo screenshots after rebuild and explicit browser reload. Windows node_repl unavailable; Playwright fallback disclosed. Published copies contain no credentials. HTTP acceptance evidence is separate from demo screenshots.
 - Customer guide, Postman GET/PUT requests, API/architecture/operations/security/test docs updated. No new dependencies, public exposure, host network changes or external sends. Postman collection execution is not claimed. Test DB stopped; core remains healthy on loopback.
+- Git delivery: milestone `7a0566d` pushed to origin/feature/phase1-core and remote ref verified. Exact staged scan passed for 28 intended files. Waited five seconds after the milestone push before handoff work.
 - Documentation/security verification: `109 local documentation links verified; AGENTS.md within 150 lines`; `Postman JSON valid; token placeholder empty`; `Candidate secret scan PASS; .env excluded; screenshots visually reviewed`; `git diff --check` passed.
 - Restart: verify Git state and this milestone push, then proceed to Phase 2 design. Preserve local .env and existing lab data; do not rerun smoke without noting its synthetic writes and restart effects.
 

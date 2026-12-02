@@ -17,4 +17,4 @@ The dashboard adds an Organization section with explicit demo/session-only versu
 - [x] Failing frontend tests for demo configuration, live save and rejected save; implement view and client methods.
 - [x] Full suites, rebuild/restart changed services, apply migration and validate live persistence/isolation without losing current data.
 - [x] Capture screenshot, update API/Postman/operations/security/test docs and troubleshooting record.
-- [ ] Sensitive-content review, commit and sequential push; update handoff.
+- [x] Sensitive-content review, commit and sequential push; update handoff.
