@@ -2,7 +2,7 @@
 
 An enterprise SaaS homelab for investigating customer issues, delivering integrations, and demonstrating support and solutions engineering skills on a single Windows host.
 
-**Phase 1 core and organization configuration are runnable locally.** The React dashboard supports a clearly labeled demo workspace and a live tenant-scoped ticket workflow backed by PostgreSQL, Redis, FastAPI and NGINX. Organization settings support audited saves, version conflicts and default ticket severity. Enterprise SSO, webhooks, observability and incident execution remain later phases. Exercises are specifications, not completed incident records. See [STATE.md](STATE.md) for authoritative progress and verification evidence.
+**Phase 1 core and organization configuration are runnable locally.** The React dashboard supports a clearly labeled demo workspace and a live tenant-scoped ticket workflow backed by PostgreSQL, Redis, FastAPI and NGINX. Organization settings support audited saves, version conflicts and default ticket severity. Local TLS, Keycloak OIDC/PKCE, tenant memberships and role enforcement are implemented. Onboarding, SAML, webhooks, observability and incident execution remain later layers. Exercises are specifications, not completed incident records. See [STATE.md](STATE.md) for authoritative progress and verification evidence.
 
 Repository: https://github.com/ArmandoSNHU/project-resolve
 
@@ -109,3 +109,5 @@ Kubernetes is now in scope: a [dedicated local cluster deployment and troublesho
 Added HTTPS realm gateway, preserved synthetic identity fixtures, JWT/membership/role enforcement and PKCE frontend code. Deployed with bootstrap authentication retained; trusted browser acceptance and OIDC cutover remain pending. Verification: 58 backend, 18 frontend, 44 scripts, 10 Linux tests. See [current state](STATE.md), [identity guide](docs/KEYCLOAK.md) and [verification](docs/VERIFICATION.md).
 
 Current OIDC smoke/Postman execution requires a fresh transient browser handoff and explicit --run. See [tooling guide](docs/POSTMAN.md).
+
+Fresh setup leaves bootstrap authentication disabled and preserves an existing .env byte-for-byte. Base services can start for foundation checks but customer access requires completing [TLS](docs/TLS.md), [identity provisioning](docs/KEYCLOAK.md), trusted-CA setup and explicit `python scripts/auth_mode.py oidc --run` after its dry-run. Do not enable bootstrap as an implicit setup fallback; explicit recovery is documented separately. Clean-checkout deployment acceptance remains a release gate.

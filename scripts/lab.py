@@ -27,7 +27,7 @@ def main():
         if (ROOT / '.env').exists():
             print('.env already exists; preserved')
             return
-        values = {'RESOLVE_HTTP_PORT': '8088', 'RESOLVE_BOOTSTRAP_ENABLED': 'true', **{name: secrets.token_hex(32) for name in ['POSTGRES_PASSWORD', 'APP_DB_PASSWORD', 'NORTHSTAR_TOKEN', 'CEDAR_TOKEN']}}
+        values = {'RESOLVE_HTTP_PORT': '8088', 'RESOLVE_BOOTSTRAP_ENABLED': 'false', **{name: secrets.token_hex(32) for name in ['POSTGRES_PASSWORD', 'APP_DB_PASSWORD', 'NORTHSTAR_TOKEN', 'CEDAR_TOKEN']}}
         with (ROOT / '.env').open('x', encoding='utf-8') as target:
             target.write('# Local synthetic lab secrets. Never commit or print.\n' + '\n'.join(f'{k}={v}' for k,v in values.items()) + '\n')
         print('Created .env with generated local secrets; values not displayed')

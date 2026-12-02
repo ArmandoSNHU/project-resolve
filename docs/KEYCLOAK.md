@@ -1,3 +1,5 @@
+> Current operation: TLS/OIDC browser integration, scoped service operator, bootstrap retirement, redirect/key-rotation and browser-token tooling are implemented. STATE.md is authoritative. Foundation and “next integration” passages below are historical stage notes, not current blockers; use the later integration/operator sections for current commands. Fresh lab setup leaves bootstrap disabled until explicit OIDC activation after trust verification.
+
 # Private Keycloak foundation
 
 Keycloak 26.8.2 runs on the internal identity-data network with no published ports. It owns a separate `keycloak` database through restricted `resolve_identity`; PostgreSQL also retains its application data network. Existing application secrets, TLS certificates and database rows are preserved. The application still uses bootstrap authentication: no JWT enforcement, memberships, synthetic user provisioning or frontend PKCE login is shipped by this increment.

@@ -167,3 +167,5 @@ Operator retirement: 65 script cases pass, including protected credential preser
 `scripts/test_oidc_tooling.py` has9 cases: consume/delete, malformed inputs, bootstrap refusal, verified-CA command, membership/identity assertions, dry-run containment, wrong-role preflight before writes, failed-preflight cleanup, and cleanup failure exit. Existing Postman tests cover reporting suppression/count filtering and temporary files. Real collection and restart smoke test browser-issued tokens.
 
 Frontend topology regression checks HTTPS8443 labels and absence of the old8088 label. Live member create/denied update and support authorized update/audit complement the parameterized backend role tests; exact evidence is in VERIFICATION.md.
+
+`scripts/test_fresh_setup.py`: new environments leave bootstrap disabled and generate adequate-length secrets; existing .env preserved byte-for-byte. Tests use disposable directories and never read live secrets.

@@ -4,7 +4,7 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **identity acceptance verified; next onboarding and fresh-setup alignment**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **fresh-setup safety aligned; working on onboarding design**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
@@ -14,9 +14,13 @@ Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignme
 
 Keycloak outage with API cold-cache restart yielded live200/ready503; restoring Keycloak/API restored OIDC readiness. Gateway discovery then returned502 because NGINX retained its upstream address across the identity stop/start. Restart web after identity networking changes and verify public gateway, not just private operator/API readiness. Include all four Compose overlays (base, TLS, identity, OIDC) for builds. Use auth_mode.py for recreation; legacy wrappers block recreation while OIDC is selected. Nonsecret mode intent is in ignored secrets/identity/auth-mode.json. Never delete it to bypass safeguards.
 
-**Next:** align fresh-setup defaults with OIDC and implement onboarding/SAML; Kubernetes follows the first identity slice. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
+**Next:** implement onboarding/SAML; Kubernetes follows the first identity slice. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 fresh-setup safety
+
+Identity acceptance milestone61e0524 pushed/remote verified. New lab setup now leaves bootstrap disabled; existing .env is preserved. Red2tests/1failure then full scripts `Ran 92 tests in 1.298s` / `OK`. README and Keycloak stage notes clarified; no runtime credentials or services changed. Clean-checkout install remains a release gate, not claimed tested. Next: authenticated admin onboarding for pre-provisioned tenants (2B), SAML (2C), remaining roadmap/Kubernetes.
 
 ## 2026-12-02 final existing-stack identity acceptance
 

@@ -230,3 +230,5 @@ Fresh browser tokens must overlap within120 seconds plus clock tolerance. Verify
 Follow [Postman/OIDC handoff instructions](POSTMAN.md). Use default dry-run first; real smoke requires --oidc --run (plus --restart for persistence). One browser handoff serves one consumer and is removed. The API remains authoritative for token validity and membership. Existing bootstrap commands refuse OIDC mode. After interrupted browser capture, remove only the transient tool-tokens.json, never users.json/service.json/runtime.env.
 
 Topology now labels the canonical HTTPS8443 ingress. HTTP8088 remains only the fixed-root redirect in OIDC mode. Validate real readiness separately from diagram labels.
+
+Fresh `lab.py setup` now writes RESOLVE_BOOTSTRAP_ENABLED=false. Existing environments remain byte-for-byte unchanged. Foundation startup does not grant customer access; complete identity/TLS and explicit trust-checked OIDC transition. Recovery remains an explicit separate mode.
