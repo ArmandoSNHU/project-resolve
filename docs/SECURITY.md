@@ -109,3 +109,7 @@ OIDC acceptance uses actual browser PKCE tokens, saved briefly under protected i
 Live member/support mutation acceptance confirms server-side enforcement: member create201 but update403 with unchanged state; support update200 with reason and persisted support_engineer actor audit. Screenshot reviewed contains no credentials.
 
 Fresh secret generation no longer implicitly enables bootstrap access. Random retained bootstrap tokens are inactive recovery material until an explicit recovery transition. Existing .env values are preserved, and OIDC runtime overlays continue excluding bootstrap tokens.
+
+## Onboarding authorization and integrity
+
+All four onboarding endpoints explicitly require an assigned OIDC customer_admin, narrowing the generic POST member rule. Anonymous, bootstrap, member and support access are denied. Tenant state uses forced RLS and a non-owner runtime role. Profile/acceptance mutations and actor audit commit atomically. Stored acceptance cannot be true with NULL version; stale organization versions make status false and handoff409. Client cannot submit acceptance/check booleans. Saved checks are historical measurements at checked_at, not ongoing health guarantees. No role grants, invitations, external checks or exercise credit.

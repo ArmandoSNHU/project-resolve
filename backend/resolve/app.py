@@ -51,6 +51,11 @@ class OrganizationUpdate(BaseModel):
         return value.strip()
 
 
+class OnboardingAcceptance(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    version: int = Field(strict=True,ge=1,le=2147483646)
+
+
 class TenantAccess(str):
     def __new__(cls, tenant_id, issuer, subject, role):
         value=super().__new__(cls,tenant_id)
@@ -96,6 +101,11 @@ def create_app(settings=None):
             reason=raw_reason.strip()
             if not 10<=len(reason)<=240 or any(ord(c)<32 or 127<=ord(c)<=159 for c in raw_reason):raise HTTPException(400,'Supply a support reason of 10-240 characters without controls')
             store.audit_support(access,request.state.request_id,request.method+' '+request.scope['route'].path,reason)
+        return access
+
+    def onboarding_admin(access=Depends(tenant)):
+        if settings.auth_mode!='oidc' or getattr(access,'role',None)!='customer_admin':
+            raise HTTPException(403,'Assigned OIDC customer administrator required')
         return access
 
     @app.middleware('http')
@@ -163,6 +173,35 @@ def create_app(settings=None):
         if not profile:
             raise HTTPException(409, 'Configuration changed; refresh and review before saving')
         return profile
+
+    @app.get('/api/v1/onboarding')
+    def onboarding(access=Depends(onboarding_admin)):
+        state=store.onboarding(access)
+        if not state:raise HTTPException(404,'Organization not configured')
+        return state
+
+    @app.put('/api/v1/onboarding/profile')
+    def confirm_onboarding(data:OrganizationUpdate,access=Depends(onboarding_admin)):
+        state=store.confirm_onboarding(access,data)
+        if not state:raise HTTPException(409,'Configuration changed; refresh and confirm again')
+        return state
+
+    @app.post('/api/v1/onboarding/accept')
+    def accept_onboarding(data:OnboardingAcceptance,access=Depends(onboarding_admin)):
+        measured=service_status()
+        checks={service['name']:service['status']=='healthy' for service in measured['services']}
+        checks.update(IdentityAuthenticated=True,TenantAssigned=True,ProfileConfirmed=True)
+        state=store.accept_onboarding(access,data.version,checks)
+        if not state:raise HTTPException(409,'Confirm current organization settings before acceptance')
+        return state
+
+    @app.get('/api/v1/onboarding/handoff')
+    def onboarding_handoff(access=Depends(onboarding_admin)):
+        state=store.onboarding(access)
+        if not state or not state['accepted']:raise HTTPException(409,'Current configuration has not passed acceptance')
+        profile=state['organization']
+        return {'tenant_id':profile['tenant_id'],'organization':profile,'accepted_version':state['accepted_version'],
+                'checked_at':state['checked_at'],'checks':state['checks'],'exercise_credit':False}
 
     @app.get('/api/v1/services')
     def services(tenant_id=Depends(tenant)):

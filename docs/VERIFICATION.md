@@ -202,3 +202,9 @@ Topology regression failed1/20 before replacing HTTP8088 artwork labels with can
 Real northstar-member: login/me200, create201, attempted update403 and ticket status unchanged. Real northstar-support: reason-bearing update200, resolved true; database query found exactly1 support_engineer ticket.resolved audit for the synthetic acceptance ticket. Member profile completed with synthetic .invalid fields. Prior accepted Postman run covers admin create/update/config writes. Existing denied member config, no-membership, tenant-forgery, expired-token, logout, outage, redirect and rotation evidence remains in this file. Synthetic role ticket is retained resolved, not an exercise completion.
 
 Fresh-setup regression: `Ran 2 tests in 0.024s` / `FAILED (failures=1)` before changing the default. Final full scripts `Ran 92 tests in 1.298s` / `OK`. No live environment modified or services restarted for this generator-only change. Full clean-checkout installation remains untested.
+
+## 2026-12-02 onboarding server layer
+
+Initial missing endpoints: `5 failed, 58 passed, 1 warning in 5.56s`. Initial implementation:63 passed. Added DB/audit regressions: `1 failed, 65 passed, 1 warning in 7.26s` (SQL CHECK permitted NULL accepted version). Explicit non-null guard fixed; reran migration against fresh ephemeral test DB. Final `67 passed, 1 warning in 7.40s`.
+
+Live deployment: backup_retained/restore_counts_match true; migration004 applied; API rebuilt/restarted with OIDC overlays; web restarted for upstream DNS; mode_verified oidc/ready true. Real Northstar administrator browser fetch: initial200, confirmed200, acceptance200, accepted true, seven checks, handoff200, exerciseCredit false. Existing settings values retained; version/audit/checklist updated intentionally. No UI capture yet because wizard follows in next increment. Local review performed; independent reviewer unavailable.

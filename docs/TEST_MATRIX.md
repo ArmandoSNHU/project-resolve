@@ -169,3 +169,7 @@ Operator retirement: 65 script cases pass, including protected credential preser
 Frontend topology regression checks HTTPS8443 labels and absence of the old8088 label. Live member create/denied update and support authorized update/audit complement the parameterized backend role tests; exact evidence is in VERIFICATION.md.
 
 `scripts/test_fresh_setup.py`: new environments leave bootstrap disabled and generate adequate-length secrets; existing .env preserved byte-for-byte. Tests use disposable directories and never read live secrets.
+
+## Onboarding server tests
+
+backend/tests/test_onboarding.py produces9 cases: member/support denial, admin roundtrip and stale acceptance/tenant isolation/audit, failed Redis check, strict bodies/stale writes, direct DB RLS and non-null acceptance constraint, rollback on audit failure, current-version confirmation requirement, and anonymous/bootstrap denial. Existing docs-as-contract test covers all four endpoints. Full backend67 tests.

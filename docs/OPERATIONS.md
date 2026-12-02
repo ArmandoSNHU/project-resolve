@@ -232,3 +232,7 @@ Follow [Postman/OIDC handoff instructions](POSTMAN.md). Use default dry-run firs
 Topology now labels the canonical HTTPS8443 ingress. HTTP8088 remains only the fixed-root redirect in OIDC mode. Validate real readiness separately from diagram labels.
 
 Fresh `lab.py setup` now writes RESOLVE_BOOTSTRAP_ENABLED=false. Existing environments remain byte-for-byte unchanged. Foundation startup does not grant customer access; complete identity/TLS and explicit trust-checked OIDC transition. Recovery remains an explicit separate mode.
+
+## Onboarding server layer
+
+OIDC customer administrators use GET /api/v1/onboarding, PUT /api/v1/onboarding/profile with current organization version, POST /api/v1/onboarding/accept with confirmed version, then GET /api/v1/onboarding/handoff. Acceptance records actual API/DB/Redis/identity checks plus authenticated assigned administrator and current profile confirmation. A settings update invalidates acceptance by version comparison; rerun confirmation/checks. Failed dependency checks persist failed evidence when DB remains reachable; DB outage returns503 without a fabricated saved result. Migration004 adds forced-RLS onboarding_state; apply only after backup/restore, then rebuild/restart API. Wizard UI follows separately.

@@ -1,6 +1,6 @@
 # API contract
 
-Local ingress: http://127.0.0.1:8088 and https://localhost:8443. `/api/v1/auth-config` is public and returns only the configured mode. Other API operations require Bearer authentication. Bootstrap mode binds the configured token to one tenant. Implemented OIDC mode validates the fixed issuer, RS256 signature, audience and authorized client, then loads active issuer/subject memberships from PostgreSQL on every request. Live cutover remains pending; see [STATE](../STATE.md). Tokens are never part of this document.
+Local ingress: http://127.0.0.1:8088 and https://localhost:8443. `/api/v1/auth-config` is public and returns only the configured mode. Other API operations require Bearer authentication. Bootstrap mode binds the configured token to one tenant. Implemented OIDC mode validates the fixed issuer, RS256 signature, audience and authorized client, then loads active issuer/subject memberships from PostgreSQL on every request. OIDC is active in the retained lab; see [STATE](../STATE.md). Tokens are never part of this document.
 
 | Operation | Response |
 |---|---|
@@ -10,6 +10,10 @@ Local ingress: http://127.0.0.1:8088 and https://localhost:8443. `/api/v1/auth-c
 | `GET /api/v1/me` | Bootstrap: token-bound tenant/organization. OIDC: subject, username and active memberships |
 | `GET /api/v1/organization` | Persisted profile for token-bound tenant: id, tenant_id, display_name, timezone, default_severity, version, updated_at |
 | `PUT /api/v1/organization` | Replace editable configuration using last-read version; 200 saved, 409 stale version |
+| `GET /api/v1/onboarding` | Assigned OIDC administrator only; profile, confirmation version and latest acceptance evidence |
+| `PUT /api/v1/onboarding/profile` | Confirm strict organization payload and current version atomically; increments version, audits and invalidates acceptance |
+| `POST /api/v1/onboarding/accept` | Strict version body; actual dependency checks and persisted pass/fail evidence; 409 if unconfirmed/stale |
+| `GET /api/v1/onboarding/handoff` | Current accepted configuration and measured checks; 409 if absent, failed or stale; no exercise credit |
 | `GET /api/v1/services` | Actual API/PostgreSQL/Redis status and check timestamp |
 | `GET /api/v1/tickets` | Most recent 200 tickets for current tenant |
 | `POST /api/v1/tickets` | Create title (1–160 nonblank characters), description (0–4000), severity S1/S2/S3; 201 |

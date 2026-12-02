@@ -4,11 +4,11 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **fresh-setup safety aligned; working on onboarding design**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **fresh-setup safety aligned; onboarding server verified; working on wizard**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Final suites: scripts `Ran 55 tests in 1.438s` / `OK`; backend `58 passed, 1 warning in 5.13s`; frontend `Tests 19 passed (19)`; Linux `Ran 10 tests in 0.684s` / `OK` (142 cases/methods). Test DB stopped. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 92 tests in 1.298s` / `OK`; backend `67 passed, 1 warning in 7.40s`; frontend `Tests 20 passed (20)`; Linux `Ran 10 tests in 0.708s` / `OK`. Test DB currently running for onboarding development. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -17,6 +17,10 @@ Keycloak outage with API cold-cache restart yielded live200/ready503; restoring 
 **Next:** implement onboarding/SAML; Kubernetes follows the first identity slice. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 onboarding server layer
+
+Fresh setup17e57db pushed/remote verified. Added migration004 forced-RLS onboarding state and four OIDC customer-admin endpoints, strict versioned profile confirmation, real seven-check acceptance, stale invalidation and handoff with no exercise credit. Red missing-endpoint tests then SQL NULL-constraint regression fixed. Final backend `67 passed, 1 warning in 7.40s`. Backed up/restored retained DB, migrated/restarted API/web, OIDC ready. Real Northstar server acceptance/handoff passed; same settings values retained, new version/audit/state intentional. See docs/troubleshooting/onboarding-integrity.md. No UI screenshot yet; next wizard and Cedar acceptance. Onboarding spec/plan under docs/superpowers; no additional design approval needed under full-auto.
 
 ## 2026-12-02 fresh-setup safety
 

@@ -72,3 +72,35 @@ class Store:
             if ticket:
                 conn.execute('INSERT INTO audit_events (tenant_id,action,resource_id) VALUES (%s,%s,%s)', (tenant_id, f'ticket.{status}', ticket_id))
             return ticket
+
+    @staticmethod
+    def onboarding_snapshot(conn):
+        row=conn.execute('SELECT o.*,s.confirmed_version,s.accepted_version,s.accepted AS stored_accepted,s.checks,s.checked_at FROM organizations o LEFT JOIN onboarding_state s USING(tenant_id)').fetchone()
+        if not row:return None
+        state={key:row.pop(key) for key in ('confirmed_version','accepted_version','stored_accepted','checks','checked_at')}
+        state['accepted']=bool(state.pop('stored_accepted') and state['accepted_version']==row['version'])
+        state['organization']=row
+        return state
+
+    def onboarding(self,tenant_id):
+        with self.tenant(tenant_id) as conn:return self.onboarding_snapshot(conn)
+
+    def confirm_onboarding(self,tenant_id,data):
+        with self.tenant(tenant_id) as conn:
+            profile=conn.execute('UPDATE organizations SET display_name=%s,timezone=%s,default_severity=%s,version=version+1,updated_at=now() WHERE version=%s RETURNING *',
+                (data.display_name,data.timezone,data.default_severity,data.version)).fetchone()
+            if not profile:return None
+            conn.execute('INSERT INTO onboarding_state (tenant_id,confirmed_version) VALUES (%s,%s) ON CONFLICT (tenant_id) DO UPDATE SET confirmed_version=excluded.confirmed_version,accepted=false,accepted_version=NULL,checks=NULL,checked_at=NULL,updated_at=now()', (str(tenant_id),profile['version']))
+            conn.execute('INSERT INTO audit_events (tenant_id,action,resource_id) VALUES (%s,%s,%s)',(str(tenant_id),'onboarding.profile_confirmed',profile['id']))
+            return self.onboarding_snapshot(conn)
+
+    def accept_onboarding(self,tenant_id,version,checks):
+        from psycopg.types.json import Jsonb
+        with self.tenant(tenant_id) as conn:
+            profile=conn.execute('SELECT id,version FROM organizations FOR UPDATE').fetchone()
+            state=conn.execute('SELECT confirmed_version FROM onboarding_state FOR UPDATE').fetchone()
+            if not profile or not state or profile['version']!=version or state['confirmed_version']!=version:return None
+            passed=all(checks.values())
+            conn.execute('UPDATE onboarding_state SET accepted=%s,accepted_version=%s,checks=%s,checked_at=clock_timestamp(),updated_at=now()', (passed,version,Jsonb(checks)))
+            conn.execute('INSERT INTO audit_events (tenant_id,action,resource_id) VALUES (%s,%s,%s)',(str(tenant_id),'onboarding.accepted' if passed else 'onboarding.failed',profile['id']))
+            return self.onboarding_snapshot(conn)
