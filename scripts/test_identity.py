@@ -79,6 +79,42 @@ class IdentityTests(unittest.TestCase):
         module.validate_role(flags,False)
         with self.assertRaises(ValueError):module.validate_role(flags,True)
 
+    def test_user_credentials_preserved_and_incomplete_refused(self):
+        with tempfile.TemporaryDirectory(dir=identity.ROOT/'artifacts') as temp,patch.object(identity,'ROOT',Path(temp)):
+            identity.setup();identity.setup_users()
+            file=Path(temp)/'secrets/identity/users.json';before=file.read_bytes()
+            identity.setup_users();self.assertEqual(file.read_bytes(),before)
+            file.write_text('{}')
+            with self.assertRaises(ValueError):identity.setup_users()
+            self.assertEqual(file.read_text(),'{}')
+
+    def test_fixture_retry_does_not_reset_existing_password(self):
+        spec=importlib.util.spec_from_file_location('identity_operator',identity.ROOT/'infra/identity_operator.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        user={'id':'fixed-subject','username':'northstar-admin','enabled':True,'attributes':{'resolve.fixture':['v1']}}
+        class Client:
+            def __init__(self):self.writes=0
+            def request(self,path,method='GET',data=None):
+                if method!='GET':self.writes+=1
+                return [user]
+        client=Client()
+        self.assertEqual(module.ensure_user(client,'northstar-admin','unused-secret'),'fixed-subject')
+        self.assertEqual(client.writes,0)
+        user['attributes']={}
+        with self.assertRaises(ValueError):module.ensure_user(client,'northstar-admin','unused-secret')
+
+    def test_fixture_marker_is_managed_and_admin_only(self):
+        spec=importlib.util.spec_from_file_location('identity_operator',identity.ROOT/'infra/identity_operator.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        config={'attributes':[],'unmanagedAttributePolicy':'DISABLED'}
+        class Client:
+            def request(self,path,method='GET',data=None):
+                if method=='PUT':config.update(data)
+                return config
+        module.ensure_profile(Client())
+        self.assertEqual(config['unmanagedAttributePolicy'],'DISABLED')
+        self.assertEqual(config['attributes'][0]['permissions'],{'view':['admin'],'edit':['admin']})
+
     def test_existing_configuration_drift_is_rejected(self):
         spec=importlib.util.spec_from_file_location('identity_operator',identity.ROOT/'infra/identity_operator.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)

@@ -137,3 +137,10 @@ The real collection has 14 named assertions covering the flows listed in [POSTMA
 `scripts/test_identity.py` has ten tests: no-side-effect default; complete/partial credential preservation; linked-path rejection; local Compose/filtered environment; private digest-pinned service; startup stop on backup failure; sanitized failed subprocess output; realm/client policy; inherited DB-role rejection; existing configuration drift rejection. Full scripts total 36 (10 identity + 13 TLS + 11 Postman + 2 safety).
 
 Real operator checks separately prove database ownership/restricted flags, application dump/restore row counts, repeat realm/client provisioning, exact issuer, RS256 JWKS and identity restart persistence. Backend 28, frontend 12 and Linux 10 passed on this increment. No browser sign-in, JWT signature/claims, tenant membership, OIDC API cutover or identity-database restore is tested yet. [Executed results](VERIFICATION.md).
+
+
+## Identity integration increment
+
+Executed: 58 backend cases (JWT negatives/cache/rotation, membership isolation/revocation, role denials, support audit failure, explicit auth mode, claim-bypass regression, public auth-config, existing API contract); 18 frontend cases (PKCE session behavior, refresh/logout, stale discovery, role controls and existing workflows); 44 script cases (gateway/fixture/dry-run preservation and test credential isolation included); 10 Linux cases. Exact commands/results are in [verification](VERIFICATION.md).
+
+Real checks: repeated synthetic provisioning without password rotation, both databases' backup/restore count checks, migrated/restarted API, rebuilt/restarted web, TLS positive/negative probes and allowlisted gateway checks. Mocked OIDC application tests are not real browser acceptance. Pending: trusted-browser login/logout/token expiry, real-token API/tenant/role checks, auth cutover/recovery and administrator retirement.

@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
 
@@ -129,4 +129,28 @@ test('connecting live clears demo configuration success', async () => {
   fireEvent.click(screen.getByRole('button',{name:'Connect'}));
   await screen.findByRole('alert');
   expect(screen.queryByText('Demo configuration saved for this session.')).toBeNull();
+});
+
+test('identity member sees tenant data but cannot change status or organization',async()=>{
+ const profile={id:'org',tenant_id:'northstar',display_name:'Northstar Parts',timezone:'UTC',default_severity:'S3',version:1};
+ const session={authenticated:true,token:async()=>'test-token',login:vi.fn(),logout:vi.fn()};
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>({ok:true,json:async()=>url.endsWith('/me')?{auth_mode:'oidc',memberships:[{tenant_id:'northstar',role:'customer_member'}]}:url.endsWith('/tickets')?[]:url.endsWith('/organization')?profile:{services:[],checked_at:null}})));
+ render(<App identity={session as never}/>);
+ await screen.findByText(/OIDC access/);
+ fireEvent.click(screen.getByRole('button',{name:'Organization'}));
+ await screen.findByText('Organization workspace');
+ expect((screen.getByRole('button',{name:'Save configuration'}) as HTMLButtonElement).disabled).toBe(true);
+ expect(screen.queryByRole('button',{name:'Connect local lab'})).toBeNull();
+});
+
+test('late membership discovery cannot reconnect after signout',async()=>{
+ let finish!:(value:unknown)=>void;
+ const pending=new Promise(resolve=>{finish=resolve;});
+ const fetch=vi.fn().mockReturnValueOnce(pending).mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/tickets')?[]:url.endsWith('/services')?{services:[],checked_at:null}:url.endsWith('/organization')?{tenant_id:'northstar',display_name:'Northstar Parts'}:{memberships:[]}}));vi.stubGlobal('fetch',fetch);
+ const session={authenticated:true,token:async()=>'test-token',login:vi.fn(),logout:vi.fn().mockResolvedValue(undefined)};
+ render(<App identity={session as never}/>);
+ await waitFor(()=>expect(fetch).toHaveBeenCalledTimes(1));
+ fireEvent.click(screen.getByRole('button',{name:'Sign out'}));
+ await act(async()=>{finish({ok:true,json:async()=>({auth_mode:'oidc',memberships:[{tenant_id:'northstar',role:'customer_admin'}]})});await new Promise(resolve=>setTimeout(resolve,30));});
+ expect(fetch).toHaveBeenCalledTimes(1);
 });

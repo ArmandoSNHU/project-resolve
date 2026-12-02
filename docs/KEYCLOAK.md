@@ -43,3 +43,14 @@ The operator has no Docker socket/host ports and runs ephemerally with a read-on
 Add allowlisted realm/resource HTTPS routing with master/admin denial; provision synthetic users without password rotation; implement JWT/JWKS validation and DB membership/role/audit enforcement; add frontend PKCE and explicit tested auth-mode cutover. Browser trust installation still needs specific approval. Follow the [approved design](superpowers/specs/2026-12-01-identity-design.md). Full Phase 2A remains incomplete.
 
 [Verification](VERIFICATION.md), [recorded report](evidence/2026-12-02-keycloak.txt), [troubleshooting](troubleshooting/keycloak-foundation.md) and [security](SECURITY.md) record scope and remaining gaps.
+
+
+## Application integration increment (2026-12-02)
+
+The identity overlay now mounts an HTTPS-only allowlisted gateway and joins API/web to identity-data. `gateway` recreates web; `verify-gateway` checks discovery, fixed forwarded origin, login/CSP, eight denied routes and HTTP denial. Both require `--run`; default is dry-run. These probes explicitly trust the retained CA and do not prove Windows/browser trust.
+
+`setup-users` creates protected ignored `secrets/identity/users.json` once. `users` backs up/restores the identity database before provisioning six fixed synthetic users and five database memberships. Existing fixture passwords and inactive membership state are preserved; conflicting users/roles are refused. The admin-only managed `resolve.fixture` profile attribute identifies owned fixtures; unrestricted unmanaged attributes stay disabled. Instructor has no tenant access. Never print the credentials file.
+
+`migrate-api` backs up/restores application data, applies pending migrations and rebuilds/restarts API. Migration 003 adds subject-scoped memberships and actor/support audit. Gateway must be recreated after API replacement so NGINX refreshes its upstream address. Use all three Compose files; rebuild web to deploy frontend changes.
+
+JWT and frontend PKCE integration are implemented and regression-tested. Production remains bootstrap. Explicit auth-mode cutover tooling, trusted browser sign-in/logout/expiry and real-token API acceptance, outage recovery, and bootstrap-administrator retirement remain acceptance work. Do not infer complete Phase 2A from a reachable login form.

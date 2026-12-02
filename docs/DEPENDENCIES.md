@@ -31,3 +31,10 @@ TLS reuses the pinned NGINX image; no new image or package was selected. Existin
 ## Keycloak foundation pin - checked 2026-12-02
 
 Official [downloads](https://www.keycloak.org/downloads) listed Keycloak 26.8.2; [database support](https://www.keycloak.org/server/db) lists PostgreSQL 18.x. Reviewed [container setup](https://www.keycloak.org/server/containers) and [proxy guidance](https://www.keycloak.org/server/reverseproxy). Selected Apache-2.0 Keycloak image from quay.io/keycloak/keycloak, tag 26.8.2 plus index digest sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3; registry linux/amd64 manifest sha256:75b5c435a83b530caba5923922f93d47b2e3f8b4ad9e79200581122996653e55. Exact index pin is in images.lock.json and compose.identity.yaml. Pulled and ran locally with PostgreSQL 18.7; provisioning/discovery/restart checks passed. Operator reuses the built project API image and its existing locked psycopg. No new Python/npm dependency or model downloaded. No full vulnerability audit is claimed.
+
+
+## Identity application pins (2026-12-02)
+
+Added PyJWT 2.15.1, cryptography 51.0.0, cffi 2.1.1 and pycparser 3.12. Exact versions and distribution SHA-256 hashes were checked against official PyPI release metadata and appended to both Python locks while preserving existing pins. Built and tested in the pinned Python 3.12 image. Sources: [PyJWT](https://pypi.org/pypi/PyJWT/2.15.1/json), [cryptography](https://pypi.org/pypi/cryptography/51.0.0/json), [cffi](https://pypi.org/pypi/cffi/2.1.1/json), [pycparser](https://pypi.org/pypi/pycparser/3.12/json). Locks describe this append workflow; this was not a full re-resolution of old dependencies.
+
+Browser adapter keycloak-js 26.2.5 is exact-pinned with npm integrity in package-lock.json; checked official npm metadata and [Keycloak JavaScript adapter guidance](https://www.keycloak.org/securing-apps/javascript-adapter). Production build and 18 frontend tests passed in the pinned Node container. Host npm reported an existing Node/jsdom engine mismatch, so host runtime is not the validation environment. No full dependency vulnerability audit is claimed.

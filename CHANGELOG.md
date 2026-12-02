@@ -44,3 +44,8 @@ Repository changes, not deployment claims. Current state and verification belong
 ### Kubernetes scope addition
 
 - Added the requested local Kubernetes build/troubleshooting track, K0-K4 acceptance gates and ten proposed competency exercises. Recorded read-only environment findings and version-compatibility requirements. No cluster/tool installation or application changes.
+
+
+## 2026-12-02 identity integration increment
+
+Added HTTPS realm gateway, preserved synthetic identity fixtures, JWT/membership/role enforcement and PKCE frontend code. Deployed with bootstrap authentication retained; trusted browser acceptance and OIDC cutover remain pending. Verification: 58 backend, 18 frontend, 44 scripts, 10 Linux tests. See [current state](STATE.md), [identity guide](docs/KEYCLOAK.md) and [verification](docs/VERIFICATION.md).

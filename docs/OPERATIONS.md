@@ -173,3 +173,12 @@ Follow [TLS lifecycle and recovery](TLS.md). Run `python scripts/tls.py verify -
 ## Private identity service
 
 Use [Keycloak workflow](KEYCLOAK.md): default dry run, protected setup, preflight, application backup/restore drill, start, repeated provision and verify. Expected all realm/client/issuer/JWKS flags true with auth_cutover false. Keycloak container running status is not a healthcheck; use explicit operator verification. Include base/TLS/identity overlays for lifecycle to preserve network attachments. Do not remove the intentional Keycloak orphan reported by base-only test commands. Identity restart preserves its PostgreSQL database; credential/realm drift requires inspection, not reset. Report-server cleanup must verify the actual port has no listener.
+
+
+## Identity application integration
+
+Run `python scripts/identity.py preflight --run`, `verify --run` and `verify-gateway --run`; expect configuration validity, realm/client/issuer/JWKS flags and gateway flags true with eight denied routes. `python scripts/tls.py verify --run` must retain the saved CA fingerprint and reject wrong-host/untrusted-CA handshakes. Rebuild/restart API and then web using compose.yaml + compose.tls.yaml + compose.identity.yaml before live validation; never remove intentional identity containers as orphans.
+
+Before `users` or `migrate-api`, inspect the matching `--dry-run`; `--run` retains a protected database dump, restores it to a disposable database, compares selected row counts and drops only that temporary database. This checks restore/count consistency, not a complete disaster-recovery procedure. Never delete persistent volumes, reset fixture passwords or roll migration 003 back destructively. Runtime credentials and retained backups remain ignored.
+
+The public `/api/v1/auth-config` reports bootstrap on the deployed increment. OIDC-mode production cutover remains pending, so do not change auth flags manually as an unverified shortcut. Windows current-user CA import was approved but is waiting on the OS Security Warning; trust is not yet verified.

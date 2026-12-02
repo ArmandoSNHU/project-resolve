@@ -1,4 +1,14 @@
 services:
+  api:
+    networks: [edge, data, identity-data]
+  web:
+    networks: [edge, identity-data]
+    volumes:
+      - type: bind
+        source: ./infra/nginx-identity.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind: {create_host_path: false}
   postgres:
     networks: [data, identity-data]
   keycloak:
@@ -31,6 +41,11 @@ services:
       ADMIN_DATABASE_URL: postgresql://resolve_admin:${POSTGRES_PASSWORD:?Run local setup}@postgres:5432/postgres
     volumes:
       - ./infra/identity_operator.py:/operator/identity_operator.py:ro
+      - type: bind
+        source: ./secrets/identity/users.json
+        target: /operator/users.json
+        read_only: true
+        bind: {create_host_path: false}
     networks: [data, identity-data]
     read_only: true
     tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']

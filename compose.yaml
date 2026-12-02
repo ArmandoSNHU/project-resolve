@@ -89,7 +89,7 @@ services:
     environment:
       POSTGRES_DB: resolve_test
       POSTGRES_USER: resolve_admin
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: test-only-admin-not-a-live-secret-0001
     tmpfs: [/var/lib/postgresql]
     networks: [data]
     healthcheck:
@@ -103,8 +103,8 @@ services:
     build: {context: ., dockerfile: backend/Dockerfile, target: base}
     command: [python, -m, resolve.migrate]
     environment:
-      ADMIN_DATABASE_URL: postgresql://resolve_admin:${POSTGRES_PASSWORD}@postgres-test:5432/resolve_test
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      ADMIN_DATABASE_URL: postgresql://resolve_admin:test-only-admin-not-a-live-secret-0001@postgres-test:5432/resolve_test
+      APP_DB_PASSWORD: test-only-app-not-a-live-secret-000001
     networks: [data]
     depends_on: {postgres-test: {condition: service_healthy}}
   test:
@@ -112,8 +112,11 @@ services:
     build: {context: ., dockerfile: backend/Dockerfile, target: test}
     environment:
       <<: *api-env
-      DATABASE_URL: postgresql://resolve_app:${APP_DB_PASSWORD}@postgres-test:5432/resolve_test
+      DATABASE_URL: postgresql://resolve_app:test-only-app-not-a-live-secret-000001@postgres-test:5432/resolve_test
+      ADMIN_DATABASE_URL: postgresql://resolve_admin:test-only-admin-not-a-live-secret-0001@postgres-test:5432/resolve_test
       RESOLVE_BOOTSTRAP_ENABLED: 'true'
+      NORTHSTAR_TOKEN: test-only-northstar-not-a-live-secret-0001
+      CEDAR_TOKEN: test-only-cedar-not-a-live-secret-00000001
     networks: [data]
     depends_on:
       migrate-test: {condition: service_completed_successfully}

@@ -15,3 +15,14 @@ test('Pages demo cannot send a bootstrap token to its hosting origin', () => {
   try { expect(() => new LabClient('', 'secret')).toThrow(/local dashboard/); }
   finally { vi.unstubAllGlobals(); }
 });
+
+test('identity request refreshes token and sends assigned tenant and support reason',async()=>{
+ const token=vi.fn().mockResolvedValue('transient-test-token');
+ const fetch=vi.fn().mockResolvedValue({ok:true,json:async()=>({})});vi.stubGlobal('fetch',fetch);
+ try {
+  const c=new LabClient('',token,'northstar','Synthetic investigation');
+  await c.request('/api/v1/organization');
+  expect(token).toHaveBeenCalled();
+  expect(fetch.mock.calls[0][1].headers).toMatchObject({'Authorization':'Bearer transient-test-token','X-Resolve-Tenant':'northstar','X-Resolve-Support-Reason':'Synthetic investigation'});
+ }finally{vi.unstubAllGlobals();}
+});

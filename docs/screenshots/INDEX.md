@@ -46,3 +46,8 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## Keycloak foundation report
 
 [Keycloak verification capture](2026-12-02_keycloak-verification.png), captured approximately 2026-12-02T06:40:30Z, viewport 1440 x 1100, full page. Playwright fallback; node_repl unavailable. Visually reviewed for secrets and legibility. Shows locally rendered [recorded operator results](../evidence/2026-12-02-keycloak.txt), not browser login or completed OIDC integration. Uncommitted Keycloak foundation on feature/phase1-core. Source report captured after real provisioning/repeat/restart checks. Temporary report listener 8108 stopped; 8107 also verified closed after cleanup. SHA-256 image: `c9f9be0546cd26fd139d613a755672314fe94972df0017ffbc072b13a789ad27`.
+
+
+## Identity integration deployment, demo view
+
+[Rebuilt dashboard](2026-12-02_identity-bootstrap.png), captured 2026-12-02 approximately 07:25:50Z, full-page 1425 x 1353 image. Uncommitted identity integration build on feature/phase1-core, deployed/restarted web at http://127.0.0.1:8088. Demo mode is visible: synthetic preview data, no live metrics, authenticated session or OIDC login evidence. Playwright fallback because computer-use node_repl is unavailable; image visually reviewed for legibility and secrets. No new layout/viewport acceptance claimed. SHA-256: `a448d5323b566fa2c936e6343ee32fad2fc935a8d630e76f247508872183c0b7`.

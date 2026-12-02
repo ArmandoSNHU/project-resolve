@@ -27,3 +27,13 @@ class SafetyTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class TestCredentialIsolation(unittest.TestCase):
+    def test_ephemeral_database_does_not_reuse_local_credentials(self):
+        from pathlib import Path
+        config=(Path(__file__).resolve().parents[1]/'compose.yaml').read_text()
+        test_config=config.split('  postgres-test:',1)[1]
+        self.assertNotIn('${POSTGRES_PASSWORD}',test_config)
+        self.assertNotIn('${APP_DB_PASSWORD}',test_config)
+        self.assertIn('NORTHSTAR_TOKEN: test-only-northstar-',test_config)
+        self.assertIn('CEDAR_TOKEN: test-only-cedar-',test_config)

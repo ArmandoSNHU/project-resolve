@@ -12,9 +12,20 @@ class Store:
     def tenant(self, tenant_id):
         # Transaction-local context and fresh connections avoid leaked tenant state.
         with psycopg.connect(self.database_url, connect_timeout=3, row_factory=dict_row) as conn:
-            conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant_id,))
+            conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
             conn.execute("SET LOCAL statement_timeout = '5s'")
+            for field in ('issuer','subject','role'):
+                conn.execute("SELECT set_config(%s,%s,true)", ('app.actor_'+field,getattr(tenant_id,field,'legacy-bootstrap' if field!='role' else 'bootstrap')))
             yield conn
+
+    def memberships(self, issuer, subject):
+        with psycopg.connect(self.database_url,connect_timeout=3,row_factory=dict_row) as conn:
+            conn.execute("SELECT set_config('app.issuer',%s,true),set_config('app.subject',%s,true)",(issuer,subject))
+            return conn.execute('SELECT tenant_id,role FROM memberships WHERE active ORDER BY tenant_id').fetchall()
+
+    def audit_support(self, tenant_id, request_id, action, reason):
+        with self.tenant(tenant_id) as conn:
+            conn.execute('INSERT INTO support_access_events (tenant_id,actor_issuer,actor_subject,request_id,action,reason) VALUES (%s,%s,%s,%s,%s,%s)',(str(tenant_id),tenant_id.issuer,tenant_id.subject,request_id,action,reason))
 
     def ping(self):
         try:

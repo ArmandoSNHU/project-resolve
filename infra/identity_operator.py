@@ -1,4 +1,5 @@
 """Ephemeral internal operator. Never prints credentials, tokens or raw responses."""
+from pathlib import Path
 import json
 import os
 import sys
@@ -111,10 +112,57 @@ def provision(create=True):
     if not any(k.get('alg')=='RS256' and k.get('use')=='sig' for k in keys):raise ValueError('Signing key absent')
     return {'status':'ok','realm_contract':True,'client_pkce_contract':True,'issuer_verified':True,'jwks_rs256':True,'auth_cutover':False}
 
+FIXTURES={'northstar-admin':('northstar','customer_admin'),'northstar-member':('northstar','customer_member'),
+          'cedar-admin':('cedar','customer_admin'),'cedar-member':('cedar','customer_member'),
+          'northstar-support':('northstar','support_engineer'),'lab-instructor':None}
+
+def ensure_profile(client):
+    path='/admin/realms/resolve/users/profile'
+    config=client.request(path)
+    expected={'name':'resolve.fixture','multivalued':False,'permissions':{'view':['admin'],'edit':['admin']},'validations':{'length':{'max':10}}}
+    attributes=config.get('attributes',[])
+    matches=[item for item in attributes if item.get('name')=='resolve.fixture']
+    if not matches:
+        config['attributes']=[*attributes,expected]
+        client.request(path,'PUT',config)
+    else:
+        if len(matches)!=1:raise ValueError('Fixture profile ambiguous')
+        check_contract(matches[0],expected)
+
+def ensure_user(client,username,password):
+    path='/admin/realms/resolve/users?'+urllib.parse.urlencode({'username':username,'exact':'true'})
+    users=client.request(path)
+    if not users:
+        client.request('/admin/realms/resolve/users','POST',{'username':username,'enabled':True,'attributes':{'resolve.fixture':['v1']},
+            'credentials':[{'type':'password','value':password,'temporary':False}]})
+        users=client.request(path)
+    if len(users)!=1:raise ValueError('Fixture identity absent or ambiguous')
+    user=users[0]
+    if user.get('username')!=username or not user.get('enabled') or user.get('attributes',{}).get('resolve.fixture')!=['v1']:raise ValueError('Existing fixture identity differs')
+    return user['id']
+
+def users():
+    import psycopg
+    from psycopg.conninfo import conninfo_to_dict
+    credentials=json.loads(Path('/operator/users.json').read_text())
+    if set(credentials)!=set(FIXTURES):raise ValueError('Incomplete fixture credentials')
+    client=Client();client.login();ensure_profile(client)
+    settings=conninfo_to_dict(os.environ['ADMIN_DATABASE_URL']);settings['dbname']='resolve'
+    with psycopg.connect(**settings) as conn:
+        if not conn.execute("SELECT to_regclass('public.memberships')").fetchone()[0]:raise ValueError('Membership migration required')
+        for username,assignment in FIXTURES.items():
+            subject=ensure_user(client,username,credentials[username])
+            if assignment is None:continue
+            tenant,role=assignment
+            conn.execute('INSERT INTO memberships (issuer,subject,tenant_id,role) VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING',(ISSUER,subject,tenant,role))
+            row=conn.execute('SELECT role FROM memberships WHERE issuer=%s AND subject=%s AND tenant_id=%s',(ISSUER,subject,tenant)).fetchone()
+            if row[0]!=role:raise ValueError('Existing membership role differs')
+    return {'status':'ok','fixture_users':len(FIXTURES),'assigned_memberships':5,'passwords_rotated':False}
+
 if __name__=='__main__':
     try:
         action=sys.argv[1]
-        result=database() if action=='database' else provision(action=='provision')
+        result=database() if action=='database' else users() if action=='users' else provision(action=='provision')
         print(json.dumps(result))
     except Exception:
         print(json.dumps({'status':'failed','detail':'Identity operator failed; raw data withheld'}));sys.exit(1)

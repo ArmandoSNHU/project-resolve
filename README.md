@@ -102,3 +102,8 @@ Record test commands and actual outputs, attach sanitized diagnostic artifacts, 
 ## Kubernetes learning and delivery track
 
 Kubernetes is now in scope: a [dedicated local cluster deployment and troubleshooting track](docs/KUBERNETES_TRACK.md) will run the real application, with verified access controls, networking, storage, rollout and recovery evidence. It is planned; the current runnable deployment remains Docker Compose.
+
+
+## 2026-12-02 identity integration increment
+
+Added HTTPS realm gateway, preserved synthetic identity fixtures, JWT/membership/role enforcement and PKCE frontend code. Deployed with bootstrap authentication retained; trusted browser acceptance and OIDC cutover remain pending. Verification: 58 backend, 18 frontend, 44 scripts, 10 Linux tests. See [current state](STATE.md), [identity guide](docs/KEYCLOAK.md) and [verification](docs/VERIFICATION.md).

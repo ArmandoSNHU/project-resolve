@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { demoSnapshot, LabClient, type NewTicket, type OrganizationInput, type Snapshot, type Ticket } from './api';
 
 import OrganizationPanel from './OrganizationPanel';
+import type {Session} from './auth';
+import type {Membership,IdentityProfile} from './api';
 
 const sections = ['Overview', 'Tickets', 'Service map', 'Organization', 'Training'] as const;
 type Section = typeof sections[number];
@@ -21,7 +23,7 @@ function Topology({data, demo}: {data: Snapshot | null; demo: boolean}) {
   </div>;
 }
 
-export default function App() {
+export default function App({identity=null}: {identity?:Session|null}) {
   const [section, setSection] = useState<Section>(initial);
   const [mode, setMode] = useState<'demo' | 'live'>('demo');
   const [data, setData] = useState<Snapshot | null>(demoSnapshot);
@@ -32,6 +34,32 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const client = useRef<LabClient | null>(null);
+  const [memberships,setMemberships]=useState<Membership[]>([]);
+  const [chosen,setChosen]=useState('');
+  const [supportReason,setSupportReason]=useState('');
+  const initialized=useRef(false);
+  const epoch=useRef(0);
+  useEffect(()=>{
+    if(!identity?.authenticated || initialized.current)return;
+    initialized.current=true;const generation=epoch.current;setMode('live');setData(null);
+    const c=new LabClient('',()=>identity.token());
+    c.request<IdentityProfile>('/api/v1/me').then(me=>{
+      if(generation!==epoch.current)return;
+      const members=me.memberships||[];setMemberships(members);
+      if(!members.length){setError('No active customer membership is assigned.');return;}
+      setChosen(members[0].tenant_id);
+      if(members.length===1 && members[0].role!=='support_engineer'){
+        client.current=new LabClient('',()=>identity.token(),members[0].tenant_id);
+        void refresh();
+      }
+    }).catch(()=>{if(generation===epoch.current)setError('Sign in again or check identity readiness.');});
+  },[identity]);
+  async function openWorkspace(event:React.FormEvent){
+    event.preventDefault();if(!identity)return;
+    epoch.current++;
+    client.current=new LabClient('',()=>identity.token(),chosen,supportReason);
+    setData(null);setSelected(null);setNotice('');setMode('live');await refresh();
+  }
   useEffect(() => {
     const changed = () => setSection(initial());
     window.addEventListener('hashchange', changed);
@@ -55,15 +83,19 @@ export default function App() {
     return () => { document.removeEventListener('keydown', keydown); previous?.focus(); };
   }, [modal, selected?.id]);
   const demo = mode === 'demo';
+  const canCreate=demo || !identity || ['customer_member','customer_admin'].includes(data?.role||'');
+  const canUpdate=demo || !identity || ['customer_admin','support_engineer'].includes(data?.role||'');
+  const canConfigure=demo || !identity || data?.role==='customer_admin';
   const tickets = data?.tickets || [];
   const filtered = tickets.filter(t => `${t.id} ${t.title} ${t.severity} ${t.status}`.toLowerCase().includes(query.toLowerCase()));
   function navigate(next: Section) { setSection(next); location.hash = next.toLowerCase().replace(' ', '-'); }
   async function refresh() {
-    if (!client.current) return;
-    setBusy(true); setError('');
-    try { setData(await client.current.snapshot()); }
-    catch (e) { setData(null); setSelected(null); setError((e as Error).message); }
-    finally { setBusy(false); }
+    const active=client.current;const generation=epoch.current;
+    if(!active)return;
+    setBusy(true);setError('');
+    try {const next=await active.snapshot();if(generation===epoch.current && active===client.current)setData(next);}
+    catch(e){if(generation===epoch.current){setData(null);setSelected(null);setError((e as Error).message);}}
+    finally{if(generation===epoch.current)setBusy(false);}
   }
   async function connect(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); const fields = new FormData(event.currentTarget);
@@ -124,19 +156,25 @@ export default function App() {
       <div className="sidebar-bottom"><div className="lab-mark"><span className="pulse-dot"/>LOCAL-FIRST LAB</div><p>Real systems.<br/>Evidence-led engineering.</p><div className="profile"><span>MG</span><div>Mando Gomez<small>Lab operator workspace</small></div></div></div>
     </aside>
     <div className="main-shell"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{section}</strong></div><div className="topbar-right"><span className={`mode-pill ${demo ? 'demo' : ''}`}><i/>{demo ? 'Demo workspace' : 'Live lab'}</span><span className="version">v0.1 / CORE</span></div></header>
-      <main id="main"><div className="page-heading"><div><div className="eyebrow"><span className="tiny-line"/> OPERATIONS CONTROL</div><h1>{section === 'Overview' ? 'Every signal. One workspace.' : section === 'Tickets' ? 'Follow the evidence.' : section === 'Service map' ? 'Know the path.' : section === 'Organization' ? 'Configure with confidence.' : 'Build skills. Prove the work.'}</h1><p className="subtitle">{section === 'Overview' ? 'Your systems, customer issues, and next investigation — connected.' : 'Project Resolve · Enterprise support engineering lab'}</p></div><button className="primary" onClick={() => setModal('ticket')} disabled={!data || busy}><span aria-hidden="true">＋</span> New ticket</button></div>
-      <div className="context-bar"><span className="context-icon">{demo ? '◈' : '⌁'}</span><p><strong>{demo ? 'Explore the workspace.' : data ? 'Connected to your local lab.' : 'Local lab disconnected.'}</strong> {demo ? 'Synthetic demo data. No live service metrics or completed exercises.' : 'Bootstrap access · private services · refresh to check current state.'}</p><button onClick={() => demo ? setModal('connect') : refresh()} disabled={busy}>{demo ? 'Connect local lab' : busy ? 'Checking…' : 'Refresh signals'} <span aria-hidden="true">↗</span></button>{!demo && <button disabled={busy} onClick={() => {client.current = null; setMode('demo'); setData(demoSnapshot()); setError(''); setNotice(''); setSelected(null);}}>Disconnect</button>}</div>
+      <main id="main"><div className="page-heading"><div><div className="eyebrow"><span className="tiny-line"/> OPERATIONS CONTROL</div><h1>{section === 'Overview' ? 'Every signal. One workspace.' : section === 'Tickets' ? 'Follow the evidence.' : section === 'Service map' ? 'Know the path.' : section === 'Organization' ? 'Configure with confidence.' : 'Build skills. Prove the work.'}</h1><p className="subtitle">{section === 'Overview' ? 'Your systems, customer issues, and next investigation — connected.' : 'Project Resolve · Enterprise support engineering lab'}</p></div><button className="primary" onClick={() => setModal('ticket')} disabled={!data || busy || !canCreate}><span aria-hidden="true">＋</span> New ticket</button></div>
+      <div className="context-bar"><span className="context-icon">{demo ? '◈' : '⌁'}</span><p><strong>{demo ? 'Explore the workspace.' : data ? 'Connected to your local lab.' : 'Local lab disconnected.'}</strong> {demo ? 'Synthetic demo data. No live service metrics or completed exercises.' : identity ? `OIDC access · ${data?.role || 'select an assigned workspace'}` : 'Bootstrap access · private services · refresh to check current state.'}</p><button onClick={() => demo ? (identity ? void identity.login() : setModal('connect')) : refresh()} disabled={busy}>{demo ? (identity ? 'Sign in with Keycloak' : 'Connect local lab') : busy ? 'Checking…' : 'Refresh signals'} <span aria-hidden="true">↗</span></button>{!demo && <button disabled={busy} onClick={() => {epoch.current++;client.current = null; setMode('demo'); setData(demoSnapshot()); setError(''); setNotice(''); setSelected(null);if(identity)void identity.logout().catch(()=>setError('Signed out locally. Identity-server logout was unavailable.'));}}>{identity ? 'Sign out' : 'Disconnect'}</button>}</div>
+      {identity && !demo && memberships.length>0 && <form className="context-bar" onSubmit={openWorkspace}>
+        <label>Workspace<select disabled={busy} value={chosen} onChange={e=>{epoch.current++;setChosen(e.target.value);setData(null);setSelected(null);client.current=null;}}>{memberships.map(m=><option key={m.tenant_id} value={m.tenant_id}>{m.tenant_id} · {m.role}</option>)}</select></label>
+        {memberships.find(m=>m.tenant_id===chosen)?.role==='support_engineer' && <label>Support reason<input value={supportReason} onChange={e=>setSupportReason(e.target.value)} minLength={10} maxLength={240} required/></label>}
+        <button disabled={busy}>Open workspace</button>
+      </form>}
+      {identity && !demo && !data && <button onClick={()=>void identity.login()}>Sign in again</button>}
       {notice && <div className="context-bar" role="status">{notice}</div>}
       {error && <div className="error" role="alert">{error} No fallback data is shown in live mode.</div>}
-      <div className="stats-grid"><div className="stat"><div><span>OPEN TICKETS</span><span className="stat-icon">▤</span></div><strong>{data ? tickets.filter(t => t.status !== 'resolved').length.toString().padStart(2,'0') : '—'}</strong><small>{demo ? 'In this demo workspace' : 'Among latest 200 tenant records'}</small></div><div className="stat"><div><span>INVESTIGATING</span><span className="stat-icon">⌕</span></div><strong>{data ? tickets.filter(t => t.status === 'investigating').length.toString().padStart(2,'0') : '—'}</strong><small>Active ticket investigations</small></div><div className="stat"><div><span>SERVICE CHECKS</span><span className="stat-icon">⌁</span></div><strong className="text-stat">{demo ? 'Preview' : data ? `${data.services.filter(s => s.status === 'healthy').length}/3` : 'Offline'}</strong><small>{demo ? 'Connect lab for real health checks' : data?.checked_at ? `Checked ${new Date(data.checked_at).toLocaleTimeString()}` : 'No current readings available'}</small></div><div className="stat"><div><span>VERIFIED EXERCISES</span><span className="stat-icon">◇</span></div><strong>00 <em>/ 20 planned</em></strong><small>No verified runs yet</small></div></div>
+      <div className="stats-grid"><div className="stat"><div><span>OPEN TICKETS</span><span className="stat-icon">▤</span></div><strong>{data ? tickets.filter(t => t.status !== 'resolved').length.toString().padStart(2,'0') : '—'}</strong><small>{demo ? 'In this demo workspace' : 'Among latest 200 tenant records'}</small></div><div className="stat"><div><span>INVESTIGATING</span><span className="stat-icon">⌕</span></div><strong>{data ? tickets.filter(t => t.status === 'investigating').length.toString().padStart(2,'0') : '—'}</strong><small>Active ticket investigations</small></div><div className="stat"><div><span>SERVICE CHECKS</span><span className="stat-icon">⌁</span></div><strong className="text-stat">{demo ? 'Preview' : data ? `${data.services.filter(s => s.status === 'healthy').length}/${data.services.length}` : 'Offline'}</strong><small>{demo ? 'Connect lab for real health checks' : data?.checked_at ? `Checked ${new Date(data.checked_at).toLocaleTimeString()}` : 'No current readings available'}</small></div><div className="stat"><div><span>VERIFIED EXERCISES</span><span className="stat-icon">◇</span></div><strong>00 <em>/ 20 planned</em></strong><small>No verified runs yet</small></div></div>
       {(section === 'Overview' || section === 'Service map') && <div className="overview-grid"><section className="panel map-panel"><div className="panel-header"><div><span className="eyebrow">SYSTEM ARCHITECTURE</span><h2>Follow the request</h2></div><span className="subtle-tag">CORE STACK</span></div><Topology data={data} demo={demo}/></section><section className="panel investigation"><div className="panel-header"><div><span className="eyebrow">ENGINEER'S WORKBENCH</span><h2>From signal to resolution</h2></div><span className="accent-symbol">↗</span></div><p className="workbench-intro">A repeatable investigation starts with a clear question.</p>{[['01','Establish the impact','Identify the customer, workflow and scope.'],['02','Gather the evidence','Follow request IDs, logs and dependency checks.'],['03','Validate the repair','Prove recovery before closing the ticket.']].map(([n,title,copy]) => <div className="workflow-step" key={n}><span>{n}</span><div><h3>{title}</h3><p>{copy}</p></div></div>)}<div className="evidence-note"><span>◇</span><p>Evidence before claims.<small>Exercise validation arrives in Phase 6.</small></p></div></section></div>}
       {(section === 'Overview' || section === 'Tickets') && <section className="panel tickets-panel">{ticketTable}</section>}
-      {section === 'Organization' && (data?.profile ? <OrganizationPanel profile={data.profile} demo={demo} busy={busy} onSave={saveOrganization}/> : <section className="panel"><p className="empty">Refresh signals to load organization configuration.</p></section>)}
+      {section === 'Organization' && (data?.profile ? <OrganizationPanel profile={data.profile} demo={demo} busy={busy} readOnly={!canConfigure} onSave={saveOrganization}/> : <section className="panel"><p className="empty">Refresh signals to load organization configuration.</p></section>)}
       {section === 'Training' && <section className="panel training"><span className="eyebrow">LEARNING PATHS / PLANNED</span><h2>Twenty investigations. Real engineering skills.</h2><p>Exercise definitions are written. Fault injection and assessed runs are not implemented yet.</p><div className="training-grid">{[['Network support','DNS · TCP · TLS · gateway failures','R01—R10'],['Enterprise identity','OIDC · audience validation · permissions','R11—R13'],['Application support','Cache · queues · webhooks · database locks','R14—R18'],['Evidence & escalation','Telemetry · API contract reproduction','R19—R20']].map(([title,copy,id]) => <article key={id}><span>{id}</span><h3>{title}</h3><p>{copy}</p><small>Planned · no completed runs</small></article>)}</div></section>}
       <footer className="footer"><span><i/> PROJECT RESOLVE <b>/</b> SYNTHETIC CUSTOMER ENVIRONMENT</span><span>{demo ? 'Demo mode · local session only' : 'Live mode · private lab'} <b>·</b> Built for investigation</span></footer>
       </main>
     </div>
     {modal && <div className="modal-backdrop"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="close" aria-label="Close dialog" onClick={() => setModal(null)}>×</button><span className="eyebrow">{modal === 'ticket' ? 'CUSTOMER OPERATIONS' : 'PRIVATE LAB CONNECTION'}</span><h2 id="modal-title">{modal === 'ticket' ? 'Open an investigation' : 'Connect your local lab'}</h2>{modal === 'ticket' ? <form onSubmit={create}><label>Ticket title<input name="title" required maxLength={160}/></label><label>Description<textarea name="description" maxLength={4000} rows={4}/></label><label>Severity<select name="severity" defaultValue={data?.profile?.default_severity || 'S3'}><option value="S1">S1 · Critical</option><option value="S2">S2 · High</option><option value="S3">S3 · Normal</option></select></label><p>{demo ? 'This creates a demo ticket in this browser session.' : 'This writes a tenant-scoped ticket to PostgreSQL.'}</p><button className="primary" disabled={busy}>Create ticket</button></form> : <form onSubmit={connect}><p>Phase 1 uses tenant-bound bootstrap tokens. Keep them local. Enterprise sign-in is planned.</p><label>API base URL<input name="url" placeholder="Empty = same origin" defaultValue={import.meta.env.VITE_API_BASE_URL || ''}/></label><label>Bootstrap token<input name="token" type="password" autoComplete="off" required minLength={32}/></label><p>Token stays in memory until disconnect or reload. A public Pages site cannot reach another person's localhost.</p><button className="primary">Connect</button></form>}</section></div>}
-    {selected && <div className="modal-backdrop"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="ticket-title"><button className="close" aria-label="Close ticket" onClick={() => setSelected(null)}>×</button><span className="eyebrow">{selected.id}</span><h2 id="ticket-title">{selected.title}</h2><p className="description">{selected.description || 'No description supplied.'}</p><label>Status<select value={selected.status} onChange={e => changeStatus(e.target.value as Ticket['status'])} disabled={busy}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select></label><p className="modal-note">Ticket resolution is separate from verified exercise completion.</p></section></div>}
+    {selected && <div className="modal-backdrop"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="ticket-title"><button className="close" aria-label="Close ticket" onClick={() => setSelected(null)}>×</button><span className="eyebrow">{selected.id}</span><h2 id="ticket-title">{selected.title}</h2><p className="description">{selected.description || 'No description supplied.'}</p><label>Status<select value={selected.status} onChange={e => changeStatus(e.target.value as Ticket['status'])} disabled={busy || !canUpdate}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select></label><p className="modal-note">Ticket resolution is separate from verified exercise completion.</p></section></div>}
   </div>;
 }

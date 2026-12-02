@@ -7,13 +7,14 @@ from uuid import UUID, uuid4
 
 import psycopg
 import redis
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .config import Settings
 from .store import Store
+from .identity import Validator, InvalidIdentity, IdentityUnavailable
 
 
 class TicketCreate(BaseModel):
@@ -50,6 +51,12 @@ class OrganizationUpdate(BaseModel):
         return value.strip()
 
 
+class TenantAccess(str):
+    def __new__(cls, tenant_id, issuer, subject, role):
+        value=super().__new__(cls,tenant_id)
+        value.issuer=issuer;value.subject=subject;value.role=role
+        return value
+
 def create_app(settings=None):
     settings = settings or Settings.from_env()
     app = FastAPI(title='Project Resolve API', version='0.1.0', docs_url=None, redoc_url=None)
@@ -58,16 +65,43 @@ def create_app(settings=None):
     bearer = HTTPBearer(auto_error=False)
     logger = logging.getLogger('resolve.requests')
 
-    def tenant(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
-        if settings.bootstrap_enabled and credentials:
-            for token, tenant_id in [(settings.northstar_token, 'northstar'), (settings.cedar_token, 'cedar')]:
-                if hmac.compare_digest(credentials.credentials.encode(), token.encode()):
-                    return tenant_id
-        raise HTTPException(401, 'Valid local bootstrap credentials required', headers={'WWW-Authenticate': 'Bearer'})
+    validator=Validator()
+
+    def principal(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+        if settings.auth_mode=='oidc':
+            if not credentials:raise HTTPException(401,'Valid identity required',headers={'WWW-Authenticate':'Bearer'})
+            try:return validator.validate(credentials.credentials)
+            except InvalidIdentity:raise HTTPException(401,'Valid identity required',headers={'WWW-Authenticate':'Bearer'}) from None
+            except IdentityUnavailable:raise HTTPException(503,'Identity validation unavailable') from None
+        if settings.auth_mode=='bootstrap' and settings.bootstrap_enabled and credentials:
+            for token, tenant_id in [(settings.northstar_token,'northstar'),(settings.cedar_token,'cedar')]:
+                if hmac.compare_digest(credentials.credentials.encode(),token.encode()):return {'bootstrap_tenant':tenant_id}
+        raise HTTPException(401,'Valid local bootstrap credentials required',headers={'WWW-Authenticate':'Bearer'})
+
+    def tenant(request: Request, identity=Depends(principal)):
+        if settings.auth_mode=='bootstrap':return identity['bootstrap_tenant']
+        memberships=store.memberships(identity['iss'],identity['sub'])
+        selected=request.headers.get('X-Resolve-Tenant')
+        if not selected:
+            if len(memberships)>1:raise HTTPException(400,'Select an assigned tenant')
+            if len(memberships)==1:selected=memberships[0]['tenant_id']
+        member=next((m for m in memberships if m['tenant_id']==selected),None)
+        if not member:raise HTTPException(403,'Active tenant membership required')
+        role=member['role']
+        allowed={'GET':('customer_member','customer_admin','support_engineer'),'POST':('customer_member','customer_admin'),'PATCH':('customer_admin','support_engineer'),'PUT':('customer_admin',)}
+        if role not in allowed.get(request.method,()):raise HTTPException(403,'Role does not permit this operation')
+        access=TenantAccess(selected,identity['iss'],identity['sub'],role)
+        if role=='support_engineer':
+            raw_reason=request.headers.get('X-Resolve-Support-Reason','')
+            reason=raw_reason.strip()
+            if not 10<=len(reason)<=240 or any(ord(c)<32 or 127<=ord(c)<=159 for c in raw_reason):raise HTTPException(400,'Supply a support reason of 10-240 characters without controls')
+            store.audit_support(access,request.state.request_id,request.method+' '+request.scope['route'].path,reason)
+        return access
 
     @app.middleware('http')
     async def request_log(request, call_next):
         request_id = str(uuid4())
+        request.state.request_id = request_id
         start = time.perf_counter()
         response = await call_next(request)
         response.headers['X-Request-ID'] = request_id
@@ -86,11 +120,12 @@ def create_app(settings=None):
             redis_ok = bool(cache.ping())
         except redis.RedisError:
             redis_ok = False
+        identity_services = [{'name':'Identity','status':'healthy' if validator.ready() else 'unavailable'}] if settings.auth_mode=='oidc' else []
         return {'checked_at': datetime.now(timezone.utc).isoformat(), 'services': [
             {'name': 'API', 'status': 'healthy'},
             {'name': 'PostgreSQL', 'status': 'healthy' if db_ok else 'unavailable'},
             {'name': 'Redis', 'status': 'healthy' if redis_ok else 'unavailable'},
-        ]}
+        ] + identity_services}
 
     @app.get('/health/live')
     def live():
@@ -102,12 +137,18 @@ def create_app(settings=None):
         ok = all(s['status'] == 'healthy' for s in result['services'])
         return JSONResponse(status_code=200 if ok else 503, content={'status': 'ready' if ok else 'degraded', **result})
 
+    @app.get('/api/v1/auth-config')
+    def auth_config():
+        return {'mode':settings.auth_mode}
+
     @app.get('/api/v1/me')
-    def me(tenant_id=Depends(tenant)):
-        profile = store.get_organization(tenant_id)
-        if not profile:
-            raise HTTPException(404, 'Organization not configured')
-        return {'tenant_id': tenant_id, 'organization': profile['display_name'], 'auth_mode': 'local-bootstrap'}
+    def me(identity=Depends(principal)):
+        if settings.auth_mode=='oidc':
+            return {'auth_mode':'oidc','subject':identity['sub'],'username':identity.get('preferred_username',''),'memberships':store.memberships(identity['iss'],identity['sub'])}
+        tenant_id=identity['bootstrap_tenant']
+        profile=store.get_organization(tenant_id)
+        if not profile:raise HTTPException(404,'Organization not configured')
+        return {'tenant_id':tenant_id,'organization':profile['display_name'],'auth_mode':'local-bootstrap'}
 
     @app.get('/api/v1/organization')
     def get_organization(tenant_id=Depends(tenant)):

@@ -1,12 +1,13 @@
-# Phase 1 API contract
+# API contract
 
-Local ingress: http://127.0.0.1:8088. All `/api/v1` operations require `Authorization: Bearer <local token>` with explicitly enabled bootstrap mode. Tenant membership comes from the token, never a client header. Tokens stay local and are not part of this document. Keycloak remains Phase 2.
+Local ingress: http://127.0.0.1:8088 and https://localhost:8443. `/api/v1/auth-config` is public and returns only the configured mode. Other API operations require Bearer authentication. Bootstrap mode binds the configured token to one tenant. Implemented OIDC mode validates the fixed issuer, RS256 signature, audience and authorized client, then loads active issuer/subject memberships from PostgreSQL on every request. Live cutover remains pending; see [STATE](../STATE.md). Tokens are never part of this document.
 
 | Operation | Response |
 |---|---|
 | `GET /health/live` | Process liveness; 200 |
 | `GET /health/ready` | Real PostgreSQL and Redis checks; 200 ready or 503 degraded |
-| `GET /api/v1/me` | Token-bound tenant and synthetic organization |
+| `GET /api/v1/auth-config` | Public authentication mode only; no credentials |
+| `GET /api/v1/me` | Bootstrap: token-bound tenant/organization. OIDC: subject, username and active memberships |
 | `GET /api/v1/organization` | Persisted profile for token-bound tenant: id, tenant_id, display_name, timezone, default_severity, version, updated_at |
 | `PUT /api/v1/organization` | Replace editable configuration using last-read version; 200 saved, 409 stale version |
 | `GET /api/v1/services` | Actual API/PostgreSQL/Redis status and check timestamp |
@@ -15,7 +16,10 @@ Local ingress: http://127.0.0.1:8088. All `/api/v1` operations require `Authoriz
 | `GET /api/v1/tickets/{ticket_id}` | UUID lookup; inaccessible or missing ticket returns 404 |
 | `PATCH /api/v1/tickets/{ticket_id}` | Set status open/investigating/resolved; inaccessible returns 404 |
 
-FastAPI serves the machine-readable `/openapi.json`. Interactive `/docs` and `/redoc` are disabled until their assets can be self-hosted under the restrictive browser security policy; use the contract here or import OpenAPI into Postman. Validation errors return 422; absent/incorrect credentials return 401; database operation failure returns 503. Mutations reject unknown fields. Ticket lifecycle is not exercise completion: resolving a ticket confers no competency credit. Responses include a generated X-Request-ID and Cache-Control: no-store. Phase 1 has no pagination beyond the documented 200-row limit, enterprise identity, webhook worker or incident controls.
+FastAPI serves the machine-readable `/openapi.json`. Interactive `/docs` and `/redoc` are disabled until their assets can be self-hosted under the restrictive browser security policy; use the contract here or import OpenAPI into Postman. Validation errors return 422; absent/incorrect credentials return 401; database operation failure returns 503. Mutations reject unknown fields. Ticket lifecycle is not exercise completion: resolving a ticket confers no competency credit. Responses include a generated X-Request-ID and Cache-Control: no-store. Pagination beyond the documented 200-row limit, webhook workers and incident controls remain pending.
 
 
 Organization PUT requires display_name (1-120 nonblank characters), timezone (UTC/America/Chicago/Europe/London), default_severity (S1/S2/S3) and strict integer version (1-2147483646). Unknown fields are forbidden. Saves increment version and insert an audit event in the same transaction; stale versions return 409 without mutation. Ticket creation uses the organization default when severity is omitted or null. Reporting timezone is stored metadata for future reports. See [configuration workflow](ORGANIZATION_GUIDE.md).
+
+
+In OIDC mode, `X-Resolve-Tenant` selects only an active assigned membership; multiple memberships require explicit selection (400), and missing/revoked membership returns 403. GET permits all three roles; POST permits customer_member/customer_admin; PATCH permits customer_admin/support_engineer; organization PUT requires customer_admin. Support requests require `X-Resolve-Support-Reason` (10-240 trimmed characters, no control characters) and a successful audit insert before tenant access. Audit failure returns 503. `/me` discovery requires no tenant selection or support reason and returns only the authenticated subject's assignments. OIDC never accepts bootstrap tokens. Cold/expired JWKS fetch failure returns 503; invalid credentials return 401. Identity readiness participates only in OIDC mode.
