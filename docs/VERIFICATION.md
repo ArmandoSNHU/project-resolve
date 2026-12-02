@@ -238,3 +238,11 @@ Final browser: login /me200; logout POST with no query returned root/sign-in but
 ## 2026-12-02 dynamic tenant storage
 
 Red: `2 failed, 71 passed, 1 warning in 8.01s`, original fixed tenant checks rejected third-tenant organization/ticket inserts. Migration005 and runtime-privilege regression: `74 passed, 1 warning in 8.26s`. Retained resolve backup_retained/restore_counts_match true; corrected detached dry-run then live migration; API/web restarted. Row counts unchanged `2|10|42|6` (organizations/tickets/audits/memberships), schema version5, OIDC ready true. No new live tenant/user or screenshot; source change is database constraints only. Scripts107/frontend26/Linux10 unchanged baselines. Local review only.
+
+## 2026-12-02 audited customer provisioning
+
+Missing backend/script modules failed before implementation. Final backend `85 passed, 1 warning in 8.63s`; scripts `Ran 111 tests in 1.780s` / `OK`. Added real audit-failure rollback, no duplicate audits, disabled membership refusal and runtime ledger denial; simulated DB failure after user creation retains one identity/password.
+
+Retained resolve backup/restore passed, migration006 applied, API rebuilt/recreated and web restarted, OIDC ready. First live operator failed before mutations because /operator entrypoint lacked /app import path; aggregate probe exit1/resolve_module_missing true. Fixed explicit operator PYTHONPATH; provision then created Harbor administrator/organization/membership and2 audits. Repeat returned created false/audit_added0 and unchanged manifest bytes. Keycloak/web restarted before browser acceptance; gateway contract passed.
+
+Actual Harbor /me200 with one customer_admin membership; onboarding confirm200/accept200/handoff visible; synthetic ticket201; Northstar403/Cedar403; browser storage JWT pattern matches0. Disable changed true/audit1, same token tenant request403; enable changed true/audit1, request200. Repeat after customer profile confirmation still created false/audit0. Database aggregate ledger1/active membership1/operator audits4/current onboarding accepted true. Existing Northstar-admin and Cedar-member browser login /me200 with original assignments/no alerts. Harbor relogin and saved handoff passed; reviewed screenshot indexed. Frontend26/Linux10 unchanged baselines. No exercise credit or independent review claim.

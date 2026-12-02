@@ -135,3 +135,9 @@ Logout repair revises the initial no-admin foundation design for a one-time docu
 ## Dynamic tenant storage
 
 Migration005 removes only the original two-name constraint. Bounded slug validation and ticket-to-organization FK replace it; forced RLS and existing app privileges remain. Runtime credentials cannot create organizations/memberships, and request tenant headers still require active issuer/subject membership. A valid slug does not authorize access. No new live organization/account is created by this schema prerequisite.
+
+## Audited customer operator
+
+Local-only customer operator uses the existing scoped resolve realm service credential and privileged database credential through an ephemeral, read-only, no-port/no-socket container. PYTHONPATH=/app is fixed for the mounted entrypoint. Validated bounded tenant slug selects a protected local manifest; no arbitrary server/database or file destination is accepted. Passwords are stable64-hex values and are never returned by the command. Newly owned users carry a tenant-v1 fixture marker; other identities are refused rather than adopted/reset.
+
+Operator provisioning ledger has forced RLS and no runtime grants. A transaction/advisory lock binds request fingerprint to issuer/subject and makes organization/membership/audit creation atomic. Identical retries preserve customer edits; disabled/mismatched memberships require explicit audited recovery. This operator is privileged lab administration, not delegated customer administration. All sample customer data is synthetic; no external invitation/sends. It currently provisions one administrator per customer, not an arbitrary user/role management console.

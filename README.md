@@ -115,3 +115,7 @@ Fresh setup leaves bootstrap authentication disabled and preserves an existing .
 ### Local enterprise SAML
 
 The optional private IdP and signed broker use `scripts/federation.py` (dry-run by default). Follow [operations](docs/OPERATIONS.md) for setup/start, broker provisioning, trusted gateway checks, certificate mismatch/reset and retained-stack logout repair. Select **Cedar enterprise SAML** at the Keycloak sign-in page; the synthetic federated account has only Cedar member access. Existing local OIDC sign-in remains available. See [verification](docs/VERIFICATION.md) and [investigation](docs/troubleshooting/saml-foundation.md) for actual results and limits.
+
+### Synthetic customer provisioning
+
+`scripts/customers.py` provides default-dry-run setup/provision/disable/enable operations for local synthetic customer administrators. Follow [operations](docs/OPERATIONS.md) for protected manifests, backup, idempotency and audited membership recovery. This is an operator workflow; the application has no public signup or invitation sends.

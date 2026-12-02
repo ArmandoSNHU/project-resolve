@@ -189,3 +189,7 @@ Script cases cover signed exact broker contract, config drift refusal, exact fed
 ## Dynamic tenant prerequisite
 
 Actual PostgreSQL/API tests cover third-tenant ticket creation/profile/onboarding, Northstar denial, direct RLS isolation, unknown-ticket-tenant foreign-key rejection, invalid slugs and denied runtime organization insert. Full backend74 tests passed; exact output and retained migration evidence in VERIFICATION. No UI changed in this layer.
+
+## Customer operator
+
+Real PostgreSQL tests cover request validation, immutable provisioning identity, preservation of later profile edits, exactly-once creation audits, membership disable/restore audit/no-op, refusal to adopt unmanaged organizations, audit-failure rollback and runtime ledger denial. Script tests cover all default dry-runs, stable protected manifests, changed request/path refusal and identity-only partial-failure retry without password reset. Live Harbor login/onboarding/ticket/isolation/revoke/restore/repeat checks and existing-tenant logins are in VERIFICATION.
