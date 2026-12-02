@@ -54,3 +54,13 @@ class ApplicationTests(unittest.TestCase):
         with patch.object(kube_app.kube,'docker',return_value=b'[{"Id":"changed"}]') as docker:
             with self.assertRaises(ValueError):kube_app.ensure_image('resolve-api:k1-test','backend/Dockerfile','base',{'images':{'resolve-api:k1-test':'fixed'}})
             self.assertEqual(docker.call_count,1)
+
+    def test_kustomize_stream_selects_recorded_local_images(self):
+        import json
+        items=kube_app.resources.manifests('resolve-api:k1-local','resolve-web:k1-local')+[kube_app.resources.initializer('resolve-api:k1-local'),kube_app.resources.initialization_code()]
+        stream='\n'.join(json.dumps(x) for x in items).encode()
+        with patch.object(kube_app,'guard'),patch.object(kube_app.kube,'raw_kubectl',return_value=stream):
+            result=kube_app.render('resolve-api:k1-recorded','resolve-web:k1-recorded')
+            self.assertEqual(len(result),14)
+            api=next(x for x in result if x['kind']=='Deployment' and x['metadata']['name']=='api')
+            self.assertEqual(api['spec']['template']['spec']['containers'][0]['image'],'resolve-api:k1-recorded')

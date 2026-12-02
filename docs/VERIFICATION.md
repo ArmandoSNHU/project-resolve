@@ -283,3 +283,16 @@ Browser: Northstar admin /me200, own tickets200, Cedar403; profile confirmation2
 Tests: `Ran 155 tests in 2.193s` / `OK`. Backend87/frontend29 remain preceding origin verification, unchanged application source. Twelve manifests accepted by server dry-run before actual creation; runner also dry-runs each create/apply. Image import and repeated-build failures/fixes recorded in docs/troubleshooting/kubernetes-deployment.md. Reviewed actual onboarding screenshot in screenshot index. No exercise completion. Local review only.
 
 K1 remains incomplete pending database backup/restore and pod-restart persistence, forward lifecycle recovery, final evidence/docs. Kubernetes network enforcement/RBAC/telemetry/operator/SAML parity remain later gates; do not infer these from Ready pods.
+
+
+## 2026-12-02 — K1 recovery and Kustomize acceptance
+
+K1 application deployment gate verified. Kustomize base/local overlay renders14 public resources; three immutable private Secrets are generated separately. Runner uses the overlay with recorded content-tagged images and performs server dry-run before mutations. Repeated actual deployment returned workloads_ready=true/resources17 and retained both database count vectors. Source/base agreement test prevents template drift. Root kustomization.yaml is a local-overlay facade; do not apply placeholder image tags directly.
+
+Both database backups restored into new disposable databases with matching counts; archives retained privately. Resolve counts organizations2/tickets1/memberships5/onboarding1/audits3; Keycloak realms2/users6/clients14/credentials6. Successful disposable databases removed. First failed-copy target was verified empty and removed separately. All five workloads restarted and became Ready; PVC UID and both count vectors unchanged. Fresh Northstar login200, retained ticket200/count1, saved handoff200/version2/seven checks/exercise_credit=false.
+
+Actual second web restart tested the revised forward recovery; trusted9443 readiness passed. Live listener inspection returned only127.0.0.1:9443; Compose OIDC ready true. Forward recovery probes a live recorded process, waits for stale kubectl exit, preserves old records/logs and starts a new fixed listener. It refuses to kill a still-running unresponsive process.
+
+Final suite `Ran 165 tests in 1.787s` / `OK`. Backend87/frontend29/Linux10 remain preceding verified runs; their source unchanged by infrastructure packaging/recovery. No invented reruns. Actual aggregate evidence: docs/evidence/kubernetes-k1.json. Reviewed post-restart screenshot: screenshot index. Investigation includes multi-platform import, nondeterministic build index, Windows copy path, stale forward and Kustomize cycle/JSON stream issues. Local review only.
+
+Limits: onehost/onenode; node1.37.0 patch gap; no enforced NetworkPolicy/Secret at-rest encryption; no clean-cluster reproduction; K2-K4 pending. Optional SAML/customer operator cluster extension remains later identity parity work. No learner exercises or production/HA claims. Next: Phase3 API keys, durable outbox, signed local webhooks/retries/dead letters; evolve K2-K4 alongside diagnostics/telemetry/delivery.

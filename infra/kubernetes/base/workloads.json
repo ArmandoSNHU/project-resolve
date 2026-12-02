@@ -1,0 +1,937 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "postgres-data",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "storageClassName": "standard",
+        "resources": {
+          "requests": {
+            "storage": "5Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "web-config",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "data": {
+        "nginx.conf": "worker_processes auto;\npid /tmp/nginx.pid;\nerror_log /dev/stderr warn;\nevents { worker_connections 512; }\nhttp {\n    include /etc/nginx/mime.types;\n    default_type application/octet-stream;\n    server_tokens off;\n    log_format resolve_safe 'request_id=$request_id method=$request_method status=$status duration=$request_time';\n    access_log /dev/stdout resolve_safe;\n    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;\n    server {\n        listen 8080;\n        server_name localhost;\n        return 308 https://localhost:9443/;\n    }\n    server {\n        listen 8443 ssl;\n        server_name localhost;\n        ssl_certificate /etc/resolve-tls/server.crt;\n        ssl_certificate_key /etc/resolve-tls/server.key;\n        ssl_protocols TLSv1.2 TLSv1.3;\n        ssl_session_tickets off;\n        root /usr/share/nginx/html;\n        index index.html;\n        client_max_body_size 16k;\n        add_header X-Content-Type-Options nosniff always;\n        add_header Referrer-Policy no-referrer always;\n        add_header X-Frame-Options DENY always;\n        add_header Content-Security-Policy \"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'\" always;\n        location ~ ^/(api/|health/|docs$|redoc$|openapi.json$) {\n            proxy_pass http://api:8000;\n            proxy_set_header Host $host;\n            proxy_set_header X-Forwarded-For $remote_addr;\n            proxy_set_header X-Forwarded-Proto $scheme;\n            proxy_connect_timeout 3s;\n            proxy_read_timeout 15s;\n        }\n        # Identity routes are HTTPS-only; never log authorization codes in errors.\n        location ~ ^/auth/(realms/resolve/(\\.well-known/openid-configuration$|protocol/openid-connect/(auth|token|logout|certs)$|login-actions/)|resources/) {\n            if ($scheme != https) { return 404; }\n            error_log /dev/null;\n            add_header X-Content-Type-Options nosniff always;\n            proxy_pass http://keycloak:8080;\n            proxy_set_header Host localhost:9443;\n            proxy_set_header X-Forwarded-Host localhost:9443;\n            proxy_set_header X-Forwarded-Port 9443;\n            proxy_set_header X-Forwarded-Proto https;\n            proxy_set_header X-Forwarded-For $remote_addr;\n            proxy_set_header Forwarded \"\";\n            proxy_connect_timeout 3s;\n            proxy_read_timeout 15s;\n        }\n        location /idp/ { return 404; }\n        location = /idp { return 404; }\n        location /auth/ { return 404; }\n        location = /auth { return 404; }\n        location / { try_files $uri $uri/ /index.html; }\n    }\n}\n"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "postgres",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "postgres"
+        },
+        "ports": [
+          {
+            "name": "service",
+            "port": 5432,
+            "targetPort": 5432
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "redis",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "redis"
+        },
+        "ports": [
+          {
+            "name": "service",
+            "port": 6379,
+            "targetPort": 6379
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "keycloak",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "keycloak"
+        },
+        "ports": [
+          {
+            "name": "service",
+            "port": 8080,
+            "targetPort": 8080
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "api",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "api"
+        },
+        "ports": [
+          {
+            "name": "service",
+            "port": 8000,
+            "targetPort": 8000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "web",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "web"
+        },
+        "ports": [
+          {
+            "name": "service",
+            "port": 8443,
+            "targetPort": 8443
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "StatefulSet",
+      "metadata": {
+        "name": "postgres",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "postgres",
+              "app.kubernetes.io/part-of": "project-resolve"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 70,
+              "runAsGroup": 70,
+              "fsGroup": 70,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "postgres",
+                "image": "postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "768Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "POSTGRES_DB",
+                    "value": "resolve"
+                  },
+                  {
+                    "name": "POSTGRES_USER",
+                    "value": "resolve_admin"
+                  },
+                  {
+                    "name": "POSTGRES_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "database",
+                        "key": "admin"
+                      }
+                    }
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "pg_isready",
+                      "-U",
+                      "resolve_admin",
+                      "-d",
+                      "resolve"
+                    ]
+                  },
+                  "periodSeconds": 5
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "pg_isready",
+                      "-U",
+                      "resolve_admin",
+                      "-d",
+                      "resolve"
+                    ]
+                  },
+                  "periodSeconds": 10,
+                  "initialDelaySeconds": 30
+                },
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/var/lib/postgresql",
+                    "readOnly": false
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "postgres-data"
+                }
+              }
+            ]
+          }
+        },
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "postgres"
+          }
+        },
+        "serviceName": "postgres"
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "redis",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "redis",
+              "app.kubernetes.io/part-of": "project-resolve"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 999,
+              "runAsGroup": 999,
+              "fsGroup": 999,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "redis",
+                "image": "redis:8.8.4@sha256:20ffc84326887d4d951e0d173c790f105a2daa836d1610ca126cbae27d617894",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "128Mi"
+                  }
+                },
+                "args": [
+                  "redis-server",
+                  "--maxmemory",
+                  "64mb",
+                  "--maxmemory-policy",
+                  "allkeys-lru",
+                  "--save",
+                  "",
+                  "--appendonly",
+                  "no"
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "redis-cli",
+                      "ping"
+                    ]
+                  },
+                  "periodSeconds": 5
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "redis-cli",
+                      "ping"
+                    ]
+                  },
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/data",
+                    "readOnly": false
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "emptyDir": {}
+              }
+            ]
+          }
+        },
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "redis"
+          }
+        },
+        "strategy": {
+          "type": "Recreate"
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "keycloak",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "keycloak",
+              "app.kubernetes.io/part-of": "project-resolve"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "keycloak",
+                "image": "quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "1536Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "1536Mi"
+                  }
+                },
+                "args": [
+                  "start",
+                  "--import-realm"
+                ],
+                "env": [
+                  {
+                    "name": "KC_DB",
+                    "value": "postgres"
+                  },
+                  {
+                    "name": "KC_DB_URL",
+                    "value": "jdbc:postgresql://postgres:5432/keycloak"
+                  },
+                  {
+                    "name": "KC_DB_USERNAME",
+                    "value": "resolve_identity"
+                  },
+                  {
+                    "name": "KC_DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "database",
+                        "key": "identity"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KC_HOSTNAME",
+                    "value": "https://localhost:9443/auth"
+                  },
+                  {
+                    "name": "KC_HTTP_RELATIVE_PATH",
+                    "value": "/auth"
+                  },
+                  {
+                    "name": "KC_HTTP_ENABLED",
+                    "value": "true"
+                  },
+                  {
+                    "name": "KC_PROXY_HEADERS",
+                    "value": "xforwarded"
+                  },
+                  {
+                    "name": "KC_HEALTH_ENABLED",
+                    "value": "true"
+                  },
+                  {
+                    "name": "KC_HTTP_MANAGEMENT_RELATIVE_PATH",
+                    "value": "/"
+                  },
+                  {
+                    "name": "KC_HTTP_ACCESS_LOG_ENABLED",
+                    "value": "false"
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/health/ready",
+                    "port": 9000
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 6
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/health/live",
+                    "port": 9000
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 6
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": "/health/started",
+                    "port": 9000
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 60
+                },
+                "volumeMounts": [
+                  {
+                    "name": "realm",
+                    "mountPath": "/opt/keycloak/data/import",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "realm",
+                "secret": {
+                  "secretName": "realm-seed",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        },
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "keycloak"
+          }
+        },
+        "strategy": {
+          "type": "Recreate"
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "api",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "api",
+              "app.kubernetes.io/part-of": "project-resolve"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "runAsGroup": 10001,
+              "fsGroup": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "api",
+                "image": "resolve-api:k1-base",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "384Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "384Mi"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "DATABASE_URL",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "database",
+                        "key": "app-url"
+                      }
+                    }
+                  },
+                  {
+                    "name": "REDIS_URL",
+                    "value": "redis://redis:6379/0"
+                  },
+                  {
+                    "name": "RESOLVE_AUTH_MODE",
+                    "value": "oidc"
+                  },
+                  {
+                    "name": "RESOLVE_BOOTSTRAP_ENABLED",
+                    "value": "false"
+                  },
+                  {
+                    "name": "RESOLVE_PUBLIC_ORIGIN",
+                    "value": "https://localhost:9443"
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/health/ready",
+                    "port": 8000
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 6
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/health/live",
+                    "port": 8000
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 6
+                }
+              }
+            ]
+          }
+        },
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "api"
+          }
+        },
+        "strategy": {
+          "type": "Recreate"
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "web",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "web",
+              "app.kubernetes.io/part-of": "project-resolve"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 101,
+              "runAsGroup": 101,
+              "fsGroup": 101,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "web",
+                "image": "resolve-web:k1-base",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "128Mi"
+                  }
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/health/live",
+                    "port": 8443,
+                    "scheme": "HTTPS"
+                  },
+                  "periodSeconds": 5
+                },
+                "livenessProbe": {
+                  "tcpSocket": {
+                    "port": 8443
+                  },
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "config",
+                    "mountPath": "/etc/nginx/nginx.conf",
+                    "readOnly": true,
+                    "subPath": "nginx.conf"
+                  },
+                  {
+                    "name": "tls",
+                    "mountPath": "/etc/resolve-tls",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp",
+                    "readOnly": false
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "web-config"
+                }
+              },
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "web-tls",
+                  "defaultMode": 288
+                }
+              },
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "medium": "Memory",
+                  "sizeLimit": "64Mi"
+                }
+              }
+            ]
+          }
+        },
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "web"
+          }
+        },
+        "strategy": {
+          "type": "Recreate"
+        }
+      }
+    },
+    {
+      "apiVersion": "batch/v1",
+      "kind": "Job",
+      "metadata": {
+        "name": "initialize-v1",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "initialize-v1",
+              "app.kubernetes.io/part-of": "project-resolve"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "runAsGroup": 10001,
+              "fsGroup": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "initialize-v1",
+                "image": "resolve-api:k1-base",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "256Mi"
+                  }
+                },
+                "command": [
+                  "python",
+                  "/operator/kube_initialize.py"
+                ],
+                "env": [
+                  {
+                    "name": "ADMIN_DATABASE_URL",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "database",
+                        "key": "admin-url"
+                      }
+                    }
+                  },
+                  {
+                    "name": "APP_DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "database",
+                        "key": "app"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KC_DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "database",
+                        "key": "identity"
+                      }
+                    }
+                  },
+                  {
+                    "name": "PYTHONPATH",
+                    "value": "/app:/operator"
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "code",
+                    "mountPath": "/operator",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "restartPolicy": "Never",
+            "volumes": [
+              {
+                "name": "code",
+                "configMap": {
+                  "name": "initialize-code"
+                }
+              }
+            ]
+          }
+        },
+        "backoffLimit": 0,
+        "activeDeadlineSeconds": 300
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "initialize-code",
+        "namespace": "project-resolve",
+        "labels": {
+          "app.kubernetes.io/part-of": "project-resolve",
+          "app.kubernetes.io/managed-by": "resolve-k1"
+        }
+      },
+      "data": {
+        "kube_initialize.py": "\"\"\"One-shot isolated Kubernetes database initialization; no bootstrap credentials.\"\"\"\nimport os\nimport psycopg\nfrom identity_operator import database\nfrom resolve.migrate import main as migrate\nfrom kube_seed import FIXTURES,ORIGIN,subject\n\ndef memberships(conn):\n    for name,assignment in FIXTURES.items():\n        if assignment is None:continue\n        tenant,role=assignment;key=(ORIGIN+'/auth/realms/resolve',subject(name),tenant)\n        current=conn.execute('SELECT role,active FROM memberships WHERE issuer=%s AND subject=%s AND tenant_id=%s',key).fetchone()\n        if current is None:\n            conn.execute('INSERT INTO memberships(issuer,subject,tenant_id,role) VALUES (%s,%s,%s,%s)',(*key,role))\n        elif current!=(role,True):raise ValueError('Existing membership differs; preserved')\n\ndef main():\n    database();migrate()\n    with psycopg.connect(os.environ['ADMIN_DATABASE_URL']) as conn:\n        if conn.execute('SELECT current_database()').fetchone()!=('resolve',):raise ValueError('Unexpected database')\n        conn.execute('SELECT pg_advisory_xact_lock(80429443)')\n        memberships(conn)\n    print('Kubernetes numbered migrations and five memberships verified')\n\nif __name__=='__main__':\n    try:main()\n    except Exception:\n        print('Kubernetes initialization failed; raw output withheld; existing material retained')\n        raise SystemExit(1)\n",
+        "identity_operator.py": "\"\"\"Ephemeral internal operator. Never prints credentials, tokens or raw responses.\"\"\"\nfrom pathlib import Path\nimport json\nimport os\nimport sys\nimport time\nimport urllib.error\nimport urllib.parse\nimport urllib.request\n\nBASE='http://keycloak:8080/auth'\nISSUER='https://localhost:8443/auth/realms/resolve'\n\ndef realm_config():\n    return {'realm':'resolve','enabled':True,'registrationAllowed':False,'resetPasswordAllowed':False,\n            'accessTokenLifespan':120,'revokeRefreshToken':True,'refreshTokenMaxReuse':0,'sslRequired':'external'}\n\ndef client_config():\n    return {'clientId':'resolve-web','enabled':True,'protocol':'openid-connect','publicClient':True,\n            'standardFlowEnabled':True,'directAccessGrantsEnabled':False,'implicitFlowEnabled':False,\n            'serviceAccountsEnabled':False,'redirectUris':['https://localhost:8443/'],\n            'webOrigins':['https://localhost:8443'],\n            'attributes':{'pkce.code.challenge.method':'S256','post.logout.redirect.uris':'https://localhost:8443/'},\n            'protocolMappers':[{'name':'resolve-api-audience','protocol':'openid-connect','protocolMapper':'oidc-audience-mapper',\n             'consentRequired':False,'config':{'included.custom.audience':'resolve-api','id.token.claim':'false','access.token.claim':'true'}}]}\n\ndef repair_audience(client):\n    clients=client.request('/admin/realms/resolve/clients?clientId=resolve-web')\n    if len(clients)!=1:raise ValueError('Client absent or ambiguous')\n    matches=[m for m in clients[0].get('protocolMappers',[]) if m.get('name')=='resolve-api-audience']\n    if len(matches)!=1:raise ValueError('Audience mapper absent or ambiguous')\n    mapper=matches[0];expected=client_config()['protocolMappers'][0]\n    config=dict(mapper.get('config',{}))\n    if config.get('userinfo.token.claim')=='false':config.pop('userinfo.token.claim')\n    if config==expected['config']:\n        check_contract(mapper,expected);return\n    legacy={**expected,'config':{'included.client.audience':'resolve-api','id.token.claim':'false','access.token.claim':'true'}}\n    check_contract(mapper,legacy)\n    if config!=legacy['config']:raise ValueError('Unrecognized audience mapper')\n    client.request('/admin/realms/resolve/clients/'+clients[0]['id']+'/protocol-mappers/models/'+mapper['id'],'PUT',{**mapper,'config':{**{k:v for k,v in mapper['config'].items() if k!='included.client.audience'},**expected['config']}})\n\ndef audience():\n    client=Client();client.login();repair_audience(client)\n    return provision(False)\n\n\ndef check_contract(actual,expected):\n    for key,value in expected.items():\n        if isinstance(value,dict):check_contract(actual.get(key,{}),value)\n        elif isinstance(value,list) and value and isinstance(value[0],dict):\n            for item in value:\n                found=[a for a in actual.get(key,[]) if a.get('name')==item['name']]\n                if len(found)!=1:raise ValueError('Existing configuration differs')\n                check_contract(found[0],item)\n        elif actual.get(key)!=value:raise ValueError('Existing configuration differs')\n\ndef validate_role(flags,has_memberships):\n    if flags!=(False,False,False,False,False,True) or has_memberships:\n        raise ValueError('Existing identity role privileges or memberships differ')\n\ndef database():\n    import psycopg\n    from psycopg import sql\n    password=os.environ['KC_DB_PASSWORD']\n    with psycopg.connect(os.environ['ADMIN_DATABASE_URL'],autocommit=True,connect_timeout=5) as conn:\n        row=conn.execute(\"SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='resolve_identity'\").fetchone()\n        if row is None:\n            conn.execute(sql.SQL('CREATE ROLE resolve_identity LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS').format(sql.Literal(password)))\n        else:\n            memberships=conn.execute(\"SELECT EXISTS (SELECT 1 FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname='resolve_identity'))\").fetchone()[0]\n            validate_role(row,memberships)\n        owner=conn.execute(\"SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='keycloak'\").fetchone()\n        if owner is None:conn.execute('CREATE DATABASE keycloak OWNER resolve_identity')\n        elif owner[0]!='resolve_identity':raise ValueError('Existing identity database owner differs')\n        # Password is checked rather than rotated; mismatch stops provisioning.\n        with psycopg.connect(host='postgres',dbname='keycloak',user='resolve_identity',password=password,connect_timeout=5) as test:\n            test.execute('SELECT 1')\n        conn.execute('REVOKE ALL ON DATABASE keycloak FROM PUBLIC')\n        conn.execute('GRANT CONNECT,TEMPORARY ON DATABASE keycloak TO resolve_identity')\n    return {'status':'ok','database_ready':True,'password_rotated':False}\n\nclass NoRedirect(urllib.request.HTTPRedirectHandler):\n    def redirect_request(self,*args,**kwargs):raise ValueError('Unexpected identity redirect')\n\nclass Client:\n    def __init__(self):\n        self.token=None\n        self.opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())\n    def request(self,path,method='GET',data=None,form=False):\n        headers={}\n        if self.token:headers['Authorization']='Bearer '+self.token\n        if data is not None:\n            data=urllib.parse.urlencode(data).encode() if form else json.dumps(data).encode()\n            headers['Content-Type']='application/x-www-form-urlencoded' if form else 'application/json'\n        req=urllib.request.Request(BASE+path,data=data,headers=headers,method=method)\n        with self.opener.open(req,timeout=5) as response:\n            raw=response.read(1024*1024+1)\n            if len(raw)>1024*1024:raise ValueError('Response too large')\n            return json.loads(raw) if raw else None\n    def login(self):\n        if service_settings().get('active'):return self.login_service()\n        return self.login_bootstrap()\n    def login_service(self):\n        config=service_settings()\n        result=self.request('/realms/resolve/protocol/openid-connect/token','POST',{'grant_type':'client_credentials','client_id':config['client_id'],'client_secret':config['secret']},True)\n        self.token=result['access_token']\n    def login_bootstrap(self):\n        # Administrative bootstrap only; resolve-web password grants stay disabled.\n        result=self.request('/realms/master/protocol/openid-connect/token','POST',{\n            'grant_type':'password','client_id':'admin-cli','username':os.environ['KC_BOOTSTRAP_ADMIN_USERNAME'],\n            'password':os.environ['KC_BOOTSTRAP_ADMIN_PASSWORD']},True)\n        self.token=result['access_token']\n\ndef service_settings():\n    path=Path('/operator/service.json')\n    if not path.is_file():return {'active':False}\n    value=json.loads(path.read_text())\n    if value.get('client_id')!='resolve-operator' or not isinstance(value.get('secret'),str) or len(value['secret'])<32 or type(value.get('active')) is not bool or type(value.get('retired')) is not bool:raise ValueError('Invalid operator settings')\n    return value\n\ndef service_client_config():\n    return {'clientId':'resolve-operator','enabled':True,'protocol':'openid-connect','publicClient':False,'clientAuthenticatorType':'client-secret',\n      'serviceAccountsEnabled':True,'standardFlowEnabled':False,'directAccessGrantsEnabled':False,'implicitFlowEnabled':False,\n      'redirectUris':[],'webOrigins':[],'fullScopeAllowed':True,'attributes':{'resolve.operator':'v1'}}\n\ndef assert_service_claims(token):\n    # Call only after the Admin API has authenticated this freshly issued token.\n    # This is a capability check, not a replacement for server JWT validation.\n    import base64\n    part=token.split('.')[1]\n    claims=json.loads(base64.urlsafe_b64decode(part+'='*((4-len(part)%4)%4)))\n    required={'realm-admin','manage-realm','manage-users','manage-clients'}\n    roles=claims.get('resource_access',{}).get('realm-management',{}).get('roles',[])\n    if claims.get('iss')!=ISSUER or claims.get('azp')!='resolve-operator' or 'kc-admin-api' not in claims.get('scope','').split() or not required.issubset(roles):raise ValueError('Service administrative capabilities incomplete')\n\n\ndef verify_service():\n    client=Client();client.login_service()\n    check_contract(client.request('/admin/realms/resolve'),realm_config())\n    assert_service_claims(client.token)\n    try:client.request('/admin/realms/master')\n    except urllib.error.HTTPError as exc:\n        if exc.code not in (401,403,404):raise\n    else:raise ValueError('Service operator can access master realm')\n    return {'status':'ok','service_operator':True,'resolve_access':True,'master_access_denied':True,'administrative_roles_verified':True}\n\ndef ensure_admin_scope(client,client_id):\n    scopes=client.request('/admin/realms/resolve/client-scopes')\n    matches=[s for s in scopes if s['name']=='kc-admin-api']\n    if len(matches)!=1:raise ValueError('Admin API scope absent or ambiguous')\n    path='/admin/realms/resolve/clients/'+client_id+'/default-client-scopes'\n    if not any(s['id']==matches[0]['id'] for s in client.request(path)):\n        client.request(path+'/'+matches[0]['id'],'PUT')\n\n\ndef provision_service():\n    settings=service_settings();client=Client();client.login()\n    clients=client.request('/admin/realms/resolve/clients?clientId=resolve-operator')\n    if not clients:\n        client.request('/admin/realms/resolve/clients','POST',{**service_client_config(),'secret':settings['secret']})\n        clients=client.request('/admin/realms/resolve/clients?clientId=resolve-operator')\n    if len(clients)!=1:raise ValueError('Operator client ambiguous')\n    target=clients[0];check_contract(target,service_client_config())\n    import hmac\n    if not hmac.compare_digest(client.request('/admin/realms/resolve/clients/'+target['id']+'/client-secret')['value'],settings['secret']):raise ValueError('Existing operator secret differs; preserved')\n    user=client.request('/admin/realms/resolve/clients/'+target['id']+'/service-account-user')\n    management=client.request('/admin/realms/resolve/clients?clientId=realm-management')\n    if len(management)!=1:raise ValueError('Realm management client ambiguous')\n    role=client.request('/admin/realms/resolve/clients/'+management[0]['id']+'/roles/realm-admin')\n    path='/admin/realms/resolve/users/'+user['id']+'/role-mappings/clients/'+management[0]['id']\n    assigned=client.request(path)\n    if any(r['id']!=role['id'] for r in assigned):raise ValueError('Unexpected operator role assignments')\n    if not assigned:client.request(path,'POST',[role])\n    ensure_admin_scope(client,target['id'])\n    return verify_service()\n\ndef bootstrap_rejected():\n    probe=Client()\n    try:probe.login_bootstrap()\n    except urllib.error.HTTPError as exc:\n        if exc.code not in (400,401):raise\n    else:raise ValueError('Bootstrap authentication still enabled')\n\ndef retire_bootstrap():\n    result=verify_service()\n    if service_settings()['retired']:\n        bootstrap_rejected();return {**result,'bootstrap_credentials_rejected':True,'credentials_preserved':True}\n    client=Client();client.login_bootstrap()\n    users=client.request('/admin/realms/master/users?'+urllib.parse.urlencode({'username':os.environ['KC_BOOTSTRAP_ADMIN_USERNAME'],'exact':'true'}))\n    if len(users)!=1 or users[0]['username']!=os.environ['KC_BOOTSTRAP_ADMIN_USERNAME']:raise ValueError('Bootstrap identity ambiguous')\n    user=users[0]\n    client.request('/admin/realms/master/users/'+user['id'],'PUT',{**user,'enabled':False})\n    # Existing record/credentials retained; disabled user cannot authenticate or refresh.\n    bootstrap_rejected();verify_service()\n    return {**result,'bootstrap_disabled':True,'credentials_preserved':True}\n\n\ndef reconcile_retirement():\n    result=verify_service();bootstrap_rejected()\n    # Realm-scoped service cannot inspect master enabled state. Report that limit.\n    return {**result,'bootstrap_credentials_rejected':True,'disabled_state_verified':False,'credentials_preserved':True}\n\n\ndef provision(create=True):\n    client=Client()\n    deadline=time.monotonic()+150\n    while True:\n        try:\n            client.request('/realms/master/.well-known/openid-configuration');break\n        except (urllib.error.URLError,TimeoutError):\n            if time.monotonic()>deadline:raise ValueError('Identity startup timeout')\n            time.sleep(2)\n    client.login()\n    try:realm=client.request('/admin/realms/resolve')\n    except urllib.error.HTTPError as exc:\n        if exc.code!=404 or not create:raise\n        client.request('/admin/realms','POST',realm_config())\n        realm=client.request('/admin/realms/resolve')\n    check_contract(realm,realm_config())\n    clients=client.request('/admin/realms/resolve/clients?clientId=resolve-web')\n    if not clients and create:\n        client.request('/admin/realms/resolve/clients','POST',client_config())\n        clients=client.request('/admin/realms/resolve/clients?clientId=resolve-web')\n    if len(clients)!=1:raise ValueError('Client absent or ambiguous')\n    check_contract(clients[0],client_config())\n    discovery=client.request('/realms/resolve/.well-known/openid-configuration')\n    if discovery['issuer']!=ISSUER:raise ValueError('Issuer differs')\n    keys=client.request('/realms/resolve/protocol/openid-connect/certs')['keys']\n    if not any(k.get('alg')=='RS256' and k.get('use')=='sig' for k in keys):raise ValueError('Signing key absent')\n    return {'status':'ok','realm_contract':True,'client_pkce_contract':True,'issuer_verified':True,'jwks_rs256':True,'auth_cutover':False}\n\nFIXTURES={'northstar-admin':('northstar','customer_admin'),'northstar-member':('northstar','customer_member'),\n          'cedar-admin':('cedar','customer_admin'),'cedar-member':('cedar','customer_member'),\n          'northstar-support':('northstar','support_engineer'),'lab-instructor':None}\n\ndef ensure_profile(client):\n    path='/admin/realms/resolve/users/profile'\n    config=client.request(path)\n    expected={'name':'resolve.fixture','multivalued':False,'permissions':{'view':['admin'],'edit':['admin']},'validations':{'length':{'max':10}}}\n    attributes=config.get('attributes',[])\n    matches=[item for item in attributes if item.get('name')=='resolve.fixture']\n    if not matches:\n        config['attributes']=[*attributes,expected]\n        client.request(path,'PUT',config)\n    else:\n        if len(matches)!=1:raise ValueError('Fixture profile ambiguous')\n        check_contract(matches[0],expected)\n\ndef ensure_user(client,username,password):\n    path='/admin/realms/resolve/users?'+urllib.parse.urlencode({'username':username,'exact':'true'})\n    users=client.request(path)\n    if not users:\n        client.request('/admin/realms/resolve/users','POST',{'username':username,'enabled':True,'attributes':{'resolve.fixture':['v1']},\n            'credentials':[{'type':'password','value':password,'temporary':False}]})\n        users=client.request(path)\n    if len(users)!=1:raise ValueError('Fixture identity absent or ambiguous')\n    user=users[0]\n    if user.get('username')!=username or not user.get('enabled') or user.get('attributes',{}).get('resolve.fixture')!=['v1']:raise ValueError('Existing fixture identity differs')\n    return user['id']\n\ndef users():\n    import psycopg\n    from psycopg.conninfo import conninfo_to_dict\n    credentials=json.loads(Path('/operator/users.json').read_text())\n    if set(credentials)!=set(FIXTURES):raise ValueError('Incomplete fixture credentials')\n    client=Client();client.login();ensure_profile(client)\n    settings=conninfo_to_dict(os.environ['ADMIN_DATABASE_URL']);settings['dbname']='resolve'\n    with psycopg.connect(**settings) as conn:\n        if not conn.execute(\"SELECT to_regclass('public.memberships')\").fetchone()[0]:raise ValueError('Membership migration required')\n        for username,assignment in FIXTURES.items():\n            subject=ensure_user(client,username,credentials[username])\n            if assignment is None:continue\n            tenant,role=assignment\n            conn.execute('INSERT INTO memberships (issuer,subject,tenant_id,role) VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING',(ISSUER,subject,tenant,role))\n            row=conn.execute('SELECT role FROM memberships WHERE issuer=%s AND subject=%s AND tenant_id=%s',(ISSUER,subject,tenant)).fetchone()\n            if row[0]!=role:raise ValueError('Existing membership role differs')\n    return {'status':'ok','fixture_users':len(FIXTURES),'assigned_memberships':5,'passwords_rotated':False}\n\nROTATION_NAME='resolve-rotation-fixture-v1'\nKEY_PROVIDER='org.keycloak.keys.KeyProvider'\n\n\ndef rotation_config(realm,old_key,old_provider):\n    return {'name':ROTATION_NAME,'parentId':realm,'providerType':KEY_PROVIDER,'providerId':'rsa-generated',\n      'config':{'priority':['-100'],'enabled':['true'],'active':['true'],'algorithm':['RS256'],'keySize':['2048']}}\n\n\ndef validate_rotation(fixture,realm):\n    config=fixture.get('config',{})\n    expected=rotation_config(realm,None,None);expected['config'].pop('priority')\n    check_contract(fixture,expected)\n    priority=config.get('priority',[])\n    if len(priority)!=1:raise ValueError('Invalid rotation priority')\n    value=int(priority[0])\n    if not -100<=value<2147483647:raise ValueError('Invalid rotation priority')\n\n\ndef rotation_priority(fixture,priority):\n    import copy\n    if type(priority) is not int or not -100<=priority<2147483647:raise ValueError('Unsafe rotation priority')\n    result=copy.deepcopy(fixture);result['config']['priority']=[str(priority)];return result\n\n\ndef rotate_keys(client,action):\n    if action not in ('prepare','activate','reset','status'):raise ValueError('Unknown rotation action')\n    base='/admin/realms/resolve'\n    realm_data=client.request(base);realm=realm_data['id']\n    path=base+'/components?'+urllib.parse.urlencode({'parent':realm,'type':KEY_PROVIDER})\n    providers=client.request(path);keys=client.request(base+'/keys')\n    matches=[p for p in providers if p.get('name')==ROTATION_NAME]\n    if len(matches)>1:raise ValueError('Ambiguous rotation fixture')\n    if not matches:\n        if action!='prepare':raise ValueError('Prepare rotation fixture first')\n        old=keys['active']['RS256']\n        original=[k for k in keys['keys'] if k['kid']==old]\n        if len(original)!=1:raise ValueError('Original signing key ambiguous')\n        # Existing providers must win over the fixture at its resting priority.\n        if min(int(p.get('config',{}).get('priority',['0'])[0]) for p in providers)<=-100:raise ValueError('Existing priority conflicts')\n        client.request(base+'/components','POST',rotation_config(realm,old,original[0]['providerId']))\n        providers=client.request(path)\n        matches=[p for p in providers if p.get('name')==ROTATION_NAME]\n        if len(matches)!=1:raise ValueError('Rotation creation not confirmed')\n    fixture=matches[0];validate_rotation(fixture,realm)\n    metadata=realm_data.get('attributes',{})\n    prefix='resolve.rotation.'\n    required={prefix+'version',prefix+'original.kid',prefix+'original.provider',prefix+'fixture'}\n    present={k for k in metadata if k.startswith(prefix)}\n    if not present and action=='prepare':\n        # Explicit prepare may reconcile a prior low-priority creation interrupted before metadata save.\n        if fixture['config']['priority']!=['-100']:raise ValueError('Unrecorded fixture must be resting')\n        old=keys['active']['RS256']\n        original=[k for k in keys['keys'] if k['kid']==old and k['providerId']!=fixture['id']]\n        if len(original)!=1:raise ValueError('Original signing key ambiguous')\n        metadata={**metadata,prefix+'version':'v1',prefix+'original.kid':old,prefix+'original.provider':original[0]['providerId'],prefix+'fixture':fixture['id']}\n        client.request(base,'PUT',{'attributes':metadata})\n        metadata=client.request(base).get('attributes',{})\n        present={k for k in metadata if k.startswith(prefix)}\n    if present!=required or metadata.get(prefix+'version')!='v1' or metadata.get(prefix+'fixture')!=fixture['id']:raise ValueError('Missing or conflicting rotation recovery metadata')\n    old=metadata[prefix+'original.kid'];old_provider=metadata[prefix+'original.provider']\n    if not any(k['kid']==old and k['providerId']==old_provider for k in keys['keys']):raise ValueError('Original signing key missing')\n    before_keys={k['kid'] for k in keys['keys']}\n    if action=='activate':\n        priority=max(int(p.get('config',{}).get('priority',['0'])[0]) for p in providers if p['id']!=fixture['id'])+100\n        client.request(base+'/components/'+fixture['id'],'PUT',rotation_priority(fixture,priority))\n    elif action=='reset':\n        client.request(base+'/components/'+fixture['id'],'PUT',rotation_priority(fixture,-100))\n    keys=client.request(base+'/keys')\n    if not before_keys.issubset({k['kid'] for k in keys['keys']}):raise ValueError('Signing key unexpectedly replaced')\n    owned=[k for k in keys['keys'] if k['providerId']==fixture['id'] and k.get('algorithm')=='RS256']\n    if len(owned)!=1:raise ValueError('Fixture signing key missing or ambiguous')\n    active=keys['active']['RS256'];baseline=active==old;fixture_active=active==owned[0]['kid']\n    if action=='activate' and not fixture_active:raise ValueError('Rotation did not activate')\n    if action=='reset' and not baseline:raise ValueError('Baseline signing key not restored')\n    if not any(k['kid']==old for k in keys['keys']):raise ValueError('Original signing key no longer available')\n    return {'status':'ok','baseline_restored':baseline,'fixture_active':fixture_active,'old_key_retained':True,'fixture_key_retained':True}\n\n\ndef rotation(action):\n    client=Client();client.login_service();return rotate_keys(client,action)\n\n\ndef sp_certificate():\n    client=Client();client.login_service();keys=client.request('/admin/realms/resolve/keys')\n    matches=[key for key in keys['keys'] if key['kid']==keys['active']['RS256'] and key.get('certificate')]\n    if len(matches)!=1:raise ValueError('Active public signing certificate unavailable')\n    return {'status':'ok','certificate':matches[0]['certificate']}\n\n\nif __name__=='__main__':\n    try:\n        action=sys.argv[1]\n        result=sp_certificate() if action=='sp-certificate' else rotation(action.removeprefix('rotation-')) if action.startswith('rotation-') else database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision_service() if action=='operator-setup' else verify_service() if action=='verify-operator' else retire_bootstrap() if action=='retire-bootstrap' else reconcile_retirement() if action=='reconcile-retirement' else provision(action=='provision')\n        print(json.dumps(result))\n    except Exception:\n        print(json.dumps({'status':'failed','detail':'Identity operator failed; raw data withheld'}));sys.exit(1)\n",
+        "kube_seed.py": "\"\"\"Separate Kubernetes synthetic identity material. Dry-run default; no cluster changes.\"\"\"\nimport argparse\nimport json\nimport os\nfrom pathlib import Path\nimport re\nimport secrets\nimport sys\nimport uuid\n\nROOT=Path(__file__).resolve().parents[1]\nORIGIN='https://localhost:9443'\nFIXTURES={'northstar-admin':('northstar','customer_admin'),'northstar-member':('northstar','customer_member'),\n          'cedar-admin':('cedar','customer_admin'),'cedar-member':('cedar','customer_member'),\n          'northstar-support':('northstar','support_engineer'),'lab-instructor':None}\n\ndef folder():\n    path=ROOT/'secrets/kubernetes/application'\n    if path.resolve()!=path.absolute():raise ValueError('Linked application directory refused')\n    return path\n\ndef file(name):\n    path=folder()/name\n    if path.resolve()!=path.absolute():raise ValueError('Linked application file refused')\n    return path\n\ndef subject(username):\n    if username not in FIXTURES:raise ValueError('Unknown fixture')\n    return str(uuid.uuid5(uuid.NAMESPACE_URL,ORIGIN+'/fixtures/'+username))\n\ndef load():\n    path=file('bundle.json')\n    if not path.is_file() or path.stat().st_size>16384:raise ValueError('Oversized bundle')\n    value=json.loads(path.read_text())\n    if set(value)!={'version','origin','database','users'} or value['version']!=1 or value['origin']!=ORIGIN:raise ValueError('Unrecognized bundle')\n    if set(value['database'])!={'admin','app','identity'} or set(value['users'])!=set(FIXTURES):raise ValueError('Incomplete bundle')\n    passwords=list(value['database'].values())+list(value['users'].values())\n    if any(not isinstance(x,str) or not re.fullmatch(r'[0-9a-f]{64}',x) for x in passwords) or len(passwords)!=len(set(passwords)):raise ValueError('Invalid credentials')\n    return value\n\ndef realm(bundle):\n    return {'id':'resolve-kubernetes-v1','realm':'resolve','enabled':True,'registrationAllowed':False,\n        'resetPasswordAllowed':False,'accessTokenLifespan':120,'revokeRefreshToken':True,\n        'refreshTokenMaxReuse':0,'sslRequired':'external',\n        'clients':[{'clientId':'resolve-web','enabled':True,'protocol':'openid-connect','publicClient':True,\n          'standardFlowEnabled':True,'directAccessGrantsEnabled':False,'implicitFlowEnabled':False,'serviceAccountsEnabled':False,\n          'redirectUris':[ORIGIN+'/'],'webOrigins':[ORIGIN],\n          'attributes':{'pkce.code.challenge.method':'S256','post.logout.redirect.uris':ORIGIN+'/'},\n          'protocolMappers':[{'name':'resolve-api-audience','protocol':'openid-connect','protocolMapper':'oidc-audience-mapper',\n            'consentRequired':False,'config':{'included.custom.audience':'resolve-api','id.token.claim':'false','access.token.claim':'true'}}]}],\n        'users':[{'id':subject(name),'username':name,'enabled':True,'email':name+'@resolve.invalid',\n                  'emailVerified':False,'firstName':'Synthetic','lastName':name,'requiredActions':[],\n                  'credentials':[{'type':'password','value':bundle['users'][name],'temporary':False}]} for name in FIXTURES]}\n\ndef write(name,value):\n    path=file(name)\n    with path.open('x',encoding='utf-8') as output:json.dump(value,output,sort_keys=True)\n    os.chmod(path,0o600)\n\ndef setup():\n    path=folder()\n    if path.exists():\n        bundle=load();seed=file('resolve-realm.json')\n        if not seed.is_file() or seed.stat().st_size>65536 or json.loads(seed.read_text())!=realm(bundle):raise ValueError('Missing or changed seed; preserved')\n        return\n    if os.name=='nt' and sys.version_info<(3,12,4):raise ValueError('Protected setup requires newer Python')\n    path.parent.parent.mkdir(mode=0o700,exist_ok=True);path.parent.mkdir(mode=0o700,exist_ok=True);path.mkdir(mode=0o700)\n    bundle={'version':1,'origin':ORIGIN,'database':{key:secrets.token_hex(32) for key in ('admin','app','identity')},\n            'users':{key:secrets.token_hex(32) for key in FIXTURES}}\n    write('bundle.json',bundle);write('resolve-realm.json',realm(bundle));load()\n\ndef main(argv=None):\n    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['setup'])\n    group=parser.add_mutually_exclusive_group();group.add_argument('--run',action='store_true');group.add_argument('--dry-run',action='store_true')\n    args=parser.parse_args(argv)\n    try:\n        if not args.run:print(json.dumps({'dry_run':True,'action':'setup','cluster_changed':False,'compose_material_read':False}));return 0\n        setup();print(json.dumps({'application_seed_ready':True,'existing_material_preserved':True,'cluster_changed':False}));return 0\n    except Exception:\n        print('Kubernetes seed failed; existing material preserved; raw output withheld.');return 1\n\nif __name__=='__main__':raise SystemExit(main())\n"
+      }
+    }
+  ]
+}

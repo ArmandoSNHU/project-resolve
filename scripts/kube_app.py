@@ -100,15 +100,33 @@ def wait(kind,name):
     if kind=='Job':kube.raw_kubectl('wait','--for=condition=complete','job/'+name,'--timeout=300s',timeout=320)
     else:kube.raw_kubectl('rollout','status',kind.lower()+'/'+name,'--timeout=300s',timeout=320)
 
+def render(api_image,web_image):
+    expected=resources.manifests(api_image,web_image)+[resources.initializer(api_image),resources.initialization_code()]
+    expected_keys={(x['kind'],x['metadata']['name']) for x in expected}
+    guard();raw=kube.raw_kubectl('create','--dry-run=client','-k','infra/kubernetes/overlays/local','-o','json')
+    if len(raw)>2*1024*1024:raise ValueError('Oversized rendered manifests')
+    text=raw.decode();decoder=json.JSONDecoder();items=[]
+    while text.strip():
+        item,end=decoder.raw_decode(text.lstrip());text=text.lstrip()[end:]
+        resources.validate(item)
+        if item['kind'] in ('Deployment','StatefulSet','Job'):
+            for container in item['spec']['template']['spec']['containers']:
+                if container['image']=='resolve-api:k1-local':container['image']=api_image
+                elif container['image']=='resolve-web:k1-local':container['image']=web_image
+        items.append(item)
+    if len(items)!=len(expected) or {(x['kind'],x['metadata']['name']) for x in items}!=expected_keys:raise ValueError('Unexpected rendered resource set')
+    return items
+
+
 def deploy():
     guard();kube_seed.setup();kube_tls.verify();record=state();save(record)
     build_images(record)
     for item in secrets():apply(item,record)
-    items=resources.manifests(record['api_image'],record['web_image'])
+    items=render(record['api_image'],record['web_image'])
     for item in items:
-        if item['kind'] not in ('Deployment','StatefulSet'):apply(item,record)
+        if item['kind'] not in ('Deployment','StatefulSet','Job'):apply(item,record)
     pg=next(x for x in items if x['kind']=='StatefulSet');apply(pg,record);wait('StatefulSet','postgres')
-    apply(resources.initialization_code(),record);apply(resources.initializer(record['api_image']),record);wait('Job','initialize-v1')
+    apply(next(x for x in items if x['kind']=='Job'),record);wait('Job','initialize-v1')
     for name in ('redis','keycloak','api','web'):
         item=next(x for x in items if x['kind']=='Deployment' and x['metadata']['name']==name)
         apply(item,record);wait('Deployment',name)

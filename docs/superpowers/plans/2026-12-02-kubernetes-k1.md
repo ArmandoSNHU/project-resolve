@@ -7,3 +7,5 @@ Use executing-plans, test-first changes and verified incremental saves. Preserve
 3. Deploy actual workloads and loopback forward; trusted browser9443 login/roles/onboarding/isolation, actual persistence and backup/restore, Compose noninterference; reviewed screenshots/docs/tests and K1 push.
 
 No deletion/adoption of unknown resources. Node patch-gap limitation remains from K0. Local review disclosed while independent reviewer unavailable.
+
+2026-12-02: Steps1-3 verified, including Kustomize base/local overlay, count-based restore, five-workload restart and fresh-browser persistence. See STATE.md and docs/VERIFICATION.md for exact evidence and remaining K2-K4/clean-cluster limits.

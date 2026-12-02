@@ -90,3 +90,6 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## Kubernetes application acceptance
 
 [2026-12-02_kubernetes-onboarding.png](2026-12-02_kubernetes-onboarding.png): captured 2026-12-02T19:12:32.022095+00:00,958 x1919. Actual trusted9443 Kubernetes Northstar administrator onboarding, configuration2, seven measured checks passed and one retained synthetic ticket. Playwright fallback; visually reviewed synthetic-only content, no credentials. Uncommitted workload layer on7da70f5; screenshot alone does not establish cluster topology or recovery. No learner exercise credit. SHA256 `f4784f251b20f47d177238b4e2b75e38b841460733d742a66557524c3213daa5`.
+
+
+[2026-12-02_kubernetes-restarted.png](2026-12-02_kubernetes-restarted.png): captured 2026-12-02T19:23:18.817536+00:00,958 x1077. Actual trusted9443 Northstar service map after all five workloads were restarted and the forward recovered. Shows9443 gateway, retained ticket and4/4 service checks. Separate API verification confirmed saved version2 onboarding handoff7/7, exercise_credit=false. Playwright fallback; visually reviewed, no secrets/unrelated apps. Uncommitted recovery layer on0bac5ca. SHA256 `e34e44a6deb6019d7cefe2f8c795c3196e1d9b88786e8179e6b5631c9f7bb009`.

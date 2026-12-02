@@ -64,3 +64,10 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(job['spec']['activeDeadlineSeconds'],300)
         self.assertEqual(job['spec']['template']['spec']['restartPolicy'],'Never')
         self.assertEqual(job['spec']['template']['spec']['containers'][0]['command'],['python','/operator/kube_initialize.py'])
+
+    def test_kustomize_base_matches_reviewed_resource_builder(self):
+        import json
+        expected=resources.manifests('resolve-api:k1-base','resolve-web:k1-base')+[resources.initializer('resolve-api:k1-base'),resources.initialization_code()]
+        self.assertEqual(json.loads((resources.ROOT/'infra/kubernetes/base/workloads.json').read_text())['items'],expected)
+        self.assertTrue((resources.ROOT/'kustomization.yaml').is_file())
+        self.assertTrue((resources.ROOT/'infra/kubernetes/overlays/local/kustomization.yaml').is_file())

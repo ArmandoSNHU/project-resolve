@@ -101,7 +101,7 @@ Record test commands and actual outputs, attach sanitized diagnostic artifacts, 
 
 ## Kubernetes learning and delivery track
 
-Kubernetes is now in scope: a [dedicated local cluster deployment and troubleshooting track](docs/KUBERNETES_TRACK.md) will run the real application, with verified access controls, networking, storage, rollout and recovery evidence. It is planned; the current runnable deployment remains Docker Compose.
+The real application also runs in a dedicated local kind cluster at **https://localhost:9443**, alongside Compose at8443. K0/K1 deployment, tenant login, storage restart persistence and count-based backup/restore have verified [evidence](docs/evidence/kubernetes-k1.json). Use the guarded commands in [Operations](docs/OPERATIONS.md). The [Kubernetes track](docs/KUBERNETES_TRACK.md) still requires K2-K4 network enforcement/RBAC, telemetry and delivery work; this single-node lab is not production HA.
 
 
 ## 2026-12-02 identity integration increment

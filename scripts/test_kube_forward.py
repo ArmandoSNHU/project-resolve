@@ -17,3 +17,31 @@ class ForwardTests(unittest.TestCase):
     def test_guard_failure_never_launches(self):
         with patch.object(kube_forward.kube_app,'guard',side_effect=ValueError('wrong cluster')),patch.object(kube_forward.subprocess,'Popen',side_effect=AssertionError('launch')):
             with self.assertRaises(ValueError):kube_forward.start()
+
+    def test_live_process_recovery_refuses_without_touching_records(self):
+        import tempfile,json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder,patch.object(kube_forward.kube_seed,'ROOT',Path(folder)),patch.object(kube_forward.kube_app,'guard'),patch.object(kube_forward,'running',return_value=True),patch.object(kube_forward,'verify',side_effect=OSError('unavailable')),patch.object(kube_forward.time,'sleep'):
+            directory=kube_forward.kube_seed.folder();directory.mkdir(parents=True)
+            record=directory/'forward.json';record.write_text(json.dumps({'pid':123,'command':kube_forward.command()}));before=record.read_bytes()
+            with self.assertRaises(ValueError):kube_forward.recover()
+            self.assertEqual(before,record.read_bytes())
+
+    def test_exited_process_recovery_archives_records_then_starts(self):
+        import tempfile,json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder,patch.object(kube_forward.kube_seed,'ROOT',Path(folder)),patch.object(kube_forward.kube_app,'guard'),patch.object(kube_forward,'running',return_value=False),patch.object(kube_forward,'available'),patch.object(kube_forward,'start',return_value={'started':True}) as start:
+            directory=kube_forward.kube_seed.folder();directory.mkdir(parents=True)
+            (directory/'forward.json').write_text(json.dumps({'pid':123,'command':kube_forward.command()}));(directory/'forward.log').write_text('retained')
+            self.assertEqual(kube_forward.recover(),{'started':True})
+            self.assertFalse((directory/'forward.json').exists());self.assertEqual(len(list(directory.glob('forward-*.json'))),1)
+            self.assertEqual(len(list(directory.glob('forward-*.log'))),1);start.assert_called_once()
+
+    def test_healthy_owned_forward_is_reused(self):
+        import tempfile,json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder,patch.object(kube_forward.kube_seed,'ROOT',Path(folder)),patch.object(kube_forward.kube_app,'guard'),patch.object(kube_forward,'running',return_value=True),patch.object(kube_forward,'verify',return_value={'trusted_gateway_ready':True}):
+            directory=kube_forward.kube_seed.folder();directory.mkdir(parents=True)
+            record=directory/'forward.json';record.write_text(json.dumps({'pid':123,'command':kube_forward.command()}));before=record.read_bytes()
+            self.assertEqual(kube_forward.recover(),{'trusted_gateway_ready':True})
+            self.assertEqual(record.read_bytes(),before)
