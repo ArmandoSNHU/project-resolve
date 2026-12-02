@@ -2,6 +2,8 @@
 
 ## Restart Point
 
+Coordination: **Kubernetes requirement incorporated**. Read docs/KUBERNETES_TRACK.md for proposed K0-K4 and ten troubleshooting scenarios. Recommended sequence: first Compose identity slice, then dedicated kind cluster and application parity. Identity design review remains pending below. No Kubernetes cluster or tool was installed.
+
 Coordination: **Phase 2 identity design ready for user review**. Read docs/superpowers/specs/2026-12-01-identity-design.md. Independent builder review found no important unanswered questions. Next: obtain design approval (or explicit instruction to proceed without further design questions), then write the implementation plan and execute 2A with test-first verification. No application, container, credential or host-trust changes in this design milestone.
 
 Coordination: **local Postman verification complete and pushed**. Read docs/POSTMAN.md. Actual CLI 1.96.0 run: 14 requests / 14 assertions passed; negative control returned exit 1 as expected. Script suite: 13 tests OK. Next application milestone remains Phase 2 Keycloak/OIDC, roles, onboarding and local TLS design.
@@ -209,3 +211,12 @@ Save-point verification returned exactly `5 save-point checks passed`: three req
 - Independent builder check: "Nothing important left." Pending user design approval, required by the applied brainstorming skill. No product code, dependencies, container configuration, TLS material or host trust changed. No new runtime screenshot or application test results claimed for documentation-only work.
 - Verification: `126 local documentation links verified`; `git diff --check` passed. Exact staged-content scan passed for four intended documentation files; configured secret values and selected credential signatures absent. Prior Postman/application test results remain historical.
 - Restart: review the design with Mando, then implementation plan for 2A. Existing explicit authorization covers project work and incremental pushes; host/browser trust installation still needs its own approval when ready.
+
+## 2026-12-01 - Kubernetes requirement incorporation
+
+- User requested Kubernetes to demonstrate build and operational skills. Added scope to PROJECT_SPEC, roadmap, architecture, README, changelog and competency matrix, with a dedicated K0-K4 track and ten planned troubleshooting scenarios.
+- Read-only inspection: Docker 29.4.3; Docker memory 33562927104 bytes; Windows visible/free memory 66926944/31209496 KiB; bundled kubectl v1.34.1. kind/k3d/minikube/Helm not on PATH. Sandbox first denied Docker/CIM access; authorized read-only retry succeeded. No kubeconfig/context enumeration or cluster operations.
+- Official sources show kind 0.33.0 and maintained Kubernetes minors 1.37/1.36/1.35. Choose and pin compatible local tools/node/CNI versions during implementation; bundled kubectl is not a suitable client for 1.37. No packages/images downloaded.
+- Kubernetes remains planned. No test, screenshot, incident completion or cluster operational claims added. Existing services, host settings and identity design preserved. Next: review the pending identity design with Kubernetes deployment compatibility in mind, then implement and verify incremental layers.
+
+- Documentation verification: `131 local documentation links verified`; `git diff --check` passed; exact staged scan passed for eight documentation files with no configured secrets or selected credential signatures. No behavioral tests rerun for this scope-only milestone.

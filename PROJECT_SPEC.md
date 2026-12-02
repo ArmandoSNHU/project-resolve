@@ -101,3 +101,7 @@ See [STATE.md](STATE.md) for progress and restart instructions; historical save-
 - [Dependency policy](docs/DEPENDENCIES.md): exact versions and image digests are mandatory before the Phase 1 deployment gate.
 
 Acceptance requires real tenant-isolated workflows, local identity/integrations, actual telemetry, automated validation for every fault and reliable scoped recovery. Templates and design rows alone do not satisfy implementation acceptance. The learner application must enforce instructor-only solutions on the server; source repository access is outside that training boundary.
+
+## Kubernetes requirement
+
+Mando requires real Kubernetes build and troubleshooting evidence in addition to Linux and Compose. Add a local Kubernetes deployment of Project Resolve, infrastructure checks, security controls, scoped failure/recovery exercises, screenshots and portfolio documentation. Preserve localhost-only defaults, no paid cloud, existing data and truthful competency records. [Kubernetes track](docs/KUBERNETES_TRACK.md) defines proposed milestones and acceptance; cluster implementation remains pending.

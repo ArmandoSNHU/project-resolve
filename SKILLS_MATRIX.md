@@ -48,3 +48,7 @@ The [Linux Operations guide](docs/LINUX_OPERATIONS.md) provides reproducible pra
 Store run ID, exercise version, operator, competency IDs, started/acknowledged/resolved timestamps, elapsed duration/provenance, validation result, reset result, hint usage, artifact hashes and reviewer decision. Completion requires a successful service validation; competency credit further requires reasoning and communication evidence. Do not award all role skills merely because one exercise passed.
 
 Status vocabulary: planned, attempted, validated, assessed. A self-assessed result must say self-assessed. Never invent a reviewer or convert a planned SLA into achieved performance. Include failed/aborted runs when reporting totals; calculate success rate only from clearly defined, real attempts.
+
+## Kubernetes evidence track
+
+[K0-K4 and proposed K01-K10 exercises](docs/KUBERNETES_TRACK.md) cover declarative deployments, Services/DNS/EndpointSlices, probes/events/logs, rollout/rollback, requests/limits/scheduling, RBAC/ServiceAccounts, enforced NetworkPolicy, StatefulSets/PVCs, migrations, Helm and cluster recovery. Relevant roles include Cloud Support, Network Support, Application Support, Implementation and Solutions Engineer. All Kubernetes scenarios are planned; no operator competency, completion or elapsed time is claimed. Require actual fault/repair/validation, screenshots, RCA and customer communication under the assessment contract above.

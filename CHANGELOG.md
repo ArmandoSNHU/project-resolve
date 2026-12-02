@@ -36,3 +36,7 @@ Repository changes, not deployment claims. Current state and verification belong
 - Enterprise authentication/onboarding, telemetry, webhook workers, fault adapters and CI.
 - Later-phase dependency/image pins and their compatibility validation.
 - Completed exercises, measured performance results and customer case studies.
+
+### Kubernetes scope addition
+
+- Added the requested local Kubernetes build/troubleshooting track, K0-K4 acceptance gates and ten proposed competency exercises. Recorded read-only environment findings and version-compatibility requirements. No cluster/tool installation or application changes.

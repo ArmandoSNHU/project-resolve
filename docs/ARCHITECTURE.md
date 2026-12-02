@@ -124,3 +124,7 @@ Organization configuration extension: migration 002 adds pre-provisioned tenant 
 ## Phase 2 design proposal
 
 The [identity design](superpowers/specs/2026-12-01-identity-design.md) details 2A local TLS/OIDC/roles, followed by 2B onboarding and 2C SAML federation. It is pending review, not implementation evidence. STATE.md remains the source of delivery status.
+
+## Local Kubernetes deployment target
+
+The [Kubernetes track](KUBERNETES_TRACK.md) adds a proposed dedicated kind cluster alongside Compose, reusing application images with a separate synthetic dataset. Map stateless services to Deployments/Services, database storage to StatefulSet/PVC and migrations to a Job. Use project-local kubeconfig and explicit cluster identity guards; published interfaces remain loopback-only. CNI policy enforcement, gateway routing, state persistence and reset require real acceptance tests. Kubernetes is planned, not currently deployed; detailed target-specific identity/TLS configuration precedes implementation.

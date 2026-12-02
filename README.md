@@ -96,3 +96,7 @@ Record test commands and actual outputs, attach sanitized diagnostic artifacts, 
 ## Local Postman verification
 
 [Postman CLI guide](docs/POSTMAN.md) provides a dry run, capability check and explicit local acceptance run with 14 assertions. It includes credential/report handling, write side effects, failure diagnosis and [recorded evidence](docs/evidence/2026-12-01-postman.txt).
+
+## Kubernetes learning and delivery track
+
+Kubernetes is now in scope: a [dedicated local cluster deployment and troubleshooting track](docs/KUBERNETES_TRACK.md) will run the real application, with verified access controls, networking, storage, rollout and recovery evidence. It is planned; the current runnable deployment remains Docker Compose.

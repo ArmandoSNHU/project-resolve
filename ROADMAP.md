@@ -33,3 +33,7 @@ The learner ticket, private fault adapter, validation, recovery and hints share 
 ## Phase 2 design proposal
 
 The [identity design](docs/superpowers/specs/2026-12-01-identity-design.md) details 2A local TLS/OIDC/roles, followed by 2B onboarding and 2C SAML federation. It is pending review, not implementation evidence. STATE.md remains the source of delivery status.
+
+## Kubernetes delivery track
+
+Kubernetes is an added user requirement. Follow [K0-K4](docs/KUBERNETES_TRACK.md): dedicated local cluster foundation; real application deployment; operational/security checks; identity/routing/telemetry parity; scheduling and Helm/CI delivery. The recommended sequence starts after the first Compose identity slice, then grows alongside Phases 4-8. Compose remains the reference deployment. Cluster installation/manifests alone do not satisfy acceptance or competency credit.
