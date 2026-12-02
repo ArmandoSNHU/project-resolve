@@ -322,3 +322,8 @@ Backup retained, disposable restore counts matched. Migration009 and API/web rec
 Initial missing component failed TypeScript compilation as expected. Component implementation then exposed the client204 parsing bug:1failed/33passed. Added empty-response handling; final `Test Files 5 passed (5)` / `Tests 34 passed (34)`. Test runner initially could not print Unicode through Windows cp1252; private result was retained and UTF-8 output configured.
 
 Web rebuilt/recreated before live checks, OIDC ready. Actual administrator create/read-only1hour key, masked credential present, both browser stores empty, dismissal removed field, revoke refreshed status;2revoked fixture rows/no alerts. Initial browser probe syntax error occurred before UI actions; corrected probe passed. Full-page captures initially reflected a scrolled fixed sidebar; resetting scroll/focus before capture produced reviewed desktop/mobile images, no source change. Mobile viewport/document390/390. See screenshot index. Backend116/scripts166/Linux10 are preceding unchanged runs. No worker or Kubernetes parity claim.
+
+
+## 2026-12-02 — no-send webhook protocol foundation
+
+Initial collection failed with missing resolve.webhook_protocol before implementation. After implementing bounded v1 signing/verification and a fixed-target no-send plan: `135 passed, 1 warning in 13.91s`. No new dependency, database migration, secret generation, network send or live-service change in this slice. Prior frontend34/scripts166/Linux10 unchanged. Durable receiver/worker/replay/retry and live delivery remain pending.

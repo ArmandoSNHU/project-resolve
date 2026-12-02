@@ -324,3 +324,6 @@ An assigned OIDC customer administrator can create/list/revoke tenant keys throu
 
 
 The Compose Integrations tab now provides administrator key creation, metadata and revocation. Choose a descriptive name, read or read/create scope and1hour/1day/30day/90day expiry. The new credential is masked and selectable for private copying; Dismiss credential, navigation, workspace changes or reload removes it from view. It cannot be retrieved later. A network interruption can leave a created key whose secret was not received: reload metadata and revoke that unused key before replacement. Revocation is immediate; the screen reloads server metadata. Webhook delivery remains explicitly inactive.
+
+
+Webhook protocol foundation is source/test only: resolve.webhook_protocol.delivery_plan validates the fixed project receiver target and minimal event, returning dry_run=true/network_send=false and aggregate metadata. It cannot send requests. No receiver/worker is running yet. Signature verification checks exact body, event UUID, timestamp and bounded parsing; test using the backend ephemeral suite.

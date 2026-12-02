@@ -22,3 +22,8 @@ Decisions to resolve during the relevant slice: exact key endpoint/credential he
 ### API-key slice decisions
 
 GET/POST /api/v1/api-keys and DELETE /api/v1/api-keys/{key_id}, assigned OIDC customer-admin only. Explicit X-Resolve-API-Key header, mutually exclusive with Authorization; duplicate credentials refused. Only GET ticket list/detail and POST ticket creation; exact tickets:read/tickets:write scopes. Writes require Idempotency-Key. Key token uses random UUID ID plus256-bit random secret, hash-only storage; one-time POST disclosure. TTL300seconds through90days, default30days, maximum20 active keys per tenant, list bounded100. Keys belong to the organization independently of their creating user's later membership; revocation/expiry checked on every request. Runtime may only insert/read and update revoked_at; no secret/scope/expiry rewrite. No browser persistent storage or request/body logging.
+
+
+### Webhook v1 contract
+
+Fixed destination http://webhook-receiver:8090/events on a private project network. The envelope signs exact body bytes as `resolve.v1\n<10-digit timestamp>\n<canonical event UUID>\n<body>` using HMAC-SHA256; headers X-Resolve-Event-ID, X-Resolve-Timestamp, X-Resolve-Signature (`v1=<64 lowercase hex>`). Receiver rejects duplicate required headers, clock skew over300seconds, oversized bodies over4096bytes, duplicate JSON keys, unknown/missing event fields, invalid UUIDs/tenant/severity/status/time and wrong signatures. Payload is the existing minimal ticket.created event. Signing secrets remain per-tenant and separate from API keys. The first protocol slice performs no network I/O and creates no runtime secrets.

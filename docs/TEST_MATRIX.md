@@ -259,3 +259,6 @@ Backend116passed: creation/one-time disclosure/hash-only persistence, metadata f
 
 
 API-key UI: frontend34passed including demo denial, create/one-time dismissal/revoke, safe creation failures, stale-workspace response suppression and204-empty-response handling. Actual trusted browser created a read-only1hour key, confirmed masked nonempty value and empty local/session storage, dismissed then revoked with no alerts. Desktop/mobile captures reviewed;390px document width390/no horizontal overflow.
+
+
+Webhook protocol foundation:19 additional cases cover valid exact-byte signing, modified body/event/time/signature, stale/future timestamps, wrong secrets, duplicate/missing headers, malformed/extra payload fields, oversized/duplicate-key JSON, no-send planning and arbitrary target refusal. Backend135passed; no live webhook delivery claim.

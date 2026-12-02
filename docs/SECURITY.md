@@ -191,3 +191,6 @@ Compose schema9 stores only SHA256 digests of 256-bit random API credentials. Cr
 
 
 API-key UI keeps the once-only value in component memory and a masked input, never local/session storage. It blocks another creation while that value is present and clears it on dismissal, revoke, reload, navigation or workspace change. Stale responses from an earlier workspace cannot disclose the secret in a new one. This is not a secure-memory erasure guarantee; avoid browser extensions or credential-bearing screenshots. Reviewed captures contain only revoked metadata.
+
+
+Webhook v1 foundation uses standard-library HMAC-SHA256 with constant-time comparison, exact-byte body binding,300second clock window and4096byte body bound. Required signature headers reject duplicates case-insensitively. Unknown payload fields and malformed IDs/timestamps are refused. The only accepted planned destination is the fixed private receiver URL; arbitrary targets, credentials, query strings and alternate paths are rejected even in dry-run. This protocol module has no network path or runtime secret generation. Durable replay deduplication and isolated worker/receiver credentials remain to implement.
