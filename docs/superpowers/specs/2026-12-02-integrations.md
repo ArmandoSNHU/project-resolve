@@ -17,3 +17,8 @@ Build dry-run/capability checks before enabling the worker send path. Local fixt
 Required tests: concurrent identical create produces one ticket/event/audit; conflicting retry409; different tenant/principal isolation; transaction rollback emits nothing; API key hash/expiry/revoke/scope; no secret-bearing responses except one-time create; forged/stale/changed/replayed signatures; no redirects/arbitrary targets; worker lease recovery, transient retries, exhaustion and reset; restart persistence. Live collection and screenshots must reflect actual results. Build failures are not learner exercises. Each verified slice updates operational/security/test evidence and is committed/pushed sequentially.
 
 Decisions to resolve during the relevant slice: exact key endpoint/credential header contract, retention bounds, worker and receiver schema/health details. Do not invent implemented behavior from this design.
+
+
+### API-key slice decisions
+
+GET/POST /api/v1/api-keys and DELETE /api/v1/api-keys/{key_id}, assigned OIDC customer-admin only. Explicit X-Resolve-API-Key header, mutually exclusive with Authorization; duplicate credentials refused. Only GET ticket list/detail and POST ticket creation; exact tickets:read/tickets:write scopes. Writes require Idempotency-Key. Key token uses random UUID ID plus256-bit random secret, hash-only storage; one-time POST disclosure. TTL300seconds through90days, default30days, maximum20 active keys per tenant, list bounded100. Keys belong to the organization independently of their creating user's later membership; revocation/expiry checked on every request. Runtime may only insert/read and update revoked_at; no secret/scope/expiry rewrite. No browser persistent storage or request/body logging.

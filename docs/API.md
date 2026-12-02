@@ -1,6 +1,6 @@
 # API contract
 
-Local ingress: HTTPS Compose https://localhost:8443 and isolated Kubernetes https://localhost:9443; HTTP8088 redirects to Compose. `/api/v1/auth-config` is public and returns only the configured mode. Other API operations require Bearer authentication. Bootstrap mode binds the configured token to one tenant. Implemented OIDC mode validates the fixed issuer, RS256 signature, audience and authorized client, then loads active issuer/subject memberships from PostgreSQL on every request. OIDC is active in the retained lab; see [STATE](../STATE.md). Tokens are never part of this document.
+Local ingress: HTTPS Compose https://localhost:8443 and isolated Kubernetes https://localhost:9443; HTTP8088 redirects to Compose. `/api/v1/auth-config` is public and returns only the configured mode. Other API operations require Bearer authentication or the scoped API-key alternative documented below. Bootstrap mode binds the configured token to one tenant. Implemented OIDC mode validates the fixed issuer, RS256 signature, audience and authorized client, then loads active issuer/subject memberships from PostgreSQL on every request. OIDC is active in the retained lab; see [STATE](../STATE.md). Tokens are never part of this document.
 
 | Operation | Response |
 |---|---|
@@ -15,6 +15,9 @@ Local ingress: HTTPS Compose https://localhost:8443 and isolated Kubernetes http
 | `POST /api/v1/onboarding/accept` | Strict version body; actual dependency checks and persisted pass/fail evidence; 409 if unconfirmed/stale |
 | `GET /api/v1/onboarding/handoff` | Current accepted configuration and measured checks; 409 if absent, failed or stale; no exercise credit |
 | `GET /api/v1/services` | Actual API/PostgreSQL/Redis status and check timestamp |
+| `GET /api/v1/api-keys` | OIDC customer administrator: latest 100 key metadata records, never secrets/hashes |
+| `POST /api/v1/api-keys` | OIDC customer administrator: name, scopes and optional ttl_seconds; 201 discloses key once; active limit20 returns409 |
+| `DELETE /api/v1/api-keys/{key_id}` | OIDC customer administrator: revoke tenant-owned key; idempotent204 including missing/inaccessible IDs |
 | `GET /api/v1/tickets` | Most recent 200 tickets for current tenant |
 | `POST /api/v1/tickets` | Create title (1–160 nonblank characters), description (0–4000), severity S1/S2/S3; 201 |
 | `GET /api/v1/tickets/{ticket_id}` | UUID lookup; inaccessible or missing ticket returns 404 |
@@ -30,6 +33,8 @@ In OIDC mode, `X-Resolve-Tenant` selects only an active assigned membership; mul
 
 
 ### Idempotent ticket creation and durable events
+
+API-key implementation deployed in Compose schema9; Kubernetes remains schema6: `X-Resolve-API-Key` is mutually exclusive with Authorization; duplicate key headers400. Keys authenticate only in OIDC mode and authorize ticket list/detail with `tickets:read`, creation with `tickets:write`. Integration creation requires Idempotency-Key (missing400). Other authenticated routes deny keys403. Tenant comes from the key; a conflicting tenant header403. Secrets are generated with 256 random bits, disclosed only by creation, stored as SHA256 hashes and checked for expiry/revocation on every request. Name is1–64 nonblank characters without controls; scopes contains1–2 distinct supported values; ttl_seconds is a strict integer300–7776000, default2592000. Never store credentials in URLs or browser persistent storage. Revocation audits only the first transition. Key ownership is organizational and does not depend on the creator retaining membership.
 
 **Implemented in Compose (schema8); Kubernetes remains schema6:** optional `Idempotency-Key` to `POST /api/v1/tickets`:1-128 ASCII letters/digits or `. _ : -`, no spaces. Duplicate header fields400; invalid values422. Scope is the authenticated issuer/subject plus assigned tenant. Repeating the same key and validated payload returns the original201 response snapshot, even if the ticket later changes. Reusing it for different content returns409. Current authorization is checked on every retry. Without the header, each accepted request creates a new ticket. Keys are stored as SHA256 digests; no raw header logging. Records currently persist for the lab lifetime; retention controls remain pending.
 

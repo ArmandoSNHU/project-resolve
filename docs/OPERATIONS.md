@@ -316,3 +316,8 @@ Migration007 and idempotency/outbox code are saved but not deployed. Only the di
 ### Phase3 idempotency/outbox rollout completed
 
 Compose now runs007/008 after backup/restore and scoped API/web restart. Use a unique Idempotency-Key for a logical ticket request; retry unchanged bodies under the same authenticated principal/tenant, and expect409 for changed content. Duplicate success returns the original201 snapshot; compare JSON values rather than serialized field order. Current live count verification proves one event/snapshot/creation audit for the retained fixture. No send worker exists yet. Kubernetes intentionally stays on schema6; do not bypass its versioned migration gate.
+
+
+## API keys (Compose schema9)
+
+An assigned OIDC customer administrator can create/list/revoke tenant keys through the API contract. Capture the creation response privately: the key is shown only once. Use X-Resolve-API-Key only for scoped ticket reads/creation; supply Idempotency-Key on writes. Never put keys in URLs, source, screenshots, request logs or browser storage. Revocation returns204 and subsequent authentication401; expired keys also401. At most20 active unexpired keys per tenant; revoke unused keys before replacement. Metadata listing is bounded100; revoked rows/audits persist. Keys belong to the organization independently of creator membership. API-key management UI is pending. Kubernetes remains schema6. See api-key-authorization troubleshooting and phase3-api-keys evidence.

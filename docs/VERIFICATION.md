@@ -308,3 +308,10 @@ User explicitly stopped work. Migration007/idempotent ticket creation/atomic out
 Baseline98passed reproduced. Constraint regression2failed/100passed; migration008 fixes missing/null event fields. Final backend `102 passed, 1 warning in 12.42s`; scripts `Ran 166 tests in 2.022s` / `OK`. Existing warning unchanged. Actor-scoped snapshot reads and runtime deletion refusal verified. Frontend29/Linux10 remain prior runs, source unchanged.
 
 Pre-migration Compose backup/restore counts matched. Existing counts3organizations/11tickets/49audits/7memberships preserved through007/008. API rebuilt/recreated, web restarted, OIDC ready true. Actual six concurrent POSTs201/one ticket; conflict409/unassigned403. API/web restart followed by same-key retry201/equal fields; six more retries201/one ID/equal fields. SQL schema8/events1/idempotency1/creationaudit1. One new synthetic ticket/audit/event/snapshot retained. Evidence phase3-idempotency.json and reviewed screenshot indexed. Kubernetes remains schema6/healthy9443; migration gate refuses newer API deployment. No API keys/webhook worker/receiver or exercise credit yet.
+
+
+## 2026-12-02 — Phase3 scoped API-key backend
+
+Test-first red12failed/102passed plus12 missing-table teardown errors. Initial implementation113passed with one docs-contract failure; final `116 passed, 1 warning in 15.41s`. Script suite `Ran 166 tests in 1.948s` / `OK`. Frontend29/Linux10 remain previous runs, unchanged source.
+
+Backup retained, disposable restore counts matched. Migration009 and API/web recreation preserved3organizations/12tickets/50audits/7memberships before live acceptance. OIDC ready and trusted browser login200. Real key issue201, four concurrent ticketPOST201/oneID, read200, forbidden organization403, forged tenant403, list excludes key/hash, revoke204 then authentication401. One revoked fixture key and one synthetic ticket/event/snapshot retained, with key-created/key-revoked/ticket-created audits. See evidence/phase3-api-keys.json and troubleshooting/api-key-authorization.md. Local review only; no API-key UI screenshot or Kubernetes migration claimed.

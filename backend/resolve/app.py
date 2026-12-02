@@ -8,12 +8,12 @@ from uuid import UUID, uuid4
 import psycopg
 import redis
 from fastapi import Depends, FastAPI, HTTPException, Request, Header
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .config import Settings
-from .store import Store, IdempotencyConflict
+from .store import Store, IdempotencyConflict, KeyLimit
 from .identity import Validator, InvalidIdentity, IdentityUnavailable
 
 
@@ -34,6 +34,25 @@ class TicketCreate(BaseModel):
 class TicketUpdate(BaseModel):
     model_config = ConfigDict(extra='forbid')
     status: Literal['open', 'investigating', 'resolved']
+
+
+class APIKeyCreate(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    name: str=Field(min_length=1,max_length=64)
+    scopes: list[Literal['tickets:read','tickets:write']]=Field(min_length=1,max_length=2)
+    ttl_seconds: int=Field(default=2592000,strict=True,ge=300,le=7776000)
+
+    @field_validator('name')
+    @classmethod
+    def valid_name(cls,value):
+        if not value.strip() or any(ord(c)<32 or 127<=ord(c)<=159 for c in value):raise ValueError('Invalid key name')
+        return value.strip()
+
+    @field_validator('scopes')
+    @classmethod
+    def unique_scopes(cls,value):
+        if len(set(value))!=len(value):raise ValueError('Duplicate scopes')
+        return value
 
 
 class OrganizationUpdate(BaseModel):
@@ -72,7 +91,17 @@ def create_app(settings=None):
 
     validator=Validator(issuer=settings.public_origin+'/auth/realms/resolve')
 
-    def principal(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    def principal(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+        keys=request.headers.getlist('X-Resolve-API-Key')
+        if keys:
+            if len(keys)!=1 or 'Authorization' in request.headers:raise HTTPException(400,'Supply exactly one authentication credential')
+            if settings.auth_mode!='oidc':raise HTTPException(401,'API key authentication unavailable')
+            identity=store.authenticate_key(keys[0])
+            if not identity:raise HTTPException(401,'Valid API key required')
+            route=request.scope['route'].path
+            scope='tickets:read' if request.method=='GET' and route in ('/api/v1/tickets','/api/v1/tickets/{ticket_id}') else 'tickets:write' if request.method=='POST' and route=='/api/v1/tickets' else None
+            if scope is None or scope not in identity['scopes']:raise HTTPException(403,'API key scope does not permit this operation')
+            return {'integration':identity}
         if settings.auth_mode=='oidc':
             if not credentials:raise HTTPException(401,'Valid identity required',headers={'WWW-Authenticate':'Bearer'})
             try:return validator.validate(credentials.credentials)
@@ -85,6 +114,10 @@ def create_app(settings=None):
 
     def tenant(request: Request, identity=Depends(principal)):
         if settings.auth_mode=='bootstrap':return identity['bootstrap_tenant']
+        if 'integration' in identity:
+            key=identity['integration']
+            if request.headers.get('X-Resolve-Tenant',key['tenant_id'])!=key['tenant_id']:raise HTTPException(403,'API key belongs to another tenant')
+            return TenantAccess(key['tenant_id'],'api-key:'+settings.public_origin,str(key['id']),'integration')
         memberships=store.memberships(identity['iss'],identity['sub'])
         selected=request.headers.get('X-Resolve-Tenant')
         if not selected:
@@ -93,7 +126,7 @@ def create_app(settings=None):
         member=next((m for m in memberships if m['tenant_id']==selected),None)
         if not member:raise HTTPException(403,'Active tenant membership required')
         role=member['role']
-        allowed={'GET':('customer_member','customer_admin','support_engineer'),'POST':('customer_member','customer_admin'),'PATCH':('customer_admin','support_engineer'),'PUT':('customer_admin',)}
+        allowed={'GET':('customer_member','customer_admin','support_engineer'),'POST':('customer_member','customer_admin'),'PATCH':('customer_admin','support_engineer'),'PUT':('customer_admin',),'DELETE':('customer_admin',)}
         if role not in allowed.get(request.method,()):raise HTTPException(403,'Role does not permit this operation')
         access=TenantAccess(selected,identity['iss'],identity['sub'],role)
         if role=='support_engineer':
@@ -207,6 +240,20 @@ def create_app(settings=None):
     def services(tenant_id=Depends(tenant)):
         return service_status()
 
+    @app.get('/api/v1/api-keys')
+    def list_keys(access=Depends(onboarding_admin)):
+        return store.list_keys(access)
+
+    @app.post('/api/v1/api-keys',status_code=201)
+    def create_key(data:APIKeyCreate,access=Depends(onboarding_admin)):
+        try:return store.create_key(access,data)
+        except KeyLimit:raise HTTPException(409,'At most 20 active keys per tenant') from None
+
+    @app.delete('/api/v1/api-keys/{key_id}',status_code=204)
+    def revoke_key(key_id:UUID,access=Depends(onboarding_admin)):
+        store.revoke_key(access,key_id)
+        return Response(status_code=204)
+
     @app.get('/api/v1/tickets')
     def list_tickets(tenant_id=Depends(tenant)):
         return store.list_tickets(tenant_id)
@@ -214,6 +261,7 @@ def create_app(settings=None):
     @app.post('/api/v1/tickets', status_code=201)
     def create_ticket(data: TicketCreate, request: Request, idempotency_key: str | None = Header(default=None,alias='Idempotency-Key',min_length=1,max_length=128,pattern=r'^[A-Za-z0-9._:-]+$'), tenant_id=Depends(tenant)):
         if len(request.headers.getlist('Idempotency-Key'))>1:raise HTTPException(400,'Supply one Idempotency-Key')
+        if getattr(tenant_id,'role',None)=='integration' and idempotency_key is None:raise HTTPException(400,'Integration writes require Idempotency-Key')
         try:return store.create_ticket(tenant_id,data,idempotency_key=idempotency_key)
         except IdempotencyConflict:raise HTTPException(409,'Idempotency key already used for different content') from None
 

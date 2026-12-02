@@ -1,5 +1,7 @@
 from contextlib import contextmanager
 import hashlib
+import hmac
+import secrets
 import json
 import re
 from uuid import uuid4
@@ -11,8 +13,44 @@ from psycopg.rows import dict_row
 
 
 class IdempotencyConflict(Exception):pass
+class KeyLimit(Exception):pass
 
 class Store:
+    KEY_FIELDS='id,tenant_id,name,scopes,created_at,expires_at,revoked_at'
+
+    def list_keys(self, access):
+        with self.tenant(access) as conn:
+            return conn.execute(f'SELECT {self.KEY_FIELDS} FROM integration_keys ORDER BY created_at DESC,id LIMIT 100').fetchall()
+
+    def create_key(self, access, data):
+        key_id=uuid4()
+        token=f'rslv_{key_id.hex}.{secrets.token_urlsafe(32)}'
+        digest=hashlib.sha256(token.encode()).hexdigest()
+        with self.tenant(access) as conn:
+            conn.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))',('integration-keys:'+str(access),))
+            count=conn.execute('SELECT count(*) AS n FROM integration_keys WHERE revoked_at IS NULL AND expires_at>now()').fetchone()['n']
+            if count>=20:raise KeyLimit()
+            row=conn.execute(f'INSERT INTO integration_keys(id,tenant_id,name,secret_hash,scopes,expires_at,created_by_issuer,created_by_subject) VALUES (%s,%s,%s,%s,%s,now()+%s*interval \'1 second\',%s,%s) RETURNING {self.KEY_FIELDS}',
+                (key_id,str(access),data.name,digest,data.scopes,data.ttl_seconds,access.issuer,access.subject)).fetchone()
+            conn.execute('INSERT INTO audit_events(tenant_id,action,resource_id) VALUES (%s,%s,%s)',(str(access),'api_key.created',key_id))
+            return {**row,'key':token}
+
+    def revoke_key(self, access, key_id):
+        with self.tenant(access) as conn:
+            row=conn.execute('UPDATE integration_keys SET revoked_at=now() WHERE id=%s AND revoked_at IS NULL RETURNING id',(key_id,)).fetchone()
+            if row:conn.execute('INSERT INTO audit_events(tenant_id,action,resource_id) VALUES (%s,%s,%s)',(str(access),'api_key.revoked',key_id))
+
+    def authenticate_key(self, token):
+        from uuid import UUID
+        match=re.fullmatch(r'rslv_([0-9a-f]{32})\.[A-Za-z0-9_-]{43}',token)
+        if not match:return None
+        with psycopg.connect(self.database_url,connect_timeout=3,row_factory=dict_row) as conn:
+            conn.execute("SELECT set_config('app.integration_key_id',%s,true)",(str(UUID(hex=match[1])),))
+            conn.execute("SET LOCAL statement_timeout = '5s'")
+            row=conn.execute('SELECT id,tenant_id,scopes,secret_hash FROM integration_keys WHERE id=%s AND revoked_at IS NULL AND expires_at>now()',(UUID(hex=match[1]),)).fetchone()
+            if not row or not hmac.compare_digest(row.pop('secret_hash'),hashlib.sha256(token.encode()).hexdigest()):return None
+            return row
+
     def __init__(self, database_url):
         self.database_url = database_url
 

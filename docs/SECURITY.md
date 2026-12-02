@@ -183,3 +183,8 @@ Draft migration007 enforces tenant RLS for immutable outbox inserts and tenant/a
 ### Phase3 idempotency/outbox live controls
 
 Migration008 closes SQL CHECK NULL acceptance with exact required JSON fields/types and coalesce(false). Real-DB malformed payload tests now reject; actor-scoped snapshots cannot be read by another same-tenant actor, and runtime DELETE is denied. API validates current membership for every retry; live forged tenant403 and conflicting body409 passed. Events contain no title/description. Source rows remain tenant-bound, no webhook send path exists, and idempotency retention limits remain future work.
+
+
+## Scoped integration credentials
+
+Compose schema9 stores only SHA256 digests of 256-bit random API credentials. Credential lookup uses an exact validated random UUID context on a fresh connection; forced RLS permits only that key or the selected tenant. Runtime may insert keys and update revoked_at only, not rewrite hashes/scopes/expiry or delete rows. OIDC customer administrators alone manage keys. Authentication rejects duplicate/mixed credentials, checks expiry/revocation per request and restricts keys to explicit ticket read/write routes. Tenant selection cannot override ownership. Writes require actor-scoped idempotency; audits identify the integration UUID. Listing never returns secrets or hashes; responses are no-store. User keys must remain private; no worker credentials or outgoing sends are added. Active keys20/tenant, lifetime5minutes–90days; no automatic retention cleanup or last-use tracking yet. Live acceptance credential was revoked. Kubernetes has not received this layer.

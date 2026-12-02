@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-02",
+  "deployment": "Compose localhost:8443",
+  "backup_restore_counts_match": true,
+  "migration_preserved_counts": {"organizations":3,"tickets":12,"audits":50,"memberships":7},
+  "trusted_oidc_login":200,
+  "issue":201,
+  "concurrent_creation_statuses":[201,201,201,201],
+  "distinct_created_tickets":1,
+  "read":200,
+  "forbidden_route":403,
+  "cross_tenant":403,
+  "metadata_excludes_credentials":true,
+  "revoke":204,
+  "authentication_after_revocation":401,
+  "fixture_key_retained_revoked":true,
+  "exercise_credit":false
+}
