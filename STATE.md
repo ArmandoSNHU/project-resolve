@@ -4,7 +4,7 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **identity integration verified in bootstrap mode; trusted-browser acceptance pending**. Branch feature/phase1-core. Earlier TLS a7ea570 and private Keycloak foundation 9d1f475 are pushed. Current increment adds gateway, synthetic fixtures, API authorization and frontend PKCE; delivery hash recorded below after push.
+Coordination: **identity integration verified in bootstrap mode; trusted-browser acceptance pending**. Branch feature/phase1-core. Earlier TLS a7ea570 and private Keycloak foundation 9d1f475 are pushed. Current increment adds gateway, synthetic fixtures, API authorization and frontend PKCE; commit 4582f9f pushed and remote full hash verified.
 
 Core/API/web and private Keycloak 26.8.2 are running. Migration 003 is applied. Six synthetic users/five active memberships were provisioned and repeated without password rotation. Both app and identity database dump/restore checks matched selected row counts; dumps retained under ignored backups/identity-*. Existing .env, certs/resolve, secrets/identity/runtime.env, PostgreSQL volume and application records preserved. New protected fixture passwords live only in secrets/identity/users.json. Never print or regenerate these files.
 
@@ -21,6 +21,8 @@ Implemented and reviewed HTTPS-only gateway; bounded fixed-JWKS RS256 validation
 Mando approved public CA import into CurrentUser Root; Windows Security Warning still awaits completion. CA-file-based probes pass, but this is not normal browser-trust evidence. Application stays bootstrap until trusted end-to-end acceptance.
 
 A red test traceback displayed credential-bearing Settings/dataclasses.replace values. Existing secrets were not rotated under the preservation instruction. Settings repr is now hidden; test services use isolated disposable test credentials; subsequent backend output was captured/redacted. This does not retract earlier transcript exposure. No credential values or raw captures are committed. Detailed diagnosis and limits are in the investigation.
+
+Delivery: 4582f9f pushed after exact 42-file staged review/credential scan and outgoing commit scan; remote full hash matched. All 128 changed-document local Markdown links and git diff --check passed.
 
 Updated operations, security, dependency, API, test and evidence docs. Browser fallback captured the real rebuilt HTTP deployment in explicitly labeled demo mode; no login screenshot invented. Codex remote control was started earlier at user request. Current goal is not complete Phase 2A.
 
