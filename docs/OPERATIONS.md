@@ -283,3 +283,8 @@ There is no delete/reset/arbitrary kubectl command. Failed creation retains reso
 ### Deployment origin (K1 prerequisite)
 
 Compose explicitly selects RESOLVE_PUBLIC_ORIGIN=https://localhost:8443. The only other accepted setting is https://localhost:9443 for the planned Kubernetes deployment. No trailing slash or HTTP aliases are accepted. Restart API/web after changing deployment configuration; verify readiness and browser login. The public origin determines the exact token issuer, not the internal JWKS destination. Current Compose rebuild/restart and Northstar login passed; Kubernetes application startup remains pending.
+
+
+### Kubernetes application material
+
+Run `python scripts/kube_seed.py setup` and `python scripts/kube_tls.py generate` for default dry-runs; add `--run` for protected local generation. Repeat verifies/preserves existing material. Bundle/realm live under ignored secrets/kubernetes/application; leaf lives under ignored certs/kubernetes. Never delete partial material to bypass refusal. Preserve these alongside the later Kubernetes database backups. `python scripts/kube_tls.py verify --run` checks chain, hostname/IP, expiry and key match. Seed JSON contains plaintext fixture passwords and must remain private; it is an initial fixture, not a backup of the running realm. Current cluster workload deployment remains pending.

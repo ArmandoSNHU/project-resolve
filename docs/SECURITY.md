@@ -156,3 +156,8 @@ kind runs a privileged node container on the local Docker daemon; Docker adminis
 ### Separate local deployment origins
 
 K1 prerequisite allows exactly localhost HTTPS8443 or9443, with one selected issuer per API instance. Same-key cross-issuer rejection is tested in both directions. Frontend login/logout are bound to the approved current origin; logout retains POST body handling. Compose is fixed8443; no identity client redirect or credential settings changed. This is issuer separation, not browser-cookie isolation: localhost ports share a cookie host. Live simultaneous deployment behavior remains a K1 acceptance requirement.
+
+
+### Kubernetes seed material
+
+Independent random256-bit passwords for database/admin/app/identity and six synthetic fixtures are kept in a protected0700 directory (Windows Python3.12.4+). Exclusive file writes, strict bundle/seed validation and link checks refuse replacement. The private realm seed contains plaintext passwords; no tracked manifests or output may embed it. The separate90-day3072-bit RSA leaf is signed by the existing CA, with no CA replacement or trust-store change. No CA key will be mounted in Kubernetes. Credential/leaf generation and preservation verified; cluster Secret storage/encryption and workload acceptance remain pending.
