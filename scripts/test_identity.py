@@ -70,7 +70,7 @@ class IdentityTests(unittest.TestCase):
         self.assertEqual(client['redirectUris'],['https://localhost:8443/'])
         self.assertEqual(client['webOrigins'],['https://localhost:8443'])
         self.assertEqual(client['attributes']['pkce.code.challenge.method'],'S256')
-        self.assertEqual(client['protocolMappers'][0]['config']['included.client.audience'],'resolve-api')
+        self.assertEqual(client['protocolMappers'][0]['config']['included.custom.audience'],'resolve-api')
 
     def test_inherited_database_privileges_are_rejected(self):
         spec=importlib.util.spec_from_file_location('identity_operator',identity.ROOT/'infra/identity_operator.py')
@@ -122,3 +122,24 @@ class IdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):module.check_contract({'enabled':False},{'enabled':True})
 
 if __name__=='__main__':unittest.main()
+
+class AudienceMigrationTests(unittest.TestCase):
+    def test_known_legacy_mapper_is_corrected_without_other_changes(self):
+        spec=importlib.util.spec_from_file_location('identity_operator',identity.ROOT/'infra/identity_operator.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        mapper={'id':'mapper-id','name':'resolve-api-audience','protocol':'openid-connect','protocolMapper':'oidc-audience-mapper','consentRequired':False,'config':{'included.client.audience':'resolve-api','id.token.claim':'false','access.token.claim':'true','userinfo.token.claim':'false'}}
+        class Client:
+            def __init__(self):self.writes=[]
+            def request(self,path,method='GET',data=None):
+                if method=='PUT':self.writes.append((path,data));return None
+                return [{'id':'client-id','protocolMappers':[mapper]}]
+        c=Client();module.repair_audience(c)
+        self.assertEqual(len(c.writes),1)
+        fixed=c.writes[0][1]
+        self.assertEqual(fixed['id'],'mapper-id')
+        self.assertNotIn('included.client.audience',fixed['config'])
+        self.assertEqual(fixed['config']['included.custom.audience'],'resolve-api')
+        mapper.update(fixed);c.writes=[];module.repair_audience(c);self.assertEqual(c.writes,[])
+        mapper['config']['included.custom.audience']='unexpected'
+        with self.assertRaises(ValueError):module.repair_audience(c)
+        self.assertEqual(c.writes,[])

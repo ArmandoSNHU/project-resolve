@@ -9,10 +9,15 @@ export class Session {
   }
   login() { return this.adapter.login({redirectUri:'https://localhost:8443/'}); }
   async logout() {
-    let target;
-    try {target=this.adapter.createLogoutUrl({redirectUri:'https://localhost:8443/'});}
-    finally {this.adapter.clearToken();}
-    location.assign(await target);
+    const hint=this.adapter.idToken;
+    this.adapter.clearToken();
+    const form=document.createElement('form');
+    form.method='POST';form.action='https://localhost:8443/auth/realms/resolve/protocol/openid-connect/logout';form.hidden=true;
+    const fields:Record<string,string>={client_id:'resolve-web',post_logout_redirect_uri:'https://localhost:8443/'};
+    if(hint)fields.id_token_hint=hint;
+    for(const [name,value] of Object.entries(fields)){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);}
+    document.body.appendChild(form);
+    try {form.submit();} finally {form.remove();}
   }
 }
 export async function bootIdentity(): Promise<Session | null> {

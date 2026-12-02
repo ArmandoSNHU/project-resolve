@@ -32,3 +32,10 @@ class GatewayTests(unittest.TestCase):
             verify.assert_called_once()
 
 if __name__=='__main__':unittest.main()
+
+class HttpIdentityModeTests(unittest.TestCase):
+    def test_oidc_redirect_and_bootstrap_denial(self):
+        identity.validate_http_identity(308,{'Location':'https://localhost:8443/'},'oidc')
+        identity.validate_http_identity(404,{},'bootstrap')
+        for status,headers,mode in [(200,{},'oidc'),(308,{'Location':'https://external.invalid/'},'oidc'),(308,{'Location':'https://localhost:8443/'},'bootstrap')]:
+            with self.assertRaises(ValueError):identity.validate_http_identity(status,headers,mode)

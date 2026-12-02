@@ -22,7 +22,27 @@ def client_config():
             'webOrigins':['https://localhost:8443'],
             'attributes':{'pkce.code.challenge.method':'S256','post.logout.redirect.uris':'https://localhost:8443/'},
             'protocolMappers':[{'name':'resolve-api-audience','protocol':'openid-connect','protocolMapper':'oidc-audience-mapper',
-             'consentRequired':False,'config':{'included.client.audience':'resolve-api','id.token.claim':'false','access.token.claim':'true'}}]}
+             'consentRequired':False,'config':{'included.custom.audience':'resolve-api','id.token.claim':'false','access.token.claim':'true'}}]}
+
+def repair_audience(client):
+    clients=client.request('/admin/realms/resolve/clients?clientId=resolve-web')
+    if len(clients)!=1:raise ValueError('Client absent or ambiguous')
+    matches=[m for m in clients[0].get('protocolMappers',[]) if m.get('name')=='resolve-api-audience']
+    if len(matches)!=1:raise ValueError('Audience mapper absent or ambiguous')
+    mapper=matches[0];expected=client_config()['protocolMappers'][0]
+    config=dict(mapper.get('config',{}))
+    if config.get('userinfo.token.claim')=='false':config.pop('userinfo.token.claim')
+    if config==expected['config']:
+        check_contract(mapper,expected);return
+    legacy={**expected,'config':{'included.client.audience':'resolve-api','id.token.claim':'false','access.token.claim':'true'}}
+    check_contract(mapper,legacy)
+    if config!=legacy['config']:raise ValueError('Unrecognized audience mapper')
+    client.request('/admin/realms/resolve/clients/'+clients[0]['id']+'/protocol-mappers/models/'+mapper['id'],'PUT',{**mapper,'config':{**{k:v for k,v in mapper['config'].items() if k!='included.client.audience'},**expected['config']}})
+
+def audience():
+    client=Client();client.login();repair_audience(client)
+    return provision(False)
+
 
 def check_contract(actual,expected):
     for key,value in expected.items():
@@ -162,7 +182,7 @@ def users():
 if __name__=='__main__':
     try:
         action=sys.argv[1]
-        result=database() if action=='database' else users() if action=='users' else provision(action=='provision')
+        result=database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision(action=='provision')
         print(json.dumps(result))
     except Exception:
         print(json.dumps({'status':'failed','detail':'Identity operator failed; raw data withheld'}));sys.exit(1)

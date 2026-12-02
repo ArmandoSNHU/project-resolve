@@ -193,3 +193,13 @@ Explicit recovery: `python scripts/auth_mode.py bootstrap --dry-run`, then `--ru
 `secrets/identity/auth-mode.json` is a nonsecret, ignored mode record. While it selects oidc, legacy lab.py, tls.py and identity.py up/start/restart operations fail closed; use the mode-aware command for recreation. Do not delete the marker or manually run base-only Compose to bypass this guard. Direct Docker commands cannot be prevented by these wrappers. The mode command uses no-build, so build reviewed images explicitly with all four overlays before redeployment. Bootstrap recovery intentionally removes browser identity routes until the next OIDC transition.
 
 Actual OIDC cutover remains blocked by the approved Windows trust dialog. Do not represent mocked control-flow tests or syntax checks as a successful real OIDC transition.
+
+
+## Active OIDC deployment checkpoint
+
+The Windows trust gate has passed and live OIDC is enabled. Run identity.py verify --run and verify-gateway --run; the latter now expects fixed-origin HTTP redirect in OIDC mode, HTTP denial only in the earlier identity/bootstrap gateway. Use auth_mode.py oidc for recreation and all four overlays for builds; base-only lifecycle commands are blocked by the mode marker. Existing CLI smoke/Postman bootstrap workflows are historical evidence, not OIDC acceptance.
+
+Audience repair is explicit: identity.py audience --dry-run then --run. It backs up/restores identity data and only changes the recognized old audience mapper to a custom API audience. It does not rotate credentials or replace the client. First login may require synthetic profile fields; use .invalid addresses. Logout now sends a fixed-endpoint POST to keep the ID hint out of URLs. See VERIFICATION.md and troubleshooting/identity-integration.md for actual results and remaining 2A gates.
+
+
+Outage recovery follow-up: private identity/API recovery alone was insufficient. Public discovery returned502 after Keycloak stop/start; restarting web refreshed NGINX's static upstream resolution. Include gateway restart and public discovery/login checks after identity networking changes. This is a required recovery ordering step; dynamic upstream resolution is not implemented.

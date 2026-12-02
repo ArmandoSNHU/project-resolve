@@ -147,3 +147,6 @@ Real checks: repeated synthetic provisioning without password rotation, both dat
 
 
 Transition increment adds nine script cases: dry-run isolation, trust/backup failure gates, ordered backup/recreation, no automatic fallback, explicit recovery independence, exclusive overlay/fixed redirect, identity-independent recovery proxy, and legacy recreation denial. Real checks include trust-negative refusal with unchanged API/web IDs and retained material hashes, both overlay configurations, OIDC NGINX syntax, disposable mode persistence, and recovery proxy validation while Keycloak was stopped then restarted. Successful OIDC transition and browser acceptance remain pending.
+
+
+Latest OIDC acceptance: 55 scripts, 58 backend, 19 frontend, 10 Linux; exact results in VERIFICATION.md. Real trusted browser login (admin/member/support/instructor), POST logout and fresh-login requirement, role/forged-tenant denials, support audit persistence, membership revoke/restore, expired-token 401, cold-cache identity outage readiness 503 with liveness 200 and restored OIDC readiness all executed. Signing-key rotation and the remaining 2A gates remain pending.

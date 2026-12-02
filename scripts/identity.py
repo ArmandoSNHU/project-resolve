@@ -92,6 +92,12 @@ def backup_restore(database='resolve'):
         run([*base,'dropdb','-U','resolve_admin',db])
     return {'backup_retained':True,'restore_counts_match':True}
 
+def validate_http_identity(status,headers,mode):
+    if mode=='oidc':
+        if status!=308 or headers.get('Location')!='https://localhost:8443/':raise ValueError('HTTP identity redirect differs')
+    elif status!=404:raise ValueError('HTTP identity endpoint exposed')
+
+
 def verify_gateway():
     context=ssl.create_default_context(cafile=str(tls.certificate_dir()/'ca.crt'))
     def request(path,secure=True,headers=None):
@@ -108,7 +114,8 @@ def verify_gateway():
     denied=['/auth/admin/','/auth/realms/master/','/auth/realms/master/.well-known/openid-configuration','/auth/health/ready','/auth/metrics','/auth/realms/resolve/account/','/auth/realms/resolve/../master/','/auth/realms/resolve/%2e%2e/master/']
     for path in denied:
         if request(path)[0]!=404:raise ValueError('Private route was exposed')
-    if request(discovery,False)[0]!=404:raise ValueError('HTTP identity endpoint exposed')
+    http_status,http_headers,_=request(discovery,False)
+    validate_http_identity(http_status,http_headers,selection.read_mode())
     auth=expected.removeprefix('https://localhost:8443')+'/protocol/openid-connect/auth?'+urllib.parse.urlencode({
         'client_id':'resolve-web','redirect_uri':'https://localhost:8443/','response_type':'code','scope':'openid',
         'code_challenge':'a'*43,'code_challenge_method':'S256','state':'gateway-probe'})
@@ -116,11 +123,11 @@ def verify_gateway():
     if status!=200 or b'kc-form-login' not in body:raise ValueError('Login form unavailable')
     policy=headers.get('Content-Security-Policy','')
     if not policy or "form-action 'self'" in policy:raise ValueError('Keycloak CSP was replaced')
-    return {'gateway_verified':True,'canonical_issuer':True,'denied_paths':len(denied),'http_identity_denied':True,'login_form':True,'keycloak_csp':True,'browser_trust_changed':False}
+    return {'gateway_verified':True,'canonical_issuer':True,'denied_paths':len(denied),'http_identity_denied':http_status==404,'http_identity_redirected':http_status==308,'login_form':True,'keycloak_csp':True,'browser_trust_changed':False}
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['setup','preflight','start','provision','verify','gateway','verify-gateway','setup-users','users','migrate-api'])
+    parser.add_argument('action',choices=['setup','preflight','start','provision','verify','gateway','verify-gateway','setup-users','users','migrate-api','audience'])
     mode=parser.add_mutually_exclusive_group();mode.add_argument('--run',action='store_true');mode.add_argument('--dry-run',action='store_true')
     args=parser.parse_args(argv)
     if not args.run:
@@ -130,6 +137,8 @@ def main(argv=None):
         elif args.action=='setup-users':setup_users();result={'fixture_credentials_ready':True}
         elif args.action=='users':
             setup_users();result=backup_restore('keycloak');result.update(operator('users'))
+        elif args.action=='audience':
+            result=backup_restore('keycloak');result.update(operator('audience'))
         elif args.action=='migrate-api':
             result=backup_restore()
             compose('run','--rm','--no-deps','--build','migrate')

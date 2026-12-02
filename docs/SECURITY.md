@@ -79,3 +79,10 @@ Live auth remains bootstrap. Trusted browser flow, real token acceptance and adm
 
 
 Cutover now requires normal system TLS trust before mutations. Exclusive OIDC runtime configuration contains no bootstrap tokens; .env values remain intact. Nonsecret persisted mode intent blocks legacy recreation wrappers from silently downgrading authentication. Explicit bootstrap recovery mounts a proxy configuration with no identity dependency. Direct manual Compose remains an operator boundary. The Windows import is still pending; live cutover, browser acceptance and administrator retirement are not complete.
+
+
+## Trusted OIDC acceptance checkpoint
+
+CurrentUser CA trust and normal browser HTTPS passed; live mode is OIDC and retained bootstrap tokens are denied. Real role, forged-tenant, membership-revocation, support-audit and expiry checks passed (see VERIFICATION.md). Logout changed from GET to POST with fixed same-origin destination, local token clearing and temporary form cleanup.
+
+During acceptance, a Playwright API-client TLS error printed a short-lived synthetic access token in its call trace. Reading a browser error log also exposed an ID-token hint from the earlier GET logout failure. Do not repeat or publish those values. The captured access token was subsequently rejected with 401 after expiry, tested sessions logged out, and POST logout removes the URL leakage path. Use browser fetch probes with sanitized aggregate output; Node Playwright APIRequestContext did not inherit Windows root trust. Raw logs/captures remain ignored. Existing long-lived passwords were preserved, not rotated. This does not retract prior transcript exposure.

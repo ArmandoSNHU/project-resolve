@@ -34,3 +34,5 @@ Ruling: deliver guarded transition commands while Windows trust remains pending;
 Test-first: new auth_mode module absent produced one collection error, then seven new tests passed with the full 51-script suite. Live trust-negative test and configuration validation are recorded in VERIFICATION.md.
 
 Final review fixes: recovery proxy identity dependency and legacy downgrade risk each reproduced RED, corrected, full suite 53 tests green. Mode-aware transition remains pending system trust. Ruling: block legacy recreation after OIDC selection instead of rewriting every lifecycle helper; callers must use auth_mode.py. Cost if wrong: manual Compose can still omit overlays, so this remains an explicit operator boundary.
+
+2026-12-02 acceptance: trust passed and OIDC cutover is active. Real browser login/role/tenant/revocation/support/expiry/logout checks executed. Audience and POST-logout fixes reviewed separately with no consequential findings. Full2A remains unchecked for bootstrap-admin retirement, key rotation/redirect checks and tooling adaptation. Minor deferred: static topology still says HTTP8088; live capture notes disclose it.
