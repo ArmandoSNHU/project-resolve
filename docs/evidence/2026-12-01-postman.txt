@@ -1,0 +1,29 @@
+POSTMAN CLI ? RECORDED VERIFICATION
+
+{
+  "passed": true,
+  "report_valid": true,
+  "exit_code": 0,
+  "requests": 14,
+  "request_errors": 0,
+  "assertions": 14,
+  "failed_assertions": 0,
+  "script_errors": 0,
+  "tool_version": "1.96.0",
+  "checked_at": "2026-12-02T01:27:09.116779+00:00",
+  "collection_sha256": "fb3f4b5986e87612346bf8abd635aada4a07af225bf704cebf9bde379a79e72d"
+}
+
+NEGATIVE CONTROL
+{
+  "exit_code": 1,
+  "assertions": 1,
+  "failed_assertions": 1,
+  "purpose": "intentional false assertion; no service fault injected"
+}
+
+Python script suite: Ran 13 tests in 0.016s ? OK
+
+Recorded command results, not live monitoring.
+One synthetic ticket and one same-value organization revision retained.
+No training exercise completion claimed.

@@ -119,3 +119,9 @@ Current total: **52 automated cases/methods**: 28 backend, 12 frontend, 2 safety
 Frontend additions: `organization demo save updates workspace and default ticket severity`; `live organization conflict keeps draft and does not claim saved`; `live organization save uses server version and updates workspace` (also disconnect clears success); `connecting live clears demo configuration success`. Live HTTP is mocked in these four tests. Recorded browser checks and real live migration/restart verification are in VERIFICATION.md.
 
 Organization audit rollback is now tested. Ticket-specific audit rollback and audit UPDATE/DELETE privilege denial remain future tests in the earlier backlog. The numbering above supersedes older inventory counts without changing historical run evidence.
+
+## Postman runner and acceptance
+
+`scripts/test_postman.py` has 11 tests: local request/assertion inventory, external target/script guard, empty committed credentials, child environment filtering, safe command flags, aggregate-only reports, failure/missing-count rejection, side-effect-free dry run, exception cleanup, preservation of preexisting files and stale-summary invalidation. Run with the two existing safety tests using `python -m unittest discover -s scripts -p 'test_*.py'`.
+
+The real collection has 14 named assertions covering the flows listed in [POSTMAN.md](POSTMAN.md); the independent intentional-failure probe verifies CLI nonzero behavior. These supplement prior backend/frontend/Linux suites, which were not rerun for this tooling-only milestone. No OIDC, TLS, load, webhook or penetration-test coverage is implied.

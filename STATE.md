@@ -1,8 +1,10 @@
-# Project Resolve — authoritative session state
+# Project Resolve â€” authoritative session state
 
 ## Restart Point
 
-Coordination: **organization configuration verified and pushed**. Guide: docs/ORGANIZATION_GUIDE.md. Added tenant profiles, version conflicts, audited saves and dashboard settings. Current suite: 28 backend + 12 frontend + 2 safety + 10 Linux = 52. Next milestone: Phase 2 Keycloak/OIDC roles, onboarding and local TLS design; no public signup or enterprise identity implemented yet.
+Coordination: **local Postman verification complete; Git delivery pending**. Read docs/POSTMAN.md. Actual CLI 1.96.0 run: 14 requests / 14 assertions passed; negative control returned exit 1 as expected. Script suite: 13 tests OK. Next application milestone remains Phase 2 Keycloak/OIDC, roles, onboarding and local TLS design.
+
+Prior milestone: **organization configuration verified and pushed**. Guide: docs/ORGANIZATION_GUIDE.md. Added tenant profiles, version conflicts, audited saves and dashboard settings. Current suite: 28 backend + 12 frontend + 2 safety + 10 Linux = 52. Next milestone: Phase 2 Keycloak/OIDC roles, onboarding and local TLS design; no public signup or enterprise identity implemented yet.
 
 Prior milestone: **Linux Operations layer verified and pushed**. Guide: docs/LINUX_OPERATIONS.md. Plan: docs/superpowers/plans/2026-12-01-linux-operations.md. Full Linux VM, systemd/SSH and packet capture remain future work. Continue remaining Phase 1 application scope after this milestone; retain Linux tests in verification.
 
@@ -67,7 +69,7 @@ Read `AGENTS.md`, then this file, README.md, docs/VERIFICATION.md and docs/PHASE
 - No application suite rerun for documentation-only changes. Earlier 15 backend + 8 frontend + 2 safety results remain historical evidence. No incident completions or metrics invented. No screenshot added because no visible UI changed. Saved locally; not committed or pushed.
 - Restart: continue remaining Phase 1 scope above, reproduce behavioral suites before implementation, and keep layer checks/test/security documentation aligned with changes.
 
-## 2026-12-01 — Phase 1 core implementation
+## 2026-12-01 â€” Phase 1 core implementation
 
 ### Delivered and verified
 
@@ -92,7 +94,7 @@ Detailed evidence: docs/VERIFICATION.md. Capture inventory: docs/screenshots/IND
 
 Final document check: `39 local documentation links verified; AGENTS.md within 150 lines`. Secret-value scan of all nonignored candidate files returned `Secret-value scan: PASS`; `.env`, artifacts, browser logs and attachment output are ignored. Final Docker inspection: API/PostgreSQL/Redis running healthy; web running with only `127.0.0.1:8088->8080/tcp` published. Memory snapshot: API 47.52 MiB, PostgreSQL 42.18 MiB, Redis 5.793 MiB, web 6.324 MiB (not a load benchmark). Local milestone commit subject: `Build tenant-isolated lab and dashboard; verify 25 tests and 8 live checks`. Confirm the commit in git log before starting new changes.
 
-## 2026-12-01 — resumed Phase 0 documentation
+## 2026-12-01 â€” resumed Phase 0 documentation
 
 ### Dashboard direction added
 
@@ -123,7 +125,7 @@ Memory values are KiB (about 63.8 GiB total, 32.0 GiB free); disk values are byt
 
 ### Verification
 
-- PowerShell document validation returned exactly `60 documentation checks passed`: required files nonempty, AGENTS within 150 lines, R01–R20 present in order in all three catalogs, relative Markdown links resolve, Markdown has no trailing whitespace, example secret fields empty, and Restart Point present.
+- PowerShell document validation returned exactly `60 documentation checks passed`: required files nonempty, AGENTS within 150 lines, R01â€“R20 present in order in all three catalogs, relative Markdown links resolve, Markdown has no trailing whitespace, example secret fields empty, and Restart Point present.
 - `git check-ignore --no-index` reported `.env`, `.env.local`, `secrets/example.key`, `artifacts/probe.json`, and `node_modules/example.js` ignored.
 - `.env.example` ignore probe exited 1 as expected; wrapper printed `Example environment file is not ignored`.
 - Git warns that the sandbox cannot read the global ignore file; project ignore checks still produced the results above.
@@ -131,7 +133,7 @@ Memory values are KiB (about 63.8 GiB total, 32.0 GiB free); disk values are byt
 - Read-only builder review found no material blocker to implementation planning. It identified missing Keycloak-to-database network membership; corrected with an explicit internal `identity-data` network joining Keycloak and PostgreSQL.
 - All fourteen project files are saved locally. No commit or push was made. Application implementation and the final Phase 0 design-approval gate remain open.
 
-## 2026-12-01 — inspection and interrupted setup
+## 2026-12-01 â€” inspection and interrupted setup
 
 ### User intent and decisions
 
@@ -186,3 +188,11 @@ codex.cmd remote-control start
 No application tests exist and none were run. No services for Project Resolve were started. No dependencies or models were downloaded for the project. No commits or pushes were made. This save point contains instructions, captured requirements, and state only; Phase 0 remains incomplete.
 
 Save-point verification returned exactly `5 save-point checks passed`: three required files exist and are nonempty, STATE.md has a Restart Point, and AGENTS.md is within 150 lines. Git status lists all three as untracked. `git diff --check` returned no errors, but does not inspect untracked files. Git emitted a warning that the sandbox could not read the user's global ignore file. Files are saved on disk; there is no Git commit yet.
+
+## 2026-12-01 - Postman verification layer
+
+- User-installed CLI 1.96.0 verified. Added default-dry-run wrapper, fixed local collection, temporary credentials, explicit reporting/upload suppression and aggregate-only output; no app/container changes.
+- Initial missing-module red test, then 9 passing tests. Cleanup regression red: `Ran 11 tests in 0.012s` / `FAILED (failures=2)`. Corrected stale summary and preexisting-file cleanup. Full script verification: `Ran 13 tests in 0.016s` / `OK`.
+- Authenticated run: 14 requests / 14 assertions, errors 0, exit 0. Separate intentionally false liveness assertion: 1 failed assertion, exit 1. One synthetic ticket and same-value organization version/audit revision retained. No exercise completion.
+- Reviewed count-only screenshot captured using disclosed Playwright fallback; temporary server stopped. Full evidence, security limitations and report-schema/cleanup/port-check troubleshooting documented in docs/POSTMAN.md and docs/troubleshooting/postman-cli.md.
+- Restart: check Git delivery status, then continue Phase 2 design. Preserve existing services, .env and data. Prior application/Linux test counts remain historical, not rerun for this tooling change.

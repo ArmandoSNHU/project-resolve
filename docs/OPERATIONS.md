@@ -161,3 +161,7 @@ For each demonstration record: date/timezone, commit, environment/vantage, layer
 Use the [configuration guide](ORGANIZATION_GUIDE.md) for the UI/API acceptance sequence and schema checks. Verify the token-bound profile, save with its last-read version, refresh, verify the default on a new ticket and check the other tenant remains unchanged. A 409 is a stale-write signal: preserve the draft, refresh and compare. Do not automatically retry against a newer version. A successful save is not enterprise onboarding completion.
 
 During an API restart, NGINX can briefly return an HTML 502 page. Diagnostic clients must inspect HTTP status/content before assuming JSON and use bounded readiness retries. Save a recovery checkpoint before changing configuration for a smoke test; restore with optimistic version checking so a concurrent operator edit is not overwritten. Readiness now checks access to both tickets and organizations tables plus Redis; it still does not prove customer write/audit behavior.
+
+## Local Postman acceptance
+
+Follow [POSTMAN.md](POSTMAN.md): dry-run, capability check, then explicit run against the local lab. Expected: 14 requests and assertions, zero errors, exit 0. The run creates one synthetic ticket and one same-value configuration revision. A missing summary or nonzero exit is a failed verification; diagnose readiness/version/configuration before retrying. Do not share raw reports. Cleanup, conflict handling and credential controls are documented in that guide.

@@ -92,3 +92,7 @@ All published development ports bind to loopback. Phase 1 publishes only HTTP 80
 ## Evidence standard
 
 Record test commands and actual outputs, attach sanitized diagnostic artifacts, and link completed exercises to validated runs. Leave resolution times and performance results empty until measured. A reset or an abandoned exercise never counts as a successful resolution.
+
+## Local Postman verification
+
+[Postman CLI guide](docs/POSTMAN.md) provides a dry run, capability check and explicit local acceptance run with 14 assertions. It includes credential/report handling, write side effects, failure diagnosis and [recorded evidence](docs/evidence/2026-12-01-postman.txt).

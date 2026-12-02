@@ -6,6 +6,8 @@ Repository changes, not deployment claims. Current state and verification belong
 
 ### Added
 
+- Local Postman CLI 1.96.0 runner, 14 API assertions, 11 runner tests, safe report filtering and reviewed verification evidence.
+
 - Persisted tenant organization configuration, optimistic version conflicts, transactional audit writes, ticket severity defaults and an accessible demo/live configuration screen.
 - Migration 002, configuration acceptance guide/Postman requests and regression coverage for tenant/RLS boundaries, audit rollback and mode-switch feedback.
 

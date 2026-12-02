@@ -34,3 +34,7 @@ frontend/src/styles.css 500443B68D1C0CD24338A0E0C625E5997D6268560E6F694CB1E4D7ED
 ```
 
 No exercise run ID applies. Raw originals are retained under ignored `artifacts/screenshots/`. The current implementation's automated and live evidence is in [VERIFICATION.md](../VERIFICATION.md).
+
+## Postman acceptance capture
+
+[Postman verification](2026-12-01_postman-verification.png), captured 2026-12-02 at approximately 01:28:50Z (December 1 local), 1440 x 1100 full-page image. Playwright screenshot of locally rendered [recorded command output](../evidence/2026-12-01-postman.txt) on localhost:8107; temporary server stopped afterward. Windows computer-use node_repl unavailable, browser fallback disclosed. Visually reviewed: count-only results, no tokens/customer data. Minor separator glyphs render as question marks; results are legible. Source: uncommitted Postman milestone on feature/phase1-core, collection hash recorded in evidence. Not live telemetry, a terminal screenshot or an exercise completion. SHA-256 image: `76a6c2be19005521f578161b97b6ddcb4d1f20aeccfde901d86e2c6944789c16`.

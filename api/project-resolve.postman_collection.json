@@ -2,7 +2,7 @@
   "info": {
     "name": "Project Resolve \u00b7 Phase 1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Local synthetic lab only. Set token privately; never save or export populated credentials."
+    "description": "Local synthetic acceptance only. Use scripts/postman_check.py. Retains one synthetic ticket and an organization audit revision without changing editable settings. Never export populated tokens."
   },
   "variable": [
     {
@@ -19,6 +19,14 @@
     },
     {
       "key": "organization_version",
+      "value": ""
+    },
+    {
+      "key": "cedar_token",
+      "value": ""
+    },
+    {
+      "key": "organization_payload",
       "value": ""
     }
   ],
@@ -42,7 +50,18 @@
         "auth": {
           "type": "noauth"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Liveness\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('alive'); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Readiness",
@@ -53,7 +72,18 @@
         "auth": {
           "type": "noauth"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Readiness\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ready'); pm.expect(pm.response.json().services.every(s => s.status === 'healthy')).to.eql(true); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Current tenant",
@@ -61,7 +91,18 @@
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/api/v1/me"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Current tenant\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().tenant_id).to.eql('northstar'); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Service checks",
@@ -69,7 +110,18 @@
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/api/v1/services"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Service checks\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().services.map(s => s.name).sort()).to.eql(['API','PostgreSQL','Redis']); pm.expect(pm.response.json().services.every(s => s.status === 'healthy')).to.eql(true); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "List tickets",
@@ -77,7 +129,18 @@
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/api/v1/tickets"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"List tickets\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().every(t => t.tenant_id === 'northstar')).to.eql(true); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Create ticket",
@@ -106,8 +169,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Created', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('ticket_id', pm.response.json().id);"
+              "pm.test(\"Create ticket\", () => { pm.response.to.have.status(201); pm.expect(pm.response.json().tenant_id).to.eql('northstar'); pm.expect(pm.response.json().id).to.match(/^[0-9a-f-]{36}$/); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set('ticket_id',pm.response.json().id);"
             ]
           }
         }
@@ -119,7 +182,18 @@
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read ticket\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('ticket_id')); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Update ticket",
@@ -141,7 +215,18 @@
             }
           }
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Update ticket\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('investigating'); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Read organization configuration",
@@ -156,8 +241,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Organization loaded', () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) pm.collectionVariables.set('organization_version', pm.response.json().version);"
+              "pm.test(\"Read organization configuration\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().tenant_id).to.eql('northstar'); pm.expect(pm.response.json().version).to.be.a('number'); });",
+              "if (pm.response.code === 200) { const p=pm.response.json(); pm.collectionVariables.set('organization_version',p.version); pm.collectionVariables.set('organization_payload',JSON.stringify({display_name:p.display_name,timezone:p.timezone,default_severity:p.default_severity,version:p.version})); }"
             ]
           }
         }
@@ -176,14 +261,128 @@
         "url": "{{base_url}}/api/v1/organization",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"display_name\": \"Northstar Parts\",\n  \"timezone\": \"UTC\",\n  \"default_severity\": \"S3\",\n  \"version\": {{organization_version}}\n}",
+          "raw": "{{organization_payload}}",
           "options": {
             "raw": {
               "language": "json"
             }
           }
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Save organization configuration (run read first)\", () => { pm.response.to.have.status(200); const before=JSON.parse(pm.collectionVariables.get('organization_payload')); const after=pm.response.json(); ['display_name','timezone','default_severity'].forEach(k=>pm.expect(after[k]).to.eql(before[k])); pm.expect(after.version).to.eql(before.version+1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anonymous tickets denied",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Anonymous tickets denied\", () => { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other tenant cannot read ticket",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/tickets/{{ticket_id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{cedar_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Other tenant cannot read ticket\", () => { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stale configuration write denied",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/organization",
+        "body": {
+          "mode": "raw",
+          "raw": "{{organization_payload}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Stale configuration write denied\", () => { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Configuration readback preserves settings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/organization"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Configuration readback preserves settings\", () => { pm.response.to.have.status(200); const before=JSON.parse(pm.collectionVariables.get('organization_payload')); const after=pm.response.json(); ['display_name','timezone','default_severity'].forEach(k=>pm.expect(after[k]).to.eql(before[k])); pm.expect(after.version).to.eql(before.version+1); });"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
