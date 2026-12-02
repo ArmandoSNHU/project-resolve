@@ -194,3 +194,6 @@ API-key UI keeps the once-only value in component memory and a masked input, nev
 
 
 Webhook v1 foundation uses standard-library HMAC-SHA256 with constant-time comparison, exact-byte body binding,300second clock window and4096byte body bound. Required signature headers reject duplicates case-insensitively. Unknown payload fields and malformed IDs/timestamps are refused. The only accepted planned destination is the fixed private receiver URL; arbitrary targets, credentials, query strings and alternate paths are rejected even in dry-run. This protocol module has no network path or runtime secret generation. Durable replay deduplication and isolated worker/receiver credentials remain to implement.
+
+
+Migration010 introduces NOLOGIN resolve_worker/resolve_receiver roles, no credentials. Both are non-superuser/non-BYPASSRLS/no-create-role/no-create-db/noinherit. Worker grants cover minimal outbox, subscriptions and queue state, not customer tickets, API-key hashes or identity data. Receiver grants cover immutable receipt inserts/reads only. Forced RLS explicitly permits these service roles across tenants for their narrow workload; resolve_app sees only tenant delivery metadata and cannot modify it or read receipt rows. This is a privileged local multi-tenant delivery worker, not tenant-isolated worker processes. No runtime deployment in this storage slice.

@@ -327,3 +327,6 @@ The Compose Integrations tab now provides administrator key creation, metadata a
 
 
 Webhook protocol foundation is source/test only: resolve.webhook_protocol.delivery_plan validates the fixed project receiver target and minimal event, returning dry_run=true/network_send=false and aggregate metadata. It cannot send requests. No receiver/worker is running yet. Signature verification checks exact body, event UUID, timestamp and bounded parsing; test using the backend ephemeral suite.
+
+
+Delivery storage foundation is tested only in the disposable database (migration010), not live Compose/Kubernetes. No subscription is seeded or enabled automatically. Discovery includes existing tenant backlog once explicitly enabled; inspect counts before opting in. Leases expire after30seconds, failed attempts retry after2^attempt seconds, maximum5 claims; crash on the fifth attempt becomes dead on the next poll. Completion with a stale lease is ignored. Receipts acknowledge exact duplicates and refuse changed body hashes. Worker and receiver remain unstarted; credentials and manual recovery controls are pending.

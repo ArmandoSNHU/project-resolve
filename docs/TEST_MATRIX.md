@@ -262,3 +262,6 @@ API-key UI: frontend34passed including demo denial, create/one-time dismissal/re
 
 
 Webhook protocol foundation:19 additional cases cover valid exact-byte signing, modified body/event/time/signature, stale/future timestamps, wrong secrets, duplicate/missing headers, malformed/extra payload fields, oversized/duplicate-key JSON, no-send planning and arbitrary target refusal. Backend135passed; no live webhook delivery claim.
+
+
+Durable delivery storage:8 real PostgreSQL cases verify concurrent claims, discovery deduplication, durable acknowledgment, stale lease rejection/recovery, bounded backoff/dead letters, disabled subscriptions, concurrent receiver deduplication/changed-body conflicts, service-role access denial, fifth crashed attempt exhaustion, and tenant-scoped read-only metadata. Backend143passed; scripts166testsOK. Only ephemeral schema10 migrated; no live delivery asserted.
