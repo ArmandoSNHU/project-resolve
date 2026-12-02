@@ -332,3 +332,8 @@ Initial collection failed with missing resolve.webhook_protocol before implement
 ## 2026-12-02 — durable delivery storage foundation
 
 Initial tests failed collection because resolve.delivery_store did not exist. Added migration010 and transaction-bounded queue/receipt stores; first full run141passed. Added fifth-crash exhaustion and customer RLS/mutation tests; final `143 passed, 1 warning in 16.22s`. Scripts `Ran 166 tests in 3.062s` / `OK`. Test-only roles received explicit test credentials in resolve_test; live credentials were not created or changed. Migration010 exists only in source and the ephemeral test database. Live Compose remains schema9, Kubernetes6, no worker/receiver or sends.
+
+
+## 2026-12-02 — receiver and explicit transport foundation
+
+Initial missing receiver module failed test collection. First implementation1failed/152passed: Starlette Headers has no multi_items method. Replaced it with raw decoded header pairs, retaining duplicate detection;153passed. Added config tests before module (missing-module red), then strict bounded role/host/credential loader. Final `160 passed, 1 warning in 17.74s`. Receiver used real ephemeral receipt storage through an in-process HTTP client; transport HTTP connections were mocked. No external/local network sends, runtime credentials, live migrations or new running services. Scripts166/frontend34/Linux10 remain prior unchanged suites.

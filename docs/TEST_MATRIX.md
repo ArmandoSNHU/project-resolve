@@ -265,3 +265,6 @@ Webhook protocol foundation:19 additional cases cover valid exact-byte signing, 
 
 
 Durable delivery storage:8 real PostgreSQL cases verify concurrent claims, discovery deduplication, durable acknowledgment, stale lease rejection/recovery, bounded backoff/dead letters, disabled subscriptions, concurrent receiver deduplication/changed-body conflicts, service-role access denial, fifth crashed attempt exhaustion, and tenant-scoped read-only metadata. Backend143passed; scripts166testsOK. Only ephemeral schema10 migrated; no live delivery asserted.
+
+
+Receiver/transport/config: backend160passed. Tests cover real-DB receiver201/duplicate200/conflict409, invalid/duplicate signature401, oversized413, wrong media415, unknown tenant refusal without receipt access, no-send defaults without database/network calls, fixed-host requests/no redirect following or response-body reads, sanitized timeouts, missing-signing-capability refusal before claims, one-claim outcome persistence and invalid/oversized/wrong-role/external-database config refusal. No actual HTTP webhook network delivery yet.

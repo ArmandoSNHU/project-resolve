@@ -25,6 +25,10 @@ class DeliveryStore:
               ORDER BY e.created_at,e.id LIMIT 100 ON CONFLICT DO NOTHING RETURNING event_id''').fetchall()
             return len(rows)
 
+    def enabled_tenants(self):
+        with self.connection() as conn:
+            return [row['tenant_id'] for row in conn.execute('SELECT tenant_id FROM webhook_subscriptions WHERE enabled ORDER BY tenant_id').fetchall()]
+
     def claim(self):
         with self.connection() as conn:
             conn.execute("""UPDATE webhook_deliveries SET status='dead',lease_token=NULL,lease_until=NULL,last_result='lease_expired',updated_at=now()

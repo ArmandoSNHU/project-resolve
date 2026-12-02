@@ -330,3 +330,6 @@ Webhook protocol foundation is source/test only: resolve.webhook_protocol.delive
 
 
 Delivery storage foundation is tested only in the disposable database (migration010), not live Compose/Kubernetes. No subscription is seeded or enabled automatically. Discovery includes existing tenant backlog once explicitly enabled; inspect counts before opting in. Leases expire after30seconds, failed attempts retry after2^attempt seconds, maximum5 claims; crash on the fifth attempt becomes dead on the next poll. Completion with a stale lease is ignored. Receipts acknowledge exact duplicates and refuse changed body hashes. Worker and receiver remain unstarted; credentials and manual recovery controls are pending.
+
+
+Receiver/transport source is now tested: receiver POST/events enforces JSON type/body bounds, signature/tenant checks and durable receipt deduplication; health/live and health/ready are private service endpoints. Transport sends only when run=True, to the fixed receiver, with5second timeout, no proxy discovery and no redirects; only200/201 acknowledges success. Default send/run_once performs no network call or database mutation. Worker checks every enabled tenant has valid signing configuration before discovery/claim. Runtime wiring/configuration generation and service startup remain pending.

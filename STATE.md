@@ -11,7 +11,7 @@ Coordination: **Working on Phase3 webhook delivery; API-key backend92e01c0 and U
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 166 tests in 3.062s` / `OK`; backend `143 passed, 1 warning in 16.22s`; frontend `Tests 34 passed (34)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose schema9 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 166 tests in 3.062s` / `OK`; backend `160 passed, 1 warning in 17.74s`; frontend `Tests 34 passed (34)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose schema9 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -441,3 +441,8 @@ API-key UI763ff7a remote verified. No-send webhook protocol implemented test-fir
 ## 2026-12-02 durable delivery storage foundation
 
 Protocol0231007 pushed/remote verified. Migration010/DeliveryStore/ReceiptStore tested against ephemeral PostgreSQL: `143 passed, 1 warning in 16.22s`; scripts `Ran 166 tests in 3.062s` / `OK`. Concurrent claims/receipts, leases, bounded attempts, dead letters and role/RLS checks pass. Source/test only: live Compose schema9/Kubernetes6 unchanged; no worker/receiver/signing credentials/live sends. Next: receiver HTTP validation and worker no-send/transport capability, protected runtime setup, backup-backed migration010, real signed delivery/retry/dead-letter/reset acceptance.
+
+
+## 2026-12-02 receiver/transport/config foundation
+
+Storage d408f42 pushed/remote verified. Receiver signed-request/durable receipt boundary, opt-in fixed transport and strict runtime config loader pass `160 passed, 1 warning in 17.74s`. Raw-header fix after1failed/152passed documented in verification. Network calls are mocked in transport tests; receiver uses in-process HTTP plus real ephemeral DB. Live Compose9/Kubernetes6 unchanged. Next protected config generation, scoped role setup, runtime entrypoints/Compose dry-run/start, backup/migration010 and actual local delivery/retry/reset validation.
