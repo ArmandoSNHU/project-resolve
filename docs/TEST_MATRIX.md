@@ -244,3 +244,10 @@ Limits: onehost/onenode; node1.37.0 patch gap; no enforced NetworkPolicy/Secret 
 ## 2026-12-02 save point — Phase3 draft, not deployed
 
 User explicitly stopped work. Migration007/idempotent ticket creation/atomic outbox are implemented only in source and the disposable test database. Red11failed/87passed, then old cleanup FK failure1failed/97passed; final `98 passed, 1 warning in 9.68s`. Scripts `Ran 166 tests in 1.981s` / `OK`. Live Compose and Kubernetes remain schema6; no Phase3 live acceptance or screenshots claimed. Review and live backup/migration/restart/acceptance remain pending. STATE.md owns the exact restart point and stop instruction.
+
+
+## 2026-12-02 — Phase3 idempotency/outbox live acceptance
+
+Baseline98passed reproduced. Constraint regression2failed/100passed; migration008 fixes missing/null event fields. Final backend `102 passed, 1 warning in 12.42s`; scripts `Ran 166 tests in 2.022s` / `OK`. Existing warning unchanged. Actor-scoped snapshot reads and runtime deletion refusal verified. Frontend29/Linux10 remain prior runs, source unchanged.
+
+Pre-migration Compose backup/restore counts matched. Existing counts3organizations/11tickets/49audits/7memberships preserved through007/008. API rebuilt/recreated, web restarted, OIDC ready true. Actual six concurrent POSTs201/one ticket; conflict409/unassigned403. API/web restart followed by same-key retry201/equal fields; six more retries201/one ID/equal fields. SQL schema8/events1/idempotency1/creationaudit1. One new synthetic ticket/audit/event/snapshot retained. Evidence phase3-idempotency.json and reviewed screenshot indexed. Kubernetes remains schema6/healthy9443; migration gate refuses newer API deployment. No API keys/webhook worker/receiver or exercise credit yet.

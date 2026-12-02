@@ -311,3 +311,8 @@ Kustomize base: infra/kubernetes/base; local overlay: infra/kubernetes/overlays/
 ### Paused Phase3 migration
 
 Migration007 and idempotency/outbox code are saved but not deployed. Only the disposable test database has schema7. Do not deploy a new Kubernetes API image with the completed schema6 initializer; kube_app currently refuses this mismatch. On an explicitly resumed session, review changes and back up Compose resolve before its live migration; then rebuild/restart API and verify real retry/conflict/isolation. No worker is started and no events are sent by this draft.
+
+
+### Phase3 idempotency/outbox rollout completed
+
+Compose now runs007/008 after backup/restore and scoped API/web restart. Use a unique Idempotency-Key for a logical ticket request; retry unchanged bodies under the same authenticated principal/tenant, and expect409 for changed content. Duplicate success returns the original201 snapshot; compare JSON values rather than serialized field order. Current live count verification proves one event/snapshot/creation audit for the retained fixture. No send worker exists yet. Kubernetes intentionally stays on schema6; do not bypass its versioned migration gate.

@@ -93,3 +93,8 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-02_kubernetes-restarted.png](2026-12-02_kubernetes-restarted.png): captured 2026-12-02T19:23:18.817536+00:00,958 x1077. Actual trusted9443 Northstar service map after all five workloads were restarted and the forward recovered. Shows9443 gateway, retained ticket and4/4 service checks. Separate API verification confirmed saved version2 onboarding handoff7/7, exercise_credit=false. Playwright fallback; visually reviewed, no secrets/unrelated apps. Uncommitted recovery layer on0bac5ca. SHA256 `e34e44a6deb6019d7cefe2f8c795c3196e1d9b88786e8179e6b5631c9f7bb009`.
+
+
+## Phase3 durable ticket creation
+
+[2026-12-02_phase3-idempotent-ticket.png](2026-12-02_phase3-idempotent-ticket.png): captured 2026-12-02T23:22:21.523025+00:00,958 x1453. Actual trusted Compose8443 ticket list after six concurrent creates, conflict/tenant denial and post-restart retries. One retained synthetic integration fixture is visible; event/idempotency counts are separately verified in [evidence](../evidence/phase3-idempotency.json). Playwright fallback (node_repl unavailable), visually reviewed synthetic-only data/no credentials. Uncommitted layer on b614346. No learner exercise credit. SHA256 `fb959a5d8bde3d4568afa92e0ae006cf02295bfad4a4cd1e9ad7acb10317a9be`.

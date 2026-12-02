@@ -1,0 +1,25 @@
+{
+  "recorded_at": "2026-12-02T23:23:05.319444+00:00",
+  "compose_schema": 8,
+  "kubernetes_schema": 6,
+  "concurrent_requests": 6,
+  "statuses": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+  ],
+  "distinct_ticket_ids": 1,
+  "event_count": 1,
+  "idempotency_count": 1,
+  "creation_audit_count": 1,
+  "conflict_status": 409,
+  "unassigned_tenant_status": 403,
+  "post_restart_retry_status": 201,
+  "post_restart_same_fields": true,
+  "additional_six_retries_same_fields": true,
+  "webhook_delivery_implemented": false,
+  "exercise_credit": false
+}

@@ -178,3 +178,8 @@ Backup commands accept only resolve/keycloak sources and restore only into new g
 ### Phase3 draft controls (not live)
 
 Draft migration007 enforces tenant RLS for immutable outbox inserts and tenant/actor RLS for idempotency snapshots; runtime role receives SELECT/INSERT only. Request keys are hashed, bounded and excluded from logs; snapshots remain private database data. Events omit free-text ticket fields. Real-DB tests pass; live rollout and final constraint/actor-scope review remain pending at the user's stop. No webhook send path exists yet.
+
+
+### Phase3 idempotency/outbox live controls
+
+Migration008 closes SQL CHECK NULL acceptance with exact required JSON fields/types and coalesce(false). Real-DB malformed payload tests now reject; actor-scoped snapshots cannot be read by another same-tenant actor, and runtime DELETE is denied. API validates current membership for every retry; live forged tenant403 and conflicting body409 passed. Events contain no title/description. Source rows remain tenant-bound, no webhook send path exists, and idempotency retention limits remain future work.

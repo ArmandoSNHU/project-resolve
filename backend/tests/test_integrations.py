@@ -71,3 +71,27 @@ def test_outbox_payload_is_minimal_and_rls_is_enforced(auth):
         assert conn.execute('SELECT id FROM outbox_events WHERE ticket_id=%s',(result['id'],)).fetchall()==[]
     with psycopg.connect(settings.database_url) as conn:
         assert conn.execute('SELECT id FROM outbox_events').fetchall()==[]
+
+
+@pytest.mark.parametrize('payload',[{}, {'event_id':None}, {'event_id':'wrong'}])
+def test_database_rejects_incomplete_event_payload(auth,payload):
+    from psycopg.types.json import Jsonb
+    _,_,_,settings=auth
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with Store(settings.database_url).tenant('northstar') as conn:
+            ticket=conn.execute("INSERT INTO tickets(tenant_id,title,severity) VALUES ('northstar','Constraint rollback fixture','S3') RETURNING id").fetchone()['id']
+            conn.execute("INSERT INTO outbox_events(id,tenant_id,ticket_id,event_type,payload) VALUES (%s,'northstar',%s,'ticket.created',%s)",(uuid4(),ticket,Jsonb(payload)))
+            # Roll back even when the expected constraint is missing.
+            conn.rollback()
+
+def test_idempotency_rows_are_actor_scoped_and_immutable(auth):
+    _,_,subject,settings=auth;store=Store(settings.database_url)
+    owner=TenantAccess('northstar','issuer',subject,'customer_admin')
+    other=TenantAccess('northstar','issuer',subject+'-other','customer_admin')
+    ticket=store.create_ticket(owner,TicketCreate(title='Private retry snapshot'),idempotency_key=uuid4().hex)
+    with store.tenant(owner) as conn:
+        assert len(conn.execute('SELECT key_hash FROM ticket_idempotency WHERE ticket_id=%s',(ticket['id'],)).fetchall())==1
+    with store.tenant(other) as conn:
+        assert conn.execute('SELECT key_hash FROM ticket_idempotency WHERE ticket_id=%s',(ticket['id'],)).fetchall()==[]
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        with store.tenant(owner) as conn:conn.execute('DELETE FROM ticket_idempotency WHERE ticket_id=%s',(ticket['id'],))
