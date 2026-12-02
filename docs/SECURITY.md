@@ -91,3 +91,9 @@ During acceptance, a Playwright API-client TLS error printed a short-lived synth
 ## Operator retirement controls
 
 The active operator uses a separate confidential client in resolve with client-credentials only, realm-admin and the required kc-admin-api scope. Master Admin API is denied; browser client has no admin scope. Fresh capabilities are verified before disabling bootstrap. Service auth failure never triggers password fallback after activation. Existing bootstrap account/credentials are retained but disabled, preserving recovery material. OIDC runtime clears bootstrap environment values. service.json is ignored/protected and mounted only in the ephemeral operator. PostgreSQL admin credentials remain an explicit privileged local-operator boundary. Reconciliation proves credential rejection and service access, not master enabled-state inspection.
+
+## Redirect acceptance probe
+
+The fixed-target negative probe connects only to localhost:8443 with system TLS verification. Four invalid callback variants must fail locally; missing/plain PKCE may return only an invalid_request redirect to the exact registered local callback, with matching state and no code. Responses are not followed or printed. This does not test all URI parser variants or authenticate a user.
+
+The negative suite first requires the valid S256 request to display the login form, preventing a broken client or callback configuration from falsely satisfying all denials.

@@ -174,3 +174,11 @@ Full scripts: `Ran 65 tests in 1.546s` / `OK`. New tests cover protected/preserv
 Real operator-setup and repeat returned backup_retained/restore_counts_match true, service_operator/resolve_access/master_access_denied true. The current verify command succeeded through service authentication before retirement. retire-bootstrap dry-run then run returned administrative_roles_verified/bootstrap_disabled/credentials_preserved true and backup/restore success; verify passed afterward. OIDC runtime initially rejected empty bootstrap values and restart-looped; null/unset fix followed a failing regression and recreated Keycloak. Raw secrets/logs were withheld or redacted. See troubleshooting/operator-retirement.md for limits and recovery.
 
 Post-recreation: realm_contract/client_pkce_contract/issuer_verified/jwks_rs256 true; scoped service resolve/master-denial/admin-role checks true; bootstrap_credentials_rejected/credentials_preserved true. Gateway verified with eight denied paths, HTTPS login/CSP and fixed HTTP redirect. mode_verified oidc/ready true. Docker inspect confirmed both bootstrap environment variable names absent, not merely empty. Keycloak has no published ports.
+
+## 2026-12-02 redirect and PKCE negatives
+
+Initial regression: `Ran 1 test in 0.000s` / `FAILED (errors=1)` (probe module absent). Implemented probe: `Ran 4 tests in 0.002s` / `OK`. Full scripts: `Ran 69 tests in 1.464s` / `OK`. Live dry run then execution returned `{"rejected_cases": 6, "redirects_followed": false, "credentials_sent": false, "system_tls_trust": true}`. No application/service code changed or restart needed. No UI feature or screenshot added. Prior backend/frontend/Linux results remain historical.
+
+Review correction: generic identity errors could falsely pass negatives. Added a valid authorization/login-form baseline before all six negative requests. Regression `FAILED (failures=1, errors=1)` before fix; final full suite `Ran 70 tests in 1.611s` / `OK`. No deferred review findings.
+
+Strengthened live rerun: `{"valid_login_baseline": true, "rejected_cases": 6, "redirects_followed": false, "credentials_sent": false, "system_tls_trust": true}`.

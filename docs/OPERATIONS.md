@@ -212,3 +212,9 @@ Outage recovery follow-up: private identity/API recovery alone was insufficient.
 `retire-bootstrap --dry-run` then `--run` verifies service administration before disabling the exact configured master bootstrap account, preserves its record/password and confirms credential rejection. OIDC overlay clears bootstrap environment values in Keycloak. Existing runtime.env is retained unchanged for recovery evidence; app API/web never receive the service secret.
 
 If retirement succeeded remotely but saving local state failed, use explicit `reconcile-retirement --dry-run` then `--run`. It checks fresh service capabilities and rejected old credentials, then records retirement. It reports disabled_state_verified false because the scoped service cannot read master. It never resets credentials or re-enables an account. Loss of the service operator requires the official offline bootstrap-admin recovery procedure with backup and a new temporary account; destructive DB restore is not automatic. See troubleshooting/operator-retirement.md.
+
+## OIDC redirect and PKCE negative checks
+
+Run `python scripts/identity_redirects.py --dry-run`, then `python scripts/identity_redirects.py --run`. Six fixed local authorization requests must reject external/lookalike, HTTP and unregistered-path callbacks plus missing/plain PKCE. The client never follows redirects, sends credentials or changes identity configuration. It requires normal system CA trust. Output is aggregate only; failures withhold raw response details.
+
+The negative suite first requires the valid S256 request to display the login form, preventing a broken client or callback configuration from falsely satisfying all denials.

@@ -153,3 +153,7 @@ Latest OIDC acceptance: 55 scripts, 58 backend, 19 frontend, 10 Linux; exact res
 
 
 Operator retirement: 65 script cases pass, including protected credential preservation/fresh setup, inactive-versus-active login selection, no fallback, service-only grant contract, kc-admin-api scope retry, read-only refusal, post-disable reconciliation and bootstrap environment clearing. Real setup/repeat, scoped access, old-credential rejection and post-retirement verify executed; exact results in VERIFICATION.md.
+
+## Redirect negative layer
+
+`scripts/test_identity_redirects.py`: five tests cover a mandatory valid login baseline, network-free dry run, refusal of successful/server-error/external redirect results, exact local PKCE-error callback checks, and all six request variants. `python scripts/identity_redirects.py --run` checks the deployed gateway and identity server using system trust.

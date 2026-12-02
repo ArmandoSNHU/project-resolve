@@ -4,7 +4,7 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **operator layer verified; continuing signing-key/redirect checks**. Branch feature/phase1-core. Guarded cutover commit 1b0bb5f is pushed. Current increment fixes the audience mapper and token-bearing logout URL, and records real browser acceptance.
+Coordination: **redirect negatives verified; working on signing-key rotation**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Next is signing-key rotation.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
@@ -17,6 +17,10 @@ Keycloak outage with API cold-cache restart yielded live200/ready503; restoring 
 **Next:** continue signing-key rotation and redirect-negative live checks, OIDC smoke/Postman adaptation and remaining role mutation acceptance. Then onboarding/SAML; Kubernetes follows the first identity slice. Do not mark full 2A complete yet. Static topology artwork still labels the older HTTP ingress; reviewed screenshots disclose that limitation. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 redirect negative session
+
+Added fixed localhost/system-trust read-only probe with default dry-run and sanitized output. Four redirect variants and two PKCE variants rejected by live Keycloak. Initial missing-module failure, then four focused tests passed; full script suite `Ran 69 tests in 1.464s` / `OK`. Operator milestone 8e68615 confirmed pushed. Remaining next: signing-key rotation, OIDC tooling and role mutations, onboarding/SAML and the remaining roadmap/Kubernetes layers.
 
 ## 2026-12-02 operator retirement session
 
@@ -286,3 +290,5 @@ Save-point verification returned exactly `5 save-point checks passed`: three req
 ## 2026-12-02 save-point verification
 
 Final script rerun: `Ran 26 tests in 1.514s` / `OK`. Save-point file/plan/source, ignored credentials, restart contract and stopped report listener checked. Work remains local and uncommitted; next session must finish documentation/capture/security scan before pushing TLS.
+
+Review correction: generic identity errors could falsely pass negatives. Added a valid authorization/login-form baseline before all six negative requests. Regression `FAILED (failures=1, errors=1)` before fix; final full suite `Ran 70 tests in 1.611s` / `OK`. No deferred review findings.
