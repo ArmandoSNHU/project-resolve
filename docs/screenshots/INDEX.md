@@ -98,3 +98,10 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## Phase3 durable ticket creation
 
 [2026-12-02_phase3-idempotent-ticket.png](2026-12-02_phase3-idempotent-ticket.png): captured 2026-12-02T23:22:21.523025+00:00,958 x1453. Actual trusted Compose8443 ticket list after six concurrent creates, conflict/tenant denial and post-restart retries. One retained synthetic integration fixture is visible; event/idempotency counts are separately verified in [evidence](../evidence/phase3-idempotency.json). Playwright fallback (node_repl unavailable), visually reviewed synthetic-only data/no credentials. Uncommitted layer on b614346. No learner exercise credit. SHA256 `fb959a5d8bde3d4568afa92e0ae006cf02295bfad4a4cd1e9ad7acb10317a9be`.
+
+
+## Phase3 API-key management
+
+[2026-12-02_api-keys-desktop.png](2026-12-02_api-keys-desktop.png): captured2026-12-02T23:42:43.298Z, 1350x1601; actual trusted Compose8443 Northstar administrator Integrations screen after successful create/dismiss/revoke. Both fixture keys revoked; no credential field visible. Uncommitted UI on92e01c0. Playwright fallback (computer-use node_repl unavailable); visually reviewed synthetic-only metadata/no secrets. Mobile390px has no horizontal overflow. No webhook or learner-exercise claim. SHA256 `61753b96e0e8978d50eb9abb1dc09710e211dd6b2873915dbec26fb54c8d964d`.
+
+[2026-12-02_api-keys-mobile.png](2026-12-02_api-keys-mobile.png): captured2026-12-02T23:42:43.298Z, 375x2401; actual trusted Compose8443 Northstar administrator Integrations screen after successful create/dismiss/revoke. Both fixture keys revoked; no credential field visible. Uncommitted UI on92e01c0. Playwright fallback (computer-use node_repl unavailable); visually reviewed synthetic-only metadata/no secrets. Mobile390px has no horizontal overflow. No webhook or learner-exercise claim. SHA256 `a637015a0818f0aa26e2763f64f11b618db49520c84a59b7185e537beca65d26`.

@@ -315,3 +315,10 @@ Pre-migration Compose backup/restore counts matched. Existing counts3organizatio
 Test-first red12failed/102passed plus12 missing-table teardown errors. Initial implementation113passed with one docs-contract failure; final `116 passed, 1 warning in 15.41s`. Script suite `Ran 166 tests in 1.948s` / `OK`. Frontend29/Linux10 remain previous runs, unchanged source.
 
 Backup retained, disposable restore counts matched. Migration009 and API/web recreation preserved3organizations/12tickets/50audits/7memberships before live acceptance. OIDC ready and trusted browser login200. Real key issue201, four concurrent ticketPOST201/oneID, read200, forbidden organization403, forged tenant403, list excludes key/hash, revoke204 then authentication401. One revoked fixture key and one synthetic ticket/event/snapshot retained, with key-created/key-revoked/ticket-created audits. See evidence/phase3-api-keys.json and troubleshooting/api-key-authorization.md. Local review only; no API-key UI screenshot or Kubernetes migration claimed.
+
+
+## 2026-12-02 — API-key management UI
+
+Initial missing component failed TypeScript compilation as expected. Component implementation then exposed the client204 parsing bug:1failed/33passed. Added empty-response handling; final `Test Files 5 passed (5)` / `Tests 34 passed (34)`. Test runner initially could not print Unicode through Windows cp1252; private result was retained and UTF-8 output configured.
+
+Web rebuilt/recreated before live checks, OIDC ready. Actual administrator create/read-only1hour key, masked credential present, both browser stores empty, dismissal removed field, revoke refreshed status;2revoked fixture rows/no alerts. Initial browser probe syntax error occurred before UI actions; corrected probe passed. Full-page captures initially reflected a scrolled fixed sidebar; resetting scroll/focus before capture produced reviewed desktop/mobile images, no source change. Mobile viewport/document390/390. See screenshot index. Backend116/scripts166/Linux10 are preceding unchanged runs. No worker or Kubernetes parity claim.

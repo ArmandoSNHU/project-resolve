@@ -28,6 +28,7 @@ export class LabClient {
     });
     if (response.status === 409) throw new Error('Configuration changed. Copy your draft, then use Refresh signals and review before saving again.');
     if (!response.ok) throw new Error(`Lab request failed (${response.status}). Check credentials and service readiness.`);
+    if (response.status === 204) return undefined as T;
     return response.json();
   }
   async snapshot(): Promise<Snapshot> {

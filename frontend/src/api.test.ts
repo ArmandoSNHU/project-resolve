@@ -1,6 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import { LabClient } from './api';
 
+test('successful revocation accepts an empty204 response',async()=>{
+ const json=vi.fn().mockRejectedValue(new Error('Empty body'));
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,status:204,json}));
+ try {expect(await new LabClient('','synthetic').request('/api/v1/api-keys/fixture',{method:'DELETE'})).toBeUndefined();expect(json).not.toHaveBeenCalled();}
+ finally {vi.unstubAllGlobals();}
+});
+
 test('bootstrap tokens cannot be sent to external origins', () => {
   expect(() => new LabClient('https://untrusted.example', 'secret')).toThrow(/same-origin/);
 });

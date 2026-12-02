@@ -4,13 +4,14 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Working on Phase3 scoped API keys.** Idempotency/outbox milestone6a24df6 is pushed. API-key backend passes116 backend tests and166 script tests; live backup/migration/restart/acceptance verified, save/push underway. Kubernetes remains verified schema6 and its deployment guard refuses newer code until a versioned migration Job is implemented.
+Coordination: **Working on Phase3; API-key backend92e01c0 pushed, management UI verified and save/push underway.** Compose schema9, Kubernetes schema6. Preserve the cluster deployment gate until a versioned migration Job exists.
 
-**Next:** complete API-key live validation, documentation and save/push; then integration UI and durable worker/receiver/HMAC delivery per the Phase3 plan. Preserve both installations and all secrets/certificates/data. Do not bypass the Kubernetes schema gate.
+**Next:** durable signed local webhook receiver/worker, retry/dead-letter checks and integration tooling, then Kubernetes parity and remaining roadmap phases. API-key UI tests34passed and actual create/dismiss/revoke passed; both acceptance keys remain revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
+
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 166 tests in 2.022s` / `OK`; backend `102 passed, 1 warning in 12.42s`; frontend `Tests 29 passed (29)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema8 and is running. Live Compose schema9 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 166 tests in 1.948s` / `OK`; backend `116 passed, 1 warning in 15.41s`; frontend `Tests 34 passed (34)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema9 and is running. Live Compose schema9 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -425,3 +426,8 @@ Resumed at explicit user Continue. No longer paused. Investigation: docs/trouble
 ## 2026-12-02 scoped API-key backend
 
 Migration009 and OIDC-admin key management/authentication implemented. Final backend `116 passed, 1 warning in 15.41s`; scripts `Ran 166 tests in 1.948s` / `OK`. Live backup/restore passed and preexisting row counts unchanged through migration/restart. Trusted login200; issue201, four concurrent writes201/one ticket, read200, forbidden route/tenant403, metadata excludes credentials, revoke204 then401. One revoked fixture key and synthetic ticket retained. See phase3-api-keys evidence and investigation. No UI/worker/Kubernetes parity yet. Next: save/push backend milestone, API-key management UI, then signed durable local delivery.
+
+
+## 2026-12-02 API-key management UI
+
+Frontend34passed after test-first empty204 parsing fix. Rebuilt/recreated web, OIDC ready; actual Northstar create/dismiss/revoke passed, empty browser storage, no alerts. Both synthetic fixture keys revoked. Reviewed desktop/mobile captures indexed,390px no overflow. Backend milestone92e01c0 remote verified. Next signed local delivery/worker and remaining Phase3/Kubernetes parity.

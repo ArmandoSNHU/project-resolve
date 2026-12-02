@@ -7,3 +7,8 @@ First implementation run: `1 failed, 113 passed, 1 warning in 12.52s`. The docs-
 Live backup restored into a fresh disposable database with matching counts. Migration/recreation preserved organizations3/tickets12/audits50/memberships7. API and web were restarted; trusted OIDC login200 and readiness passed. Browser fetch kept the generated credential in memory and returned only statuses/IDs: issue201, four concurrent create201 with one ticket, read200, organization403, cross-tenant403, metadata excluded secrets/hashes, revoke204 then authentication401. The fixture key remains revoked; one synthetic ticket/event/idempotency record and three audits were intentionally retained. No raw credential was logged or saved by the probe.
 
 A follow-up aggregate SQL command initially failed at PowerShell quoting before executing Python. Reissued through a literal here-string; no database mutation involved. No authentication fallback, secret rotation or data replacement occurred. UI management and Kubernetes schema parity remain subsequent work; no exercise completion is claimed.
+
+
+## UI empty-response regression
+
+The shared browser client assumed every successful response contained JSON. DELETE returns204 with no body, so a successful revoke would be shown as an error. A failing client test reproduced Empty body; handling204 before JSON parsing fixed it. Frontend final34passed. Actual UI revoke refreshed two revoked fixture records without alerts. Credential state is excluded from metadata and cleared on workspace changes, including late responses.

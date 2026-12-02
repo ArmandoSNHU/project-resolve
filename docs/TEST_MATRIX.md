@@ -256,3 +256,6 @@ Pre-migration Compose backup/restore counts matched. Existing counts3organizatio
 ## Phase3 API-key backend
 
 Backend116passed: creation/one-time disclosure/hash-only persistence, metadata filtering, read/write scopes, idempotent concurrent creation (existing outbox tests), route restriction, tenant isolation, ambiguity rejection, expiry/revocation, administrator-only management, invalid inputs,20-active-key cap, replacement after revoke, tampered-secret rejection, RLS and immutable runtime columns. Script166testsOK. Real browser acceptance: issue201, four create201/one ticket, read200, route/tenant403, metadata-only list, revoke204 then401. See evidence/phase3-api-keys.json. UI, worker and Kubernetes parity remain pending.
+
+
+API-key UI: frontend34passed including demo denial, create/one-time dismissal/revoke, safe creation failures, stale-workspace response suppression and204-empty-response handling. Actual trusted browser created a read-only1hour key, confirmed masked nonempty value and empty local/session storage, dismissed then revoked with no alerts. Desktop/mobile captures reviewed;390px document width390/no horizontal overflow.
