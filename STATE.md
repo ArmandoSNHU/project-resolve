@@ -4,11 +4,11 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **SAML integration verified; saving milestone, then operator provisioning and Kubernetes**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **Dynamic tenant storage verified; working on audited operator provisioning**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 107 tests in 1.514s` / `OK`; backend `67 passed, 1 warning in 7.40s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Test DB stopped after onboarding verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 107 tests in 1.514s` / `OK`; backend `74 passed, 1 warning in 8.26s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Test DB stopped after onboarding verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -18,9 +18,13 @@ Keycloak outage with API cold-cache restart yielded live200/ready503; restoring 
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
 
+## 2026-12-02 dynamic tenant storage
+
+Migration005 replaces original two-name checks with bounded slug/FK constraints while preserving RLS and runtime grants. Test-first red2failures then full backend `74 passed, 1 warning in 8.26s`. Backup/restore passed; live migration5 and API/web restart passed; OIDC ready. Existing organizations/tickets/audits/memberships counts unchanged2/10/42/6. No new live customer/account. Compose attached dry-run limitation diagnosed; detached preview succeeded. See operator-provisioning investigation/spec/plan. Next: protected stable operator manifest, idempotent audited provisioning and live new-customer acceptance, then Kubernetes/remaining roadmap.
+
 ## 2026-12-02 SAML broker integration
 
-Foundation d3870da pushed/remote hash verified. Signed enterprise-saml broker and passwordless prelinked Cedar-only fixture pass real browser login and cross-tenant403. Gateway11 denials pass; ordinary OIDC works with optional IdP stopped. Wrong public certificate causes real400 invalid-signature/no token; reset/login passes. Good baseline restored.
+Foundation d3870da and integration2f39602 pushed/remote hashes verified. Signed enterprise-saml broker and passwordless prelinked Cedar-only fixture pass real browser login and cross-tenant403. Gateway11 denials pass; ordinary OIDC works with optional IdP stopped. Wrong public certificate causes real400 invalid-signature/no token; reset/login passes. Good baseline restored.
 
 Logout exposed missing seed POST logout endpoint. Documented offline temporary service-admin recovery repaired only fixed IdP client endpoint, removed temporary client (SQL count0), rejected fresh recovery auth, retained credentials/keys/realm and preserved original seed privately. First unsupported Compose flag failure restored IdP and created no client; fixed/tested. Final IdP restart, seed/broker repeat, metadata and OIDC readiness pass. Actual logout POST/no-query returned root and next SAML login required password. Scripts `Ran 107 tests in 1.514s` / `OK`; app/frontend/Linux unchanged. Three reviewed screenshots; no exercise credit or independent review claim. See docs/troubleshooting/saml-foundation.md. Remaining: new-organization operator provisioning, Kubernetes, roadmap3-8 and clean-checkout release gates.
 

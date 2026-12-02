@@ -131,3 +131,7 @@ Broker checks exact IdP/SP entity IDs, uses static public certificate trust, req
 Certificate drill stores public recovery material in realm attributes; no private key replacement or signature-validation bypass. Reset refuses unrecognized drift. The SAML protocol is signed but assertions are not encrypted on the private upstream network; HTTPS protects browser transport, private network peers remain trusted.
 
 Logout repair revises the initial no-admin foundation design for a one-time documented recovery operation: a temporary master service account exists only during the narrow repair, then is deleted and fresh authentication rejected. This removes only the account created for this repair, preserving preexisting identities/data. Recovery credential file remains protected/ignored. Crash after bootstrap can leave temporary privilege active; finish-repair is the explicit recovery path. No standing IdP admin or public admin route is introduced. Normal short-lived access tokens are not instantly revoked by browser logout; existing token lifetime controls still apply.
+
+## Dynamic tenant storage
+
+Migration005 removes only the original two-name constraint. Bounded slug validation and ticket-to-organization FK replace it; forced RLS and existing app privileges remain. Runtime credentials cannot create organizations/memberships, and request tenant headers still require active issuer/subject membership. A valid slug does not authorize access. No new live organization/account is created by this schema prerequisite.

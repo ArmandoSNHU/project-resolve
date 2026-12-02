@@ -185,3 +185,7 @@ Script suite covers mutation-free default dry-run, stable setup/partial material
 ## SAML integration
 
 Script cases cover signed exact broker contract, config drift refusal, exact federated-account link, certificate mismatch/reset and partial recovery refusal, fixed logout patch/preservation, every mutating command's default dry-run, and recovery restart on bootstrap failure. Live acceptance covers trusted gateway metadata/11 denials; regular OIDC while optional IdP stopped; actual Cedar SAML login and Northstar403; wrong trusted certificate causing invalid-signature400/no app token; reset/login; logout repair and temporary-client retirement. See VERIFICATION for exact executed results and remaining limits. No learner exercise credit.
+
+## Dynamic tenant prerequisite
+
+Actual PostgreSQL/API tests cover third-tenant ticket creation/profile/onboarding, Northstar denial, direct RLS isolation, unknown-ticket-tenant foreign-key rejection, invalid slugs and denied runtime organization insert. Full backend74 tests passed; exact output and retained migration evidence in VERIFICATION. No UI changed in this layer.
