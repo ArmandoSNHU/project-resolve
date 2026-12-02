@@ -201,3 +201,10 @@ Tests cover no-side-effect default dry-run, stable verified download, existing m
 ## Kubernetes K0 cluster
 
 Script regressions cover dry-run no contact, strict local kubeconfig and embedded credentials, denial of plugins/proxies/insecure TLS/foreign contexts, node/container/image/network/public-port mismatch, CA mismatch before API contact, and preservation/refusal when partial creation sees a replaced namespace identity. Actual cluster creation/readiness/namespace/loopback/resource/default-kubeconfig checks and owned restart/Compose noninterference are recorded in VERIFICATION. No K1 app deployment, NetworkPolicy, learner exercise or backup-restore claim.
+
+
+## 2026-12-02 — K1 origin prerequisite
+
+The API selects exactly one approved public origin through RESOLVE_PUBLIC_ORIGIN (Compose fixed to https://localhost:8443; Kubernetes planned https://localhost:9443). Both issuer validators reject the other deployment's tokens, including a regression using the same signing key. Internal JWKS remains the fixed private Keycloak service. Browser PKCE login and POST logout use the selected approved browser origin; arbitrary origins cannot initialize identity. No new public endpoint or credential changes.
+
+Red evidence: backend `2 failed, 85 passed, 1 warning in 8.54s`; frontend initially TS2554, then topology `1 failed | 27 passed (28)`. Green: backend `87 passed, 1 warning in 8.47s`; frontend `Tests 29 passed (29)` across four files; scripts `Ran 125 tests in 1.815s` / `OK`. Existing Starlette/httpx warning remains. Compose API/web dry-run, build, recreation and web restart passed; OIDC ready true. Trusted browser Northstar admin login /me200, correct single membership, no alerts, local/session storage0. K1 workloads and live9443 acceptance are still pending. Local code review only; independent reviewer unavailable.

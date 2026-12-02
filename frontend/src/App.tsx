@@ -16,7 +16,7 @@ function Topology({data, demo}: {data: Snapshot | null; demo: boolean}) {
     <div className="topology-grid" aria-hidden="true" />
     <div className="node browser"><span className="node-icon">▣</span><div>Customer portal<small>React · TypeScript</small></div><span className="node-dot" /></div>
     <div className="wire vertical"/><div className="wire-label">LOCALHOST / HTTPS</div>
-    <div className="node gateway"><span className="node-icon">⇄</span><div>Edge gateway<small>NGINX · :8443</small></div><span className="node-dot" /></div>
+    <div className="node gateway"><span className="node-icon">⇄</span><div>Edge gateway<small>NGINX · :{!demo && location.origin === 'https://localhost:9443' ? '9443' : '8443'}</small></div><span className="node-dot" /></div>
     <div className="wire vertical"/>
     <div className="node api"><span className="node-icon">⌁</span><div>Resolve API<small>FastAPI · tenant scoped</small></div><span className={`node-dot ${data?.services.find(s => s.name === 'API')?.status === 'healthy' ? 'healthy' : ''}`} /></div>
     <div className="branch-wire"/><div className="data-nodes">{['PostgreSQL', 'Redis'].map((name, i) => <div className="node" key={name}><span className="node-icon">{i ? 'ϟ' : '▱'}</span><div>{name}<small>{i ? 'Readiness probe' : 'Tickets + row security'}</small></div><span className={`node-dot ${data?.services.find(s => s.name === name)?.status === 'healthy' ? 'healthy' : ''}`} /></div>)}</div>

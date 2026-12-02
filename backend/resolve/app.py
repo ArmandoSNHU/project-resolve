@@ -70,7 +70,7 @@ def create_app(settings=None):
     bearer = HTTPBearer(auto_error=False)
     logger = logging.getLogger('resolve.requests')
 
-    validator=Validator()
+    validator=Validator(issuer=settings.public_origin+'/auth/realms/resolve')
 
     def principal(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
         if settings.auth_mode=='oidc':

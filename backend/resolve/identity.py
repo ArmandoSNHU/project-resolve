@@ -20,7 +20,10 @@ def fetch_keys():
         return json.loads(raw)
 
 class Validator:
-    def __init__(self,fetch=fetch_keys,clock=time.monotonic):
+    def __init__(self,fetch=fetch_keys,clock=time.monotonic,issuer=ISSUER):
+        if issuer not in (ISSUER, 'https://localhost:9443/auth/realms/resolve'):
+            raise ValueError('Unapproved issuer')
+        self.issuer=issuer
         self.fetch=fetch;self.clock=clock;self.keys={};self.expires=0;self.last_attempt=-float('inf');self.lock=threading.Lock()
     def refresh(self):
         now=self.clock()
@@ -58,7 +61,7 @@ class Validator:
                 if self.clock()>=self.expires or kid not in self.keys:self.refresh()
                 key=self.keys.get(kid)
             if key is None:raise InvalidIdentity()
-            claims=jwt.decode(token,key,algorithms=['RS256'],issuer=ISSUER,audience='resolve-api',leeway=30,
+            claims=jwt.decode(token,key,algorithms=['RS256'],issuer=self.issuer,audience='resolve-api',leeway=30,
                 options={'require':['iss','sub','aud','azp','typ','iat','exp']})
             if claims['azp']!='resolve-web' or claims['typ']!='Bearer' or not isinstance(claims['sub'],str) or not 1<=len(claims['sub'])<=255:raise InvalidIdentity()
             for field in ('iat','exp','nbf'):

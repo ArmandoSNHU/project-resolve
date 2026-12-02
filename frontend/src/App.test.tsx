@@ -162,3 +162,14 @@ test('topology shows the canonical TLS lab ingress', () => {
   expect(screen.getByText('NGINX · :8443')).toBeTruthy();
   expect(screen.queryByText('NGINX · :8088')).toBeNull();
 });
+
+
+test('Kubernetes live topology identifies its9443 external gateway',async()=>{
+ vi.stubGlobal('location',{origin:'https://localhost:9443',hash:''});
+ const profile={id:'org',tenant_id:'northstar',display_name:'Northstar Parts',timezone:'UTC',default_severity:'S3',version:1};
+ const session={authenticated:true,token:async()=>'test-token',login:vi.fn(),logout:vi.fn()};
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>({ok:true,json:async()=>url.endsWith('/me')?{auth_mode:'oidc',memberships:[{tenant_id:'northstar',role:'customer_admin'}]}:url.endsWith('/tickets')?[]:url.endsWith('/organization')?profile:{services:[],checked_at:null}})));
+ render(<App identity={session as never}/>);
+ expect(await screen.findByText('NGINX · :9443')).toBeTruthy();
+ expect(screen.queryByText('NGINX · :8443')).toBeNull();
+});

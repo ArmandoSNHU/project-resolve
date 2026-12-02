@@ -4,11 +4,11 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Kubernetes K0 verified; saving layer, then K1 deployment design and implementation**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **Kubernetes K0 pushed; K1 origin prerequisite verified; working on isolated workload deployment**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 125 tests in 2.298s` / `OK`; backend `85 passed, 1 warning in 8.63s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after operator verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 125 tests in 1.815s` / `OK`; backend `87 passed, 1 warning in 8.47s`; frontend `Tests 29 passed (29)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after origin verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -20,7 +20,7 @@ MCP aside: Hugging Face tools verified authenticated as Armandogom83; the origin
 
 ## 2026-12-02 Kubernetes K0
 
-Tooling07a1ec8 pushed/remote hash verified. Dedicated kind project-resolve created, private project kubeconfig/ownership, dedicated network and loopback API16443. Node1/pods9 Ready;8GiB/4CPU/pids4096 cap checked. Default kubeconfig unchanged. Owned restart preserved node/image/CA/namespace identities; Compose OIDC stayed ready. Current guards reject external credential plugins/contexts/endpoints and replaced CA/UID, including partial-creation regression. Full scripts `Ran 125 tests in 2.298s` / `OK`. Reviewed actual verification-report capture and aggregate evidence committed with layer. No K1 workloads/NetworkPolicy/exercise claim.
+Tooling07a1ec8 and K0 94d36f1 pushed/remote hashes verified. Dedicated kind project-resolve created, private project kubeconfig/ownership, dedicated network and loopback API16443. Node1/pods9 Ready;8GiB/4CPU/pids4096 cap checked. Default kubeconfig unchanged. Owned restart preserved node/image/CA/namespace identities; Compose OIDC stayed ready. Current guards reject external credential plugins/contexts/endpoints and replaced CA/UID, including partial-creation regression. Full scripts `Ran 125 tests in 2.298s` / `OK`. Reviewed actual verification-report capture and aggregate evidence committed with layer. No K1 workloads/NetworkPolicy/exercise claim.
 
 Private secrets/kubernetes contains administrator kubeconfig and ownership ledger; never print or commit. No delete/reset command; partial failures preserve resources. Node is privileged and behind current patch (official kind1.37.0 image vs current1.37.3; tag unavailable). Next: K1 design with explicit deployment origin, separate dataset and same application; remaining roadmap3-8/K2-K4 still pending.
 
@@ -346,3 +346,12 @@ Save-point verification returned exactly `5 save-point checks passed`: three req
 Final script rerun: `Ran 26 tests in 1.514s` / `OK`. Save-point file/plan/source, ignored credentials, restart contract and stopped report listener checked. Work remains local and uncommitted; next session must finish documentation/capture/security scan before pushing TLS.
 
 Review correction: generic identity errors could falsely pass negatives. Added a valid authorization/login-form baseline before all six negative requests. Regression `FAILED (failures=1, errors=1)` before fix; final full suite `Ran 70 tests in 1.611s` / `OK`. No deferred review findings.
+
+
+## 2026-12-02 — K1 origin prerequisite
+
+The API selects exactly one approved public origin through RESOLVE_PUBLIC_ORIGIN (Compose fixed to https://localhost:8443; Kubernetes planned https://localhost:9443). Both issuer validators reject the other deployment's tokens, including a regression using the same signing key. Internal JWKS remains the fixed private Keycloak service. Browser PKCE login and POST logout use the selected approved browser origin; arbitrary origins cannot initialize identity. No new public endpoint or credential changes.
+
+Red evidence: backend `2 failed, 85 passed, 1 warning in 8.54s`; frontend initially TS2554, then topology `1 failed | 27 passed (28)`. Green: backend `87 passed, 1 warning in 8.47s`; frontend `Tests 29 passed (29)` across four files; scripts `Ran 125 tests in 1.815s` / `OK`. Existing Starlette/httpx warning remains. Compose API/web dry-run, build, recreation and web restart passed; OIDC ready true. Trusted browser Northstar admin login /me200, correct single membership, no alerts, local/session storage0. K1 workloads and live9443 acceptance are still pending. Local code review only; independent reviewer unavailable.
+
+Restart: continue K1 plan step2 protected credentials/realm seed/manifests/ownership tests, then actual9443 deployment and acceptance. Preserve both existing Compose and K0.

@@ -1,6 +1,7 @@
 name: project-resolve
 
 x-api-env: &api-env
+  RESOLVE_PUBLIC_ORIGIN: https://localhost:8443
   DATABASE_URL: postgresql://resolve_app:${APP_DB_PASSWORD:?Run local setup}@postgres:5432/resolve
   REDIS_URL: redis://redis:6379/0
   RESOLVE_BOOTSTRAP_ENABLED: ${RESOLVE_BOOTSTRAP_ENABLED:-false}

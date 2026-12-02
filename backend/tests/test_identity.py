@@ -56,3 +56,21 @@ def test_jwks_limits_and_cold_outage(fixture):
         with pytest.raises(IdentityUnavailable):Validator(fetch=lambda:{'keys':keys}).validate(token(fixture))
     def failed():raise OSError('offline')
     with pytest.raises(IdentityUnavailable):Validator(fetch=failed).validate(token(fixture))
+
+
+def test_selected_local_issuer_never_accepts_other_deployment(fixture):
+    other='https://localhost:9443/auth/realms/resolve'
+    cluster=Validator(fetch=lambda:{'keys':[fixture[1]]},issuer=other)
+    assert cluster.validate(token(fixture,iss=other))['iss']==other
+    with pytest.raises(InvalidIdentity):cluster.validate(token(fixture))
+    with pytest.raises(InvalidIdentity):Validator(fetch=lambda:{'keys':[fixture[1]]}).validate(token(fixture,iss=other))
+    with pytest.raises(ValueError):Validator(issuer='https://unrelated.invalid/auth/realms/resolve')
+
+
+def test_public_origin_configuration_is_bounded(monkeypatch):
+    from resolve.config import Settings
+    monkeypatch.setenv('RESOLVE_PUBLIC_ORIGIN','https://localhost:9443')
+    assert Settings.from_env().public_origin=='https://localhost:9443'
+    for origin in ['http://localhost:9443','https://localhost:9443/','https://unrelated.invalid','https://localhost:9443.evil.invalid']:
+        monkeypatch.setenv('RESOLVE_PUBLIC_ORIGIN',origin)
+        with pytest.raises(ValueError):Settings.from_env()

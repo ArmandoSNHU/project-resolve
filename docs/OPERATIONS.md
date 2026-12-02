@@ -278,3 +278,8 @@ After project-local tool verification, use `python scripts/kube.py create --dry-
 `kube.py verify --run` checks container ID/image/labels/network/ports, embedded CA against the owned node, recorded kube-system/project namespace identities, Ready nodes/pods and node resource caps. Every API call uses fixed kubeconfig/context/namespace/request timeout. `kube.py restart --dry-run/--run` restarts only the verified owned node, then waits for identity/readiness. This interrupts that local cluster but retains node data; it is not a backup/restore drill.
 
 There is no delete/reset/arbitrary kubectl command. Failed creation retains resources and private creation intent. Repeat create can resume a recorded node and refuses changed CA/UID; missing ownership metadata or unknown partial resources require inspection rather than automatic adoption/cleanup. The project namespace has baseline Pod Security labels; policy-enforcing CNI and application deployment remain later gates. Node container cap8GiB/4CPU/pids4096 is not a claim of production scheduling guarantees or host HA.
+
+
+### Deployment origin (K1 prerequisite)
+
+Compose explicitly selects RESOLVE_PUBLIC_ORIGIN=https://localhost:8443. The only other accepted setting is https://localhost:9443 for the planned Kubernetes deployment. No trailing slash or HTTP aliases are accepted. Restart API/web after changing deployment configuration; verify readiness and browser login. The public origin determines the exact token issuer, not the internal JWKS destination. Current Compose rebuild/restart and Northstar login passed; Kubernetes application startup remains pending.

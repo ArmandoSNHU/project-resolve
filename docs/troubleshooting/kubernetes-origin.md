@@ -1,0 +1,3 @@
+# Kubernetes origin separation — 2026-12-02
+
+Existing Compose uses8443. A concurrent isolated Kubernetes deployment requires9443 while preserving Compose. Tests exposed fixed issuer/frontend redirect/topology assumptions: backend two new failures; frontend constructor TS2554, then topology one failure. No runtime incident or customer data loss occurred. Added an exact two-origin allowlist, per-instance issuer validation and browser origin destinations; kept fixed private JWKS. Cross-issuer tests use the same RSA key to prove issuer rejection independently of signature mismatch. Full results are in ../VERIFICATION.md. Rebuilt/restarted Compose; existing Northstar login returned200 with correct membership/no alerts. No Kubernetes application login claimed yet.

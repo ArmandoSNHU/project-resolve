@@ -151,3 +151,8 @@ Project-local binaries are fixed by public URL/version/SHA256 in infra/kubernete
 Private kubeconfig is bounded and restricted to one exact context/cluster/user and loopback endpoint with embedded certificates/keys. Exec/auth-provider/token/file credential sources, proxy URLs, insecure TLS and foreign contexts are refused. Before API contact, validate exact node container ID/image, kind labels, dedicated network, loopback-only API and CA agreement. Recorded kube-system UID prevents replacement-cluster adoption; project namespace UID is also checked. Partial creation refuses changed recorded identity.
 
 kind runs a privileged node container on the local Docker daemon; Docker administrators and the protected cluster-admin kubeconfig are trusted boundaries. No Compose volumes, app secrets or datasets are mounted into this K0 node. The namespace baseline Pod Security label is configured, not yet separately admission-tested. Default kind networking is not claimed to enforce NetworkPolicy. Kubernetes Secrets at-rest encryption is not configured. No deletion capability is exposed; backups and restore gates precede later destructive recovery.
+
+
+### Separate local deployment origins
+
+K1 prerequisite allows exactly localhost HTTPS8443 or9443, with one selected issuer per API instance. Same-key cross-issuer rejection is tested in both directions. Frontend login/logout are bound to the approved current origin; logout retains POST body handling. Compose is fixed8443; no identity client redirect or credential settings changed. This is issuer separation, not browser-cookie isolation: localhost ports share a cookie host. Live simultaneous deployment behavior remains a K1 acceptance requirement.

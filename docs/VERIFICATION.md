@@ -258,3 +258,10 @@ Initial missing module failed; local review added a failing partial-creation ide
 Owned restart returned the same readiness and preserved node/image/CA/kube-system/project-namespace identities; Compose OIDC ready true. Actual timestamp/aggregate output is docs/evidence/kubernetes-k0.json; reviewed report screenshot indexed. Creation used the pre-review loaded implementation, while restart and final checks use current code; the partial-resume refusal is regression-tested, not a fabricated crash drill. No cluster creation failure/destructive cleanup occurred. App/backend/frontend/Linux sources unchanged; latest85/26/10 baselines retained. Independent reviewer unavailable; local review disclosed. Kubernetes1.37.0 patch gap, privileged node boundary, no NetworkPolicy enforcement and no application deployment remain explicit limitations.
 
 K0 repeated create on the recorded ready cluster returned the same1-node/9-pod/namespace/ownership/resource verification without recreation.
+
+
+## 2026-12-02 — K1 origin prerequisite
+
+The API selects exactly one approved public origin through RESOLVE_PUBLIC_ORIGIN (Compose fixed to https://localhost:8443; Kubernetes planned https://localhost:9443). Both issuer validators reject the other deployment's tokens, including a regression using the same signing key. Internal JWKS remains the fixed private Keycloak service. Browser PKCE login and POST logout use the selected approved browser origin; arbitrary origins cannot initialize identity. No new public endpoint or credential changes.
+
+Red evidence: backend `2 failed, 85 passed, 1 warning in 8.54s`; frontend initially TS2554, then topology `1 failed | 27 passed (28)`. Green: backend `87 passed, 1 warning in 8.47s`; frontend `Tests 29 passed (29)` across four files; scripts `Ran 125 tests in 1.815s` / `OK`. Existing Starlette/httpx warning remains. Compose API/web dry-run, build, recreation and web restart passed; OIDC ready true. Trusted browser Northstar admin login /me200, correct single membership, no alerts, local/session storage0. K1 workloads and live9443 acceptance are still pending. Local code review only; independent reviewer unavailable.
