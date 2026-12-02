@@ -1,0 +1,14 @@
+services:
+  api:
+    environment:
+      RESOLVE_AUTH_MODE: oidc
+      RESOLVE_BOOTSTRAP_ENABLED: 'false'
+      NORTHSTAR_TOKEN: ''
+      CEDAR_TOKEN: ''
+  web:
+    volumes:
+      - type: bind
+        source: ./infra/nginx-oidc.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind: {create_host_path: false}

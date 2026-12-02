@@ -1,4 +1,5 @@
 """Project-only TLS foundation. Dry run by default; never modifies host trust."""
+import selection
 import argparse
 import hashlib
 import http.client
@@ -116,6 +117,7 @@ def compose_command(overlay, *args):
 
 
 def run_compose(overlay, *args):
+    selection.guard_legacy(args)
     environment = {k:v for k,v in os.environ.items() if not k.upper().startswith('DOCKER_')}
     result = subprocess.run(compose_command(overlay, *args), cwd=ROOT, env=environment, capture_output=True, timeout=120)
     if result.returncode:

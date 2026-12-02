@@ -54,3 +54,14 @@ The identity overlay now mounts an HTTPS-only allowlisted gateway and joins API/
 `migrate-api` backs up/restores application data, applies pending migrations and rebuilds/restarts API. Migration 003 adds subject-scoped memberships and actor/support audit. Gateway must be recreated after API replacement so NGINX refreshes its upstream address. Use all three Compose files; rebuild web to deploy frontend changes.
 
 JWT and frontend PKCE integration are implemented and regression-tested. Production remains bootstrap. Explicit auth-mode cutover tooling, trusted browser sign-in/logout/expiry and real-token API acceptance, outage recovery, and bootstrap-administrator retirement remain acceptance work. Do not infer complete Phase 2A from a reachable login form.
+
+
+## Guarded auth transition commands (2026-12-02)
+
+`python scripts/auth_mode.py oidc --dry-run` describes the exclusive mode change without reading credentials or contacting services. `--run` first requires normal system TLS trust and the private realm contract, validates Compose, backs up/restores both databases, records the nonsecret selected mode, then recreates API followed by web. The OIDC overlay removes bootstrap credentials from the API runtime without editing .env and redirects HTTP to the fixed https://localhost:8443/ root. Verification checks mode/readiness, rejects both retained bootstrap tokens and tests an untrusted Host redirect. This is infrastructure verification, not completed browser acceptance.
+
+Explicit recovery: `python scripts/auth_mode.py bootstrap --dry-run`, then `--run`. It retains credentials/data, uses the TLS-only proxy with no Keycloak upstream and does not require Keycloak login or OS trust. Both database backups still require PostgreSQL to be reachable. A failed OIDC transition never automatically switches to bootstrap; mode intent remains recorded even after a partial failure.
+
+`secrets/identity/auth-mode.json` is a nonsecret, ignored mode record. While it selects oidc, legacy lab.py, tls.py and identity.py up/start/restart operations fail closed; use the mode-aware command for recreation. Do not delete the marker or manually run base-only Compose to bypass this guard. Direct Docker commands cannot be prevented by these wrappers. The mode command uses no-build, so build reviewed images explicitly with all four overlays before redeployment. Bootstrap recovery intentionally removes browser identity routes until the next OIDC transition.
+
+Actual OIDC cutover remains blocked by the approved Windows trust dialog. Do not represent mocked control-flow tests or syntax checks as a successful real OIDC transition.

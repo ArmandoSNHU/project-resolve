@@ -1,0 +1,12 @@
+services:
+  api:
+    environment:
+      RESOLVE_AUTH_MODE: bootstrap
+      RESOLVE_BOOTSTRAP_ENABLED: 'true'
+  web:
+    volumes:
+      - type: bind
+        source: ./infra/nginx-tls.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind: {create_host_path: false}

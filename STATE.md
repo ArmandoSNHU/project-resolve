@@ -4,7 +4,7 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **identity integration verified in bootstrap mode; trusted-browser acceptance pending**. Branch feature/phase1-core. Earlier TLS a7ea570 and private Keycloak foundation 9d1f475 are pushed. Current increment adds gateway, synthetic fixtures, API authorization and frontend PKCE; commit 4582f9f pushed and remote full hash verified.
+Coordination: **guarded cutover/recovery verified; Windows trust dialog pending**. Branch feature/phase1-core. Earlier TLS a7ea570 and private Keycloak foundation 9d1f475 are pushed. Current increment adds gateway, synthetic fixtures, API authorization and frontend PKCE; commit 4582f9f pushed and remote full hash verified.
 
 Core/API/web and private Keycloak 26.8.2 are running. Migration 003 is applied. Six synthetic users/five active memberships were provisioned and repeated without password rotation. Both app and identity database dump/restore checks matched selected row counts; dumps retained under ignored backups/identity-*. Existing .env, certs/resolve, secrets/identity/runtime.env, PostgreSQL volume and application records preserved. New protected fixture passwords live only in secrets/identity/users.json. Never print or regenerate these files.
 
@@ -12,7 +12,15 @@ Live auth remains **bootstrap**, verified at /api/v1/auth-config after final API
 
 Exact final verification: backend `58 passed, 1 warning in 4.89s`; frontend `Test Files 3 passed (3)` / `Tests 18 passed (18)`; scripts `Ran 44 tests in 1.519s` / `OK`; Linux `Ran 10 tests in 0.669s` / `OK`. Total 130 cases/methods. Test DB stopped. [Verification](docs/VERIFICATION.md), [identity guide](docs/KEYCLOAK.md), [investigation](docs/troubleshooting/identity-integration.md), [reviewed demo screenshot](docs/screenshots/2026-12-02_identity-bootstrap.png). No real-token API acceptance or training completion claimed.
 
-**Next:** finish approved CurrentUser Root import, then verify normal OS/browser trust without bypass. The import process (PowerShell PID 29252, last observed title Security Warning) awaits the Windows dialog; the user was asked to accept the already-approved dialog. Recheck process/store before retrying. Approval is already granted; do not request it again. No machine-wide trust changes are authorized. Then implement/test explicit dry-run OIDC cutover/recovery, real browser PKCE login/logout/expiry, tenant/role/revocation/outage checks and retire bootstrap administration under the approved design. Browser code is tested but live OIDC mode has not been enabled. Onboarding/SAML and Kubernetes follow; no Pi or model actions authorized.
+**Next:** finish approved CurrentUser Root import, then verify normal OS/browser trust without bypass. The import process (PowerShell PID 29252, last observed title Security Warning) awaits the Windows dialog; the user was asked to accept the already-approved dialog. Recheck process/store before retrying. Approval is already granted; do not request it again. No machine-wide trust changes are authorized. Guarded commands now exist: `python scripts/auth_mode.py oidc --dry-run` then `--run` after trust succeeds; explicit bootstrap recovery uses the bootstrap argument. Selected OIDC mode blocks legacy recreation wrappers. Complete real browser PKCE login/logout/expiry, tenant/role/revocation/outage checks and retire bootstrap administration under the approved design. Browser code is tested but live OIDC mode has not been enabled. Onboarding/SAML and Kubernetes follow; no Pi or model actions authorized.
+
+## 2026-12-02 guarded transition session
+
+Added auth_mode.py and exclusive OIDC/bootstrap overlays without modifying .env. Nine new script cases; latest full script suite `Ran 53 tests in 1.570s` / `OK`. Prior backend/frontend/Linux 58/18/10 results remain the baseline; these unchanged suites were not rerun. Exact command evidence is in docs/VERIFICATION.md.
+
+Independent review found identity-dependent bootstrap proxy and silent downgrade through legacy wrappers. Both regressions failed before fixes. Bootstrap recovery now uses TLS-only NGINX; selected mode is persisted under ignored secrets/identity/auth-mode.json before recreation, and legacy up/start/restart calls refuse while oidc is selected. Direct manual Compose remains an operator boundary. No mode marker was written to the real environment because the trust gate refused first.
+
+Real OIDC trust-negative attempt preserved API/web IDs and retained material hashes. Both overlay configurations and OIDC NGINX syntax passed. Disposable mode persistence passed. Bootstrap proxy validated while Keycloak was stopped; Keycloak restarted and private realm/gateway/TLS checks passed. Live mode remains bootstrap and ready. Normal trust still fails; pending Windows dialog unchanged. No new screenshot because no visible UI change or authenticated OIDC evidence exists.
 
 ## 2026-12-02 identity integration session
 

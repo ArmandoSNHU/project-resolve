@@ -23,3 +23,12 @@ Durable test isolation now gives postgres-test, migrate-test and test explicit d
 Mando approved the retained public CA in CurrentUser Root. certutil attempts waited on Windows Security Warning and were stopped by exact PID; Import-Certificate is still pending the same OS dialog. No machine-wide import or certificate replacement occurred. CA-verified HTTP-client probes pass, but normal browser trust and OIDC login/cutover remain unverified. This is an OS interaction dependency, not a new approval requirement.
 
 Migration 003 was applied after retained backup and disposable restore-count verification. Final API and web were rebuilt/restarted before live TLS/gateway checks. TLS, eight denied gateway paths, login form/CSP and private realm/client checks passed. Full exact suite evidence is in ../VERIFICATION.md. No learner exercise completion claimed.
+
+
+## Guarded transition review and recovery checks
+
+The pending Windows Security Warning and absent CurrentUser root were reconfirmed. The real transition trust check refused before backup or service changes; API/web container IDs and .env/certificate/identity-file hashes matched before/after. No new trust workaround was applied.
+
+New transition tests initially failed collection because auth_mode did not exist, then passed seven cases. Independent review found bootstrap proxy still required Keycloak DNS and legacy lifecycle recreation could silently restore retained bootstrap mode. Regressions produced one failure/one import error in nine tests. Recovery now mounts TLS-only NGINX; a persisted nonsecret mode intent blocks legacy up/start/restart commands after OIDC selection. The complete script suite then passed 53 cases. Mode intent is written before recreation so partial failures cannot silently downgrade.
+
+Real disposable mode save/read and downgrade-guard checks passed. After scoped stop dry-run, Keycloak was stopped; the recovery proxy passed nginx -t, then Keycloak restarted in a finally block. This validates removal of the proxy's identity dependency, not a complete live bootstrap transition. Post-restart realm, gateway and TLS checks are recorded in VERIFICATION.md. No new visible UI was deployed, so existing reviewed screenshots remain the visual evidence.

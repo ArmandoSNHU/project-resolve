@@ -1,4 +1,5 @@
 """Project-scoped lifecycle helper. No volume deletion or unrelated Docker actions."""
+import selection
 import argparse
 import json
 import secrets
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def compose(*args):
+    selection.guard_legacy(args)
     subprocess.run(['docker', 'compose', '--project-name', 'project-resolve', '--project-directory', str(ROOT), '-f', str(ROOT / 'compose.yaml'), *args], cwd=ROOT, check=True)
 
 

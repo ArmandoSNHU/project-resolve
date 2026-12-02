@@ -1,4 +1,5 @@
 """Private Keycloak foundation; dry-run by default, preserves existing credentials."""
+import selection
 import argparse
 import http.client
 import ssl
@@ -58,7 +59,9 @@ def run(args,input=None):
     if result.returncode:raise ValueError('Identity operation failed; raw output withheld')
     return result.stdout
 
-def compose(*args):return run(command(*args))
+def compose(*args):
+    selection.guard_legacy(args)
+    return run(command(*args))
 
 def operator(action):
     raw=compose('--profile','identity-tools','run','--rm','--no-deps','identity-operator',action)

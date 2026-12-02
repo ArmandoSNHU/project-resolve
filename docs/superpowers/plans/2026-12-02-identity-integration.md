@@ -24,3 +24,13 @@ Preserve certs/resolve, .env and secrets/identity; no model/cloud work, host net
 Gateway prefix/encoded-path bypass, HTTP credential exposure, upstream error-log token leakage, repeated fixture creation/password loss, stale signing keys, membership revocation and support-audit failure. No completed Phase 2A claim until real trusted browser validation.
 
 Browser code and regression checks delivered; real trusted flow remains pending. Cutover is intentionally unchecked. See STATE.md for the authoritative restart point.
+
+## 2026-12-02 cutover command increment
+
+Pre-flight shared interfaces: auth-config reports mode; the transition verifier consumes the exact mode object and readiness. OIDC overlay clears runtime bootstrap tokens and disables bootstrap while retaining .env. The existing identity gateway uses HTTP denial; the OIDC gateway instead redirects HTTP to a fixed HTTPS root as required by the design. Existing identity lifecycle helpers do not include the OIDC overlay: after cutover, use mode-aware commands and explicit overlays to avoid reverting the mode.
+
+Ruling: deliver guarded transition commands while Windows trust remains pending; no actual OIDC mode change or complete 2A claim until the gate passes. Cost if wrong: deferred live-path defects remain possible; mocked control-flow tests are not acceptance.
+
+Test-first: new auth_mode module absent produced one collection error, then seven new tests passed with the full 51-script suite. Live trust-negative test and configuration validation are recorded in VERIFICATION.md.
+
+Final review fixes: recovery proxy identity dependency and legacy downgrade risk each reproduced RED, corrected, full suite 53 tests green. Mode-aware transition remains pending system trust. Ruling: block legacy recreation after OIDC selection instead of rewriting every lifecycle helper; callers must use auth_mode.py. Cost if wrong: manual Compose can still omit overlays, so this remains an explicit operator boundary.
