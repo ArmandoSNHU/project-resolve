@@ -181,3 +181,7 @@ frontend/src/OnboardingPanel.test.tsx has6 cases: demo separation, confirmation/
 ## SAML foundation
 
 Script suite covers mutation-free default dry-run, stable setup/partial material refusal, newline credential refusal, signed exact SAML seed, explicit project overlay, and bounded exact metadata validation. Live checks cover initial/repeated start, retained secondary-database backup/restore, canonical metadata and restart persistence. Browser broker login, route denials and certificate mismatch/reset remain next-layer gates. App/frontend/Linux sources are unchanged by this foundation.
+
+## SAML integration
+
+Script cases cover signed exact broker contract, config drift refusal, exact federated-account link, certificate mismatch/reset and partial recovery refusal, fixed logout patch/preservation, every mutating command's default dry-run, and recovery restart on bootstrap failure. Live acceptance covers trusted gateway metadata/11 denials; regular OIDC while optional IdP stopped; actual Cedar SAML login and Northstar403; wrong trusted certificate causing invalid-signature400/no app token; reset/login; logout repair and temporary-client retirement. See VERIFICATION for exact executed results and remaining limits. No learner exercise credit.

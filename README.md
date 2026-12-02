@@ -111,3 +111,7 @@ Added HTTPS realm gateway, preserved synthetic identity fixtures, JWT/membership
 Current OIDC smoke/Postman execution requires a fresh transient browser handoff and explicit --run. See [tooling guide](docs/POSTMAN.md).
 
 Fresh setup leaves bootstrap authentication disabled and preserves an existing .env byte-for-byte. Base services can start for foundation checks but customer access requires completing [TLS](docs/TLS.md), [identity provisioning](docs/KEYCLOAK.md), trusted-CA setup and explicit `python scripts/auth_mode.py oidc --run` after its dry-run. Do not enable bootstrap as an implicit setup fallback; explicit recovery is documented separately. Clean-checkout deployment acceptance remains a release gate.
+
+### Local enterprise SAML
+
+The optional private IdP and signed broker use `scripts/federation.py` (dry-run by default). Follow [operations](docs/OPERATIONS.md) for setup/start, broker provisioning, trusted gateway checks, certificate mismatch/reset and retained-stack logout repair. Select **Cedar enterprise SAML** at the Keycloak sign-in page; the synthetic federated account has only Cedar member access. Existing local OIDC sign-in remains available. See [verification](docs/VERIFICATION.md) and [investigation](docs/troubleshooting/saml-foundation.md) for actual results and limits.

@@ -32,7 +32,7 @@ The learner ticket, private fault adapter, validation, recovery and hints share 
 
 ## Phase 2 design proposal
 
-The [identity design](docs/superpowers/specs/2026-12-01-identity-design.md) details 2A local TLS/OIDC/roles, followed by 2B onboarding and 2C SAML federation. It is pending review, not implementation evidence. STATE.md remains the source of delivery status.
+The [identity design](docs/superpowers/specs/2026-12-01-identity-design.md) details 2A local TLS/OIDC/roles, followed by 2B onboarding and 2C SAML federation. It defines the identity design; full-auto execution is authorized. STATE.md remains the source of delivery status and verified evidence.
 
 ## Kubernetes delivery track
 

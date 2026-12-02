@@ -47,6 +47,7 @@ def realm_seed(values,certificate):
       'clients':[{'clientId':SP,'protocol':'saml','enabled':True,'publicClient':False,'frontchannelLogout':True,'redirectUris':[SP+'/broker/enterprise-saml/endpoint'],'attributes':{
         'saml.server.signature':'true','saml.assertion.signature':'true','saml.client.signature':'true','saml.signature.algorithm':'RSA_SHA256','saml.signing.certificate':certificate,
         'saml.authnstatement':'true','saml.force.post.binding':'true','saml_name_id_format':'username','saml_force_name_id_format':'true',
+        'saml_single_logout_service_url_post':SP+'/broker/enterprise-saml/endpoint',
         'saml_assertion_consumer_url_post':SP+'/broker/enterprise-saml/endpoint'}}]}
 
 
@@ -74,15 +75,81 @@ def seed():
     return {'realm_seed_ready':True,'existing_secrets_preserved':True}
 
 
+def gateway_request(path):
+    import http.client
+    import ssl
+    connection=http.client.HTTPSConnection('localhost',8443,context=ssl.create_default_context(),timeout=10)
+    try:
+        connection.request('GET',path)
+        response=connection.getresponse()
+        return response.status,dict(response.getheaders()),response.read(1024*1024+1)
+    finally:connection.close()
+
+
+def verify_gateway():
+    import xml.etree.ElementTree as ET
+    status,_,raw=gateway_request('/idp/realms/enterprise/protocol/saml/descriptor')
+    if status!=200 or len(raw)>1024*1024 or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():raise ValueError('Invalid gateway metadata')
+    root=ET.fromstring(raw)
+    if root.tag!='{urn:oasis:names:tc:SAML:2.0:metadata}EntityDescriptor' or root.get('entityID')!='https://localhost:8443/idp/realms/enterprise':raise ValueError('Unexpected gateway issuer')
+    denied=['/idp','/idp/admin/','/idp/realms/master/','/idp/health/ready','/idp/metrics','/idp/realms/enterprise/account/','/idp/realms/enterprise/../master/','/idp/realms/enterprise/%2e%2e/master/','/idp/realms/enterprise/protocol/openid-connect/token','/auth/realms/resolve/broker/unknown/login','/auth/realms/resolve/broker/enterprise-saml/unapproved']
+    for path in denied:
+        if gateway_request(path)[0]!=404:raise ValueError('Private identity route exposed')
+    return {'gateway_verified':True,'canonical_entity':True,'denied_paths':len(denied),'system_tls_trust':True}
+
+
+def repair_logout(finish_only=False):
+    recovery=folder()/'recovery.env'
+    if recovery.resolve()!=recovery.absolute():raise ValueError('Linked recovery material refused')
+    if not recovery.exists():
+        if finish_only:raise ValueError('Missing recovery material')
+        with recovery.open('x',encoding='ascii') as output:output.write('RESOLVE_FEDERATION_RECOVERY_SECRET='+secrets.token_hex(32)+'\n')
+        os.chmod(recovery,0o600)
+    if not re.fullmatch(r'RESOLVE_FEDERATION_RECOVERY_SECRET=[0-9a-f]{64}\n',recovery.read_text()):raise ValueError('Invalid recovery material preserved')
+    # Only the known initial seed may be amended; credentials/other fields stay exact.
+    seed_path=folder()/'enterprise-realm.json'
+    if seed_path.resolve()!=seed_path.absolute():raise ValueError('Linked realm seed refused')
+    existing=json.loads(seed_path.read_text());certificate=existing['clients'][0]['attributes']['saml.signing.certificate']
+    expected=realm_seed(credentials(),certificate)
+    legacy=json.loads(json.dumps(expected));del legacy['clients'][0]['attributes']['saml_single_logout_service_url_post']
+    if existing not in (legacy,expected):raise ValueError('Unexpected seed preserved')
+    if not finish_only:
+        identity.backup_restore('keycloak_federation')
+        compose('--dry-run','stop','federation');compose('stop','federation')
+        try:
+            compose('--profile','federation-tools','run','--rm','--no-deps','--env-from-file',str(recovery),'federation','bootstrap-admin','service','--client-id','resolve-federation-recovery-v1','--client-secret:env','RESOLVE_FEDERATION_RECOVERY_SECRET','--no-prompt')
+        finally:
+            compose('start','federation');operator('verify')
+    result=json.loads(identity.run([*command(),'-f',str(ROOT/'compose.federation-recovery.yaml'),'--profile','federation-tools','run','--rm','--no-deps','federation-operator','repair-logout']))
+    if result.get('status')!='ok':raise ValueError('Recovery incomplete; use finish-repair')
+    if existing==legacy:
+        backup=folder()/'enterprise-realm.before-logout.json'
+        if not backup.exists():
+            with backup.open('xb') as output:output.write(seed_path.read_bytes())
+            os.chmod(backup,0o600)
+        pending=folder()/'enterprise-realm.pending'
+        with pending.open('x',encoding='ascii') as output:json.dump(expected,output)
+        os.chmod(pending,0o600);pending.replace(seed_path)
+    return result
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['setup','seed','preflight','start','verify'])
+    parser.add_argument('action',choices=['setup','seed','preflight','start','verify','verify-gateway','broker','drill-prepare','drill-mismatch','drill-reset','drill-status','repair-logout','finish-repair'])
     group=parser.add_mutually_exclusive_group();group.add_argument('--run',action='store_true');group.add_argument('--dry-run',action='store_true')
     args=parser.parse_args(argv)
     if not args.run:
         print(json.dumps({'dry_run':True,'action':args.action,'project':'project-resolve','host_ports':[],'existing_secrets_preserved':True}));return 0
     try:
-        if args.action=='setup':setup();result={'credentials_ready':True}
+        if args.action in ('repair-logout','finish-repair'):result=repair_logout(args.action=='finish-repair')
+        elif args.action.startswith('drill-'):
+            if args.action!='drill-status':identity.backup_restore('keycloak')
+            result=operator(args.action)
+        elif args.action=='broker':
+            identity.backup_restore('keycloak');identity.backup_restore('resolve')
+            result=operator('broker')
+        elif args.action=='verify-gateway':result=verify_gateway()
+        elif args.action=='setup':setup();result={'credentials_ready':True}
         elif args.action=='seed':result=seed()
         elif args.action=='preflight':compose('config','--quiet');result={'configuration_valid':True}
         elif args.action=='start':

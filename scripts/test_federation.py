@@ -29,6 +29,7 @@ class FederationTests(unittest.TestCase):
         for name in ['saml.server.signature','saml.assertion.signature','saml.client.signature']:
             self.assertEqual(client['attributes'][name],'true')
         self.assertEqual(client['attributes']['saml.signature.algorithm'],'RSA_SHA256')
+        self.assertEqual(client['attributes']['saml_single_logout_service_url_post'],client['redirectUris'][0])
 
     def test_compose_uses_only_explicit_project_and_overlay(self):
         command=federation.command('config','--quiet')
@@ -49,3 +50,49 @@ class FederationTests(unittest.TestCase):
             federation.setup();path=Path(folder)/'secrets/federation/credentials.json'
             value=json.loads(path.read_text());value['db_password']='a'*63+'\n';path.write_text(json.dumps(value))
             with self.assertRaises(ValueError):federation.credentials()
+
+    def test_gateway_probe_checks_metadata_and_private_denials(self):
+        good=b'<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://localhost:8443/idp/realms/enterprise" />'
+        def request(path,**kwargs):
+            return (200,{},good) if path.endswith('/protocol/saml/descriptor') else (404,{},b'')
+        with patch.object(federation,'gateway_request',side_effect=request):
+            result=federation.verify_gateway()
+            self.assertGreaterEqual(result['denied_paths'],8)
+        with patch.object(federation,'gateway_request',return_value=(200,{},good)):
+            with self.assertRaises(ValueError):federation.verify_gateway()
+
+    def test_gateway_probe_rejects_wrong_entity_and_oversize_body(self):
+        for raw in [b'<EntityDescriptor entityID="wrong"/>',b'x'*1048577]:
+            with patch.object(federation,'gateway_request',return_value=(200,{},raw)):
+                with self.assertRaises(ValueError):federation.verify_gateway()
+
+    def test_all_mutating_commands_default_to_dry_run(self):
+        from contextlib import ExitStack,redirect_stdout
+        import io
+        with ExitStack() as stack:
+            for name in ('setup','seed','compose','operator','repair_logout'):
+                stack.enter_context(patch.object(federation,name,side_effect=AssertionError('side effect')))
+            stack.enter_context(patch.object(federation.identity,'backup_restore',side_effect=AssertionError('backup mutation')))
+            with redirect_stdout(io.StringIO()):
+                for action in ('setup','seed','start','broker','drill-prepare','drill-mismatch','drill-reset','repair-logout','finish-repair'):
+                    self.assertEqual(federation.main([action]),0)
+
+    def test_recovery_preserves_passwords_and_restarts_after_bootstrap_failure(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(federation,'ROOT',Path(folder)):
+            federation.setup()
+            seed=federation.realm_seed(federation.credentials(),'public-certificate')
+            del seed['clients'][0]['attributes']['saml_single_logout_service_url_post']
+            seedpath=federation.folder()/'enterprise-realm.json';seedpath.write_text(json.dumps(seed))
+            before=(federation.folder()/'credentials.json').read_bytes();calls=[]
+            def compose(*args):
+                calls.append(args)
+                if 'bootstrap-admin' in args:
+                    self.assertIn('--env-from-file',args)
+                    self.assertNotIn('--env-file',args)
+                    raise ValueError('simulated bootstrap failure')
+                return b''
+            with patch.object(federation,'compose',side_effect=compose),patch.object(federation,'operator',return_value={'status':'ok'}),patch.object(federation.identity,'backup_restore',return_value={}):
+                with self.assertRaises(ValueError):federation.repair_logout()
+            self.assertEqual(calls[-1],('start','federation'))
+            self.assertEqual((federation.folder()/'credentials.json').read_bytes(),before)
+            self.assertEqual(json.loads(seedpath.read_text()),seed)

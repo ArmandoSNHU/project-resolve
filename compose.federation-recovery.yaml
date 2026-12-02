@@ -1,0 +1,8 @@
+services:
+  federation-operator:
+    volumes:
+      - type: bind
+        source: ./secrets/federation/recovery.env
+        target: /operator/recovery.env
+        read_only: true
+        bind: {create_host_path: false}

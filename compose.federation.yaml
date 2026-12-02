@@ -34,6 +34,12 @@ services:
       ADMIN_DATABASE_URL: postgresql://resolve_admin:${POSTGRES_PASSWORD:?Run local setup}@postgres:5432/postgres
     volumes:
       - ./infra/federation_operator.py:/operator/federation_operator.py:ro
+      - ./infra/saml_broker.py:/operator/saml_broker.py:ro
+      - type: bind
+        source: ./secrets/identity/service.json
+        target: /operator/service.json
+        read_only: true
+        bind: {create_host_path: false}
       - ./infra/identity_operator.py:/operator/identity_operator.py:ro
       - type: bind
         source: ./secrets/federation/credentials.json

@@ -70,7 +70,19 @@ def verify(material=False):
 if __name__=='__main__':
     try:
         action=sys.argv[1]
-        if action not in ('database','verify','material'):raise ValueError('Unknown action')
-        print(json.dumps(database() if action=='database' else verify(action=='material')))
+        if action not in ('database','verify','material','broker','drill-prepare','drill-mismatch','drill-reset','drill-status','repair-logout'):raise ValueError('Unknown action')
+        if action=='repair-logout':
+            from saml_broker import repair_logout
+            result=repair_logout()
+        elif action.startswith('drill-'):
+            from saml_broker import drill
+            from identity_operator import Client,sp_certificate
+            client=Client();client.login_service()
+            result=drill(client,action.removeprefix('drill-'),verify(True)['certificate'] if action=='drill-prepare' else None,sp_certificate()['certificate'] if action=='drill-prepare' else None)
+        elif action=='broker':
+            from saml_broker import provision
+            result=provision(verify(True)['certificate'])
+        else:result=database() if action=='database' else verify(action=='material')
+        print(json.dumps(result))
     except Exception:
         print(json.dumps({'status':'failed','detail':'Federation operator failed; raw data withheld'}));sys.exit(1)
