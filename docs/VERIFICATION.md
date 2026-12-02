@@ -250,3 +250,11 @@ Actual Harbor /me200 with one customer_admin membership; onboarding confirm200/a
 ## 2026-12-02 Kubernetes tooling
 
 Initial missing kube_tools module failed collection before implementation. Final full script suite `Ran 117 tests in 2.103s` / `OK`. Official checksum fetches succeeded; local download and execution returned tool_checksums_verified true, kind0.33.0, kubectl1.37.3, project_local true. No cluster created. Read-only Docker query found no existing nodes labeled project-resolve; Docker memory33562927104 bytes. Registry inspect kindest/node:v1.37.3 returned not found; selected official kind release1.37.0 digest, with patch-gap limitation. No global PATH/default context/host network changes.
+
+## 2026-12-02 Kubernetes K0 cluster
+
+Initial missing module failed; local review added a failing partial-creation identity regression, then fixed refusal without overwriting saved identity. Final scripts `Ran 125 tests in 2.298s` / `OK`. Actual pinned node pull/create succeeded: ready_nodes1/ready_pods9, namespace_verified/api_loopback_only/ownership_verified true, memory_limit_bytes8589934592/cpu_limit4 (pids4096 checked). Default kubeconfig fingerprint unchanged. Docker inspection confirmed only6443/tcp mapped127.0.0.1:16443 and only project-resolve-kubernetes network.
+
+Owned restart returned the same readiness and preserved node/image/CA/kube-system/project-namespace identities; Compose OIDC ready true. Actual timestamp/aggregate output is docs/evidence/kubernetes-k0.json; reviewed report screenshot indexed. Creation used the pre-review loaded implementation, while restart and final checks use current code; the partial-resume refusal is regression-tested, not a fabricated crash drill. No cluster creation failure/destructive cleanup occurred. App/backend/frontend/Linux sources unchanged; latest85/26/10 baselines retained. Independent reviewer unavailable; local review disclosed. Kubernetes1.37.0 patch gap, privileged node boundary, no NetworkPolicy enforcement and no application deployment remain explicit limitations.
+
+K0 repeated create on the recorded ready cluster returned the same1-node/9-pod/namespace/ownership/resource verification without recreation.

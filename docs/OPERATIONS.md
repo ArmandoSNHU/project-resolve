@@ -270,3 +270,11 @@ Run `python scripts/customers.py provision harbor --dry-run`, then --run. Requir
 ## Kubernetes local tools
 
 Run `python scripts/kube_tools.py --dry-run`, then --run to install the fixed Windows amd64 kind/kubectl binaries under ignored artifacts/kubernetes/bin. SHA256 is checked before writing or executing; existing mismatched binaries are preserved/refused. `kube_tools.py verify --run` checks hashes and actual executable versions. No global PATH or default kubeconfig change; this tooling command creates no cluster. Kubernetes lifecycle/ownership guards are the next K0 slice.
+
+## Kubernetes K0 lifecycle
+
+After project-local tool verification, use `python scripts/kube.py create --dry-run`, then --run. The fixed kind config creates project-resolve on its dedicated project-resolve-kubernetes Docker network, with API127.0.0.1:16443. Startup checks the port, unknown resources and source config. Private kubeconfig/ownership state live under secrets/kubernetes; never edit/delete them to bypass ownership checks. No default kubeconfig/context change.
+
+`kube.py verify --run` checks container ID/image/labels/network/ports, embedded CA against the owned node, recorded kube-system/project namespace identities, Ready nodes/pods and node resource caps. Every API call uses fixed kubeconfig/context/namespace/request timeout. `kube.py restart --dry-run/--run` restarts only the verified owned node, then waits for identity/readiness. This interrupts that local cluster but retains node data; it is not a backup/restore drill.
+
+There is no delete/reset/arbitrary kubectl command. Failed creation retains resources and private creation intent. Repeat create can resume a recorded node and refuses changed CA/UID; missing ownership metadata or unknown partial resources require inspection rather than automatic adoption/cleanup. The project namespace has baseline Pod Security labels; policy-enforcing CNI and application deployment remain later gates. Node container cap8GiB/4CPU/pids4096 is not a claim of production scheduling guarantees or host HA.

@@ -81,3 +81,7 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## Operator-provisioned customer
 
 [2026-12-02_harbor-onboarding.png](2026-12-02_harbor-onboarding.png): captured 2026-12-02T18:10:43.022783+00:00, 958 x 2331, actual trusted Harbor administrator onboarding/handoff after operator provisioning and membership recovery. Playwright fallback, uncommitted operator layer on a67d5cd. Visually reviewed: synthetic profile/ticket count and measured checks only, no secrets. Earlier scroll/focus and unfinished-layout captures were replaced. No learner exercise credit. SHA256 `d713e70abd5aa0ea3c6e7cd72958bf5aa1156be473574a6ab19b223328550ff2`.
+
+## Kubernetes K0
+
+[2026-12-02_kubernetes-k0.png](2026-12-02_kubernetes-k0.png): captured 2026-12-02T18:30:47.583771+00:00, 958 x 1068. Browser rendering of the actual aggregate restart verification record in [evidence](../evidence/kubernetes-k0.json), not an application/cluster dashboard mockup or learner result. Local file report, Playwright fallback; no listener opened. Visually reviewed: counts, fixed local endpoint and explicit K1/NetworkPolicy/patch limitations; no kubeconfig or credentials. Uncommitted K0 on07a1ec8. SHA256 `dc56b7a4ecdd76acb669e6ba0cea78950f68ed05670b7efd62a0d01b12f07b24`.

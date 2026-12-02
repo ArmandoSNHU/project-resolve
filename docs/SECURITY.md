@@ -145,3 +145,9 @@ Operator provisioning ledger has forced RLS and no runtime grants. A transaction
 ## Kubernetes tooling boundary
 
 Project-local binaries are fixed by public URL/version/SHA256 in infra/kubernetes/versions.json; HTTPS verified downloads are bounded and hashes checked before execution. Existing mismatches stop without replacement. Docker/Kubernetes/kind/proxy environment overrides are filtered; only the fixed local named-pipe daemon and project kubeconfig are selected. Kind nodes will be privileged containers; no node has been created by the tooling layer. Official kind0.33.0 node pin is Kubernetes1.37.0; current patch1.37.3 node tag was unavailable. Record this patch gap for upgrade/release review; maintained minor does not mean fully patched.
+
+## Kubernetes K0 ownership controls
+
+Private kubeconfig is bounded and restricted to one exact context/cluster/user and loopback endpoint with embedded certificates/keys. Exec/auth-provider/token/file credential sources, proxy URLs, insecure TLS and foreign contexts are refused. Before API contact, validate exact node container ID/image, kind labels, dedicated network, loopback-only API and CA agreement. Recorded kube-system UID prevents replacement-cluster adoption; project namespace UID is also checked. Partial creation refuses changed recorded identity.
+
+kind runs a privileged node container on the local Docker daemon; Docker administrators and the protected cluster-admin kubeconfig are trusted boundaries. No Compose volumes, app secrets or datasets are mounted into this K0 node. The namespace baseline Pod Security label is configured, not yet separately admission-tested. Default kind networking is not claimed to enforce NetworkPolicy. Kubernetes Secrets at-rest encryption is not configured. No deletion capability is exposed; backups and restore gates precede later destructive recovery.

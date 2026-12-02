@@ -1,0 +1,14 @@
+{
+  "cluster": "project-resolve",
+  "ready_nodes": 1,
+  "ready_pods": 9,
+  "namespace_verified": true,
+  "api_loopback_only": true,
+  "ownership_verified": true,
+  "memory_limit_bytes": 8589934592,
+  "cpu_limit": 4,
+  "network_policy_enforcement_claimed": false,
+  "restart_identity_preserved": true,
+  "compose_oidc_ready": true,
+  "verified_at": "2026-12-02T18:29:09.495195+00:00"
+}

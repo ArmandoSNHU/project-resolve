@@ -4,19 +4,25 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Kubernetes local tools verified; working on K0 ownership guards and cluster creation**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **Kubernetes K0 verified; saving layer, then K1 deployment design and implementation**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 117 tests in 2.103s` / `OK`; backend `85 passed, 1 warning in 8.63s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after operator verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 125 tests in 2.298s` / `OK`; backend `85 passed, 1 warning in 8.63s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after operator verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
 Keycloak outage with API cold-cache restart yielded live200/ready503; restoring Keycloak/API restored OIDC readiness. Gateway discovery then returned502 because NGINX retained its upstream address across the identity stop/start. Restart web after identity networking changes and verify public gateway, not just private operator/API readiness. Include all four Compose overlays (base, TLS, identity, OIDC) for builds. Use auth_mode.py for recreation; legacy wrappers block recreation while OIDC is selected. Nonsecret mode intent is in ignored secrets/identity/auth-mode.json. Never delete it to bypass safeguards.
 
-**Next:** Kubernetes K0/K1, then remaining roadmap integrations/diagnostics/observability/simulator/delivery. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
+**Next:** Kubernetes K1 application/identity deployment, then remaining roadmap integrations/diagnostics/observability/simulator/delivery. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 Kubernetes K0
+
+Tooling07a1ec8 pushed/remote hash verified. Dedicated kind project-resolve created, private project kubeconfig/ownership, dedicated network and loopback API16443. Node1/pods9 Ready;8GiB/4CPU/pids4096 cap checked. Default kubeconfig unchanged. Owned restart preserved node/image/CA/namespace identities; Compose OIDC stayed ready. Current guards reject external credential plugins/contexts/endpoints and replaced CA/UID, including partial-creation regression. Full scripts `Ran 125 tests in 2.298s` / `OK`. Reviewed actual verification-report capture and aggregate evidence committed with layer. No K1 workloads/NetworkPolicy/exercise claim.
+
+Private secrets/kubernetes contains administrator kubeconfig and ownership ledger; never print or commit. No delete/reset command; partial failures preserve resources. Node is privileged and behind current patch (official kind1.37.0 image vs current1.37.3; tag unavailable). Next: K1 design with explicit deployment origin, separate dataset and same application; remaining roadmap3-8/K2-K4 still pending.
 
 ## 2026-12-02 Kubernetes tooling
 

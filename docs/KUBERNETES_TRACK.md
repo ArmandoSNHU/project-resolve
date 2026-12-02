@@ -1,6 +1,6 @@
 # Kubernetes engineering evidence track
 
-Required by Mando on December 1, 2026: demonstrate building with Kubernetes and troubleshooting actual workloads. Status: scope and architecture recommendation; no cluster or Kubernetes exercise has been delivered. This extends the existing lab, not a separate sample application.
+Required by Mando on December 1, 2026: demonstrate building with Kubernetes and troubleshooting actual workloads. This document defines scope and acceptance; STATE.md owns current implementation status. This extends the existing lab, not a separate sample application.
 
 ## Recommended local target
 
@@ -8,9 +8,9 @@ Use a dedicated **kind** cluster named `project-resolve`, initially one control-
 
 kind is recommended for an explicitly named disposable cluster and reproducible configuration. Docker Desktop's built-in Kubernetes would alter shared Desktop settings and is not selected. k3d is a reasonable lighter alternative but adds K3s-specific defaults to the learning path. No paid cloud resources are needed. This track demonstrates local Kubernetes skills, not operated EKS/AKS/GKE experience.
 
-Read-only inspection found Docker server 29.4.3, Docker-reported memory 33,562,927,104 bytes, Windows visible RAM 66,926,944 KiB and free RAM 31,209,496 KiB. This is one observation, not a reservation or workload benchmark. kubectl 1.34.1 is on PATH; kind, k3d, minikube and Helm were not found on PATH (not proof of absence elsewhere). No cluster contexts or remote clusters were queried.
+Initial planning inspection (2026-12-01) found Docker server 29.4.3, Docker-reported memory 33,562,927,104 bytes, Windows visible RAM 66,926,944 KiB and free RAM 31,209,496 KiB. This is one observation, not a reservation or workload benchmark. kubectl 1.34.1 is on PATH; kind, k3d, minikube and Helm were not found on PATH (not proof of absence elsewhere). No cluster contexts or remote clusters were queried.
 
-Official sources currently list kind 0.33.0 and Kubernetes maintained minors 1.37, 1.36 and 1.35. Do not reuse bundled kubectl 1.34.1 for a 1.37 cluster: it exceeds the supported one-minor client skew. Select mutually supported exact kind/node/kubectl versions, checksums and image digests in the detailed implementation plan. Install tools under the project, not global PATH; no version is claimed tested here. Recheck CNI and gateway compatibility before selecting them.
+Official sources currently list kind 0.33.0 and Kubernetes maintained minors 1.37, 1.36 and 1.35. Do not reuse bundled kubectl 1.34.1 for a 1.37 cluster: it exceeds the supported one-minor client skew. Select mutually supported exact kind/node/kubectl versions, checksums and image digests in the detailed implementation plan. Install tools under the project, not global PATH. Exact selected pins and subsequent executed evidence are in infra/kubernetes/versions.json and docs/VERIFICATION.md. Recheck CNI and gateway compatibility before selecting them.
 
 ## Delivery sequence
 

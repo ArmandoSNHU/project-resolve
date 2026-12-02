@@ -197,3 +197,7 @@ Real PostgreSQL tests cover request validation, immutable provisioning identity,
 ## Kubernetes tooling
 
 Tests cover no-side-effect default dry-run, stable verified download, existing mismatch refusal, wrong-download checksum refusal, unknown path/tool rejection, inherited remote daemon/context/proxy filtering and execution refusal for unverified binaries. Actual checksum/version checks run for installed project-local kind/kubectl. Cluster readiness/isolation/persistence remain separate K0 gates.
+
+## Kubernetes K0 cluster
+
+Script regressions cover dry-run no contact, strict local kubeconfig and embedded credentials, denial of plugins/proxies/insecure TLS/foreign contexts, node/container/image/network/public-port mismatch, CA mismatch before API contact, and preservation/refusal when partial creation sees a replaced namespace identity. Actual cluster creation/readiness/namespace/loopback/resource/default-kubeconfig checks and owned restart/Compose noninterference are recorded in VERIFICATION. No K1 app deployment, NetworkPolicy, learner exercise or backup-restore claim.
