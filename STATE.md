@@ -4,19 +4,23 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **fresh-setup safety aligned; onboarding server verified; working on wizard**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **fresh-setup safety aligned; onboarding wizard verified; continuing federation/provisioning**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 92 tests in 1.298s` / `OK`; backend `67 passed, 1 warning in 7.40s`; frontend `Tests 20 passed (20)`; Linux `Ran 10 tests in 0.708s` / `OK`. Test DB currently running for onboarding development. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 92 tests in 1.298s` / `OK`; backend `67 passed, 1 warning in 7.40s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Test DB currently running for onboarding development. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
 Keycloak outage with API cold-cache restart yielded live200/ready503; restoring Keycloak/API restored OIDC readiness. Gateway discovery then returned502 because NGINX retained its upstream address across the identity stop/start. Restart web after identity networking changes and verify public gateway, not just private operator/API readiness. Include all four Compose overlays (base, TLS, identity, OIDC) for builds. Use auth_mode.py for recreation; legacy wrappers block recreation while OIDC is selected. Nonsecret mode intent is in ignored secrets/identity/auth-mode.json. Never delete it to bypass safeguards.
 
-**Next:** implement onboarding/SAML; Kubernetes follows the first identity slice. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
+**Next:** SAML federation fixture and operator-mediated provisioning/recovery; Kubernetes follows the first identity slice. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 onboarding wizard
+
+Server65c14f8 pushed/remote verified. Wizard supports pre-provisioned administrator profile confirmation, actual acceptance and saved handoff. Final frontend `Tests 26 passed (26)` after loading/pending-status regressions fixed. Both Northstar/Cedar UI flows passed; changed settings invalidate acceptance; state survives API restart; actual Redis stop produced saved failure/no handoff, recovery restored acceptance. Current accepted state2/2; audit accepted6/failed2/profile_confirmed4. Three reviewed screenshots,390px no-overflow check. Redis restored. Backend67/scripts92/Linux10 latest baseline. No exercise credit or independent review claim. Next: SAML federation fixture, remaining operator provisioning/recovery, Kubernetes and remaining roadmap layers.
 
 ## 2026-12-02 onboarding server layer
 

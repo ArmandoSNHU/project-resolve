@@ -113,3 +113,7 @@ Fresh secret generation no longer implicitly enables bootstrap access. Random re
 ## Onboarding authorization and integrity
 
 All four onboarding endpoints explicitly require an assigned OIDC customer_admin, narrowing the generic POST member rule. Anonymous, bootstrap, member and support access are denied. Tenant state uses forced RLS and a non-owner runtime role. Profile/acceptance mutations and actor audit commit atomically. Stored acceptance cannot be true with NULL version; stale organization versions make status false and handoff409. Client cannot submit acceptance/check booleans. Saved checks are historical measurements at checked_at, not ongoing health guarantees. No role grants, invitations, external checks or exercise credit.
+
+## Onboarding client state
+
+The wizard displays server-generated evidence only. Demo/unauthorized roles cannot run checks. Client responses are generation-guarded across workspace changes/unmount/reload. Loading cannot imply settings confirmation; pending operations show Waiting for server, not measured failure. Stale/rejected handoff clears the displayed acceptance. Server authorization remains decisive. Screenshots reviewed: synthetic organization settings and check results only.

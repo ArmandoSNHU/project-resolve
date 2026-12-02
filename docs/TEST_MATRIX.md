@@ -173,3 +173,7 @@ Frontend topology regression checks HTTPS8443 labels and absence of the old8088 
 ## Onboarding server tests
 
 backend/tests/test_onboarding.py produces9 cases: member/support denial, admin roundtrip and stale acceptance/tenant isolation/audit, failed Redis check, strict bodies/stale writes, direct DB RLS and non-null acceptance constraint, rollback on audit failure, current-version confirmation requirement, and anonymous/bootstrap denial. Existing docs-as-contract test covers all four endpoints. Full backend67 tests.
+
+## Onboarding wizard coverage
+
+frontend/src/OnboardingPanel.test.tsx has6 cases: demo separation, confirmation/acceptance/handoff progression, failed checks withholding handoff, loading not claiming confirmation, stale workspace response isolation, and pending requests not claiming failure. Full frontend26 tests. Live Northstar/Cedar flows, stale settings invalidation, API restart persistence, Redis failure/recovery and390px width check executed.
