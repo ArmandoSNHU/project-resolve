@@ -97,3 +97,7 @@ The active operator uses a separate confidential client in resolve with client-c
 The fixed-target negative probe connects only to localhost:8443 with system TLS verification. Four invalid callback variants must fail locally; missing/plain PKCE may return only an invalid_request redirect to the exact registered local callback, with matching state and no code. Responses are not followed or printed. This does not test all URI parser variants or authenticate a user.
 
 The negative suite first requires the valid S256 request to display the login form, preventing a broken client or callback configuration from falsely satisfying all denials.
+
+## Signing-key drill boundary
+
+Only resolve-rotation-fixture-v1 is updated. Provider contract, parent realm, recovery identifiers, original key retention and post-update key IDs are checked. Existing key providers and TLS certificates are untouched. Realm attributes contain public recovery identifiers only; private keys remain inside Keycloak. API operator credentials retain authority to change realm attributes. Explicit prepare may adopt an exact resting fixture after partial creation; activation/reset require complete matching metadata. No automatic deletion or key revocation. Dynamic Admin API changes do not require service restart. Final metadata revision received self-review when independent reviewer exhausted usage; independent final review remains a limitation.

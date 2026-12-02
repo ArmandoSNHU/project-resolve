@@ -1,0 +1,9 @@
+# Signing-key rotation fixture recovery metadata
+
+2026-12-02, Keycloak 26.8.2, private resolve realm. Initial backup-backed prepare created a low-priority rsa-generated fixture then returned a sanitized failure. Original signer remained active. Hypothesis: provider normalization removed unrecognized configuration. Internal read-only diagnostic returned only config names, priority and key counts; custom recovery fields were absent. No raw component/key/credential data printed.
+
+Root cause: generated-key provider representation does not retain arbitrary custom configuration. Storing recovery identifiers there was invalid. Existing fixture was preserved. Regression removed custom fields and reproduced validation failure. Moved recovery identifiers and fixture ID to supported realm attributes; preserve unrelated attributes. Explicit prepare reconciled the matching resting fixture, confirmed original signer and persisted metadata. Partial/conflicting metadata fails closed. No private key was regenerated or deleted.
+
+A separate early overlap check used a token expired during a long session pause and returned401. Reset restored baseline; fresh login had115 seconds remaining. Second activation yielded changed signing key, old token200/new token200, both public keys published. Reset returned baseline_restored true and both tokens still200. Captured tokens were memory-only and cleared afterward.
+
+Verification: `Ran 81 tests in 1.698s` / `OK`. Each mutation retained an identity backup and verified restore counts. Browser/API cache process remained running to exercise key discovery; ephemeral operator starts fresh for each command. This is dynamic configuration, not a changed service image. No learner completion credit. Revised metadata architecture had self-review after independent reviewer became unavailable due usage limit.

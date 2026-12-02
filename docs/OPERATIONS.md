@@ -218,3 +218,9 @@ If retirement succeeded remotely but saving local state failed, use explicit `re
 Run `python scripts/identity_redirects.py --dry-run`, then `python scripts/identity_redirects.py --run`. Six fixed local authorization requests must reject external/lookalike, HTTP and unregistered-path callbacks plus missing/plain PKCE. The client never follows redirects, sends credentials or changes identity configuration. It requires normal system CA trust. Output is aggregate only; failures withhold raw response details.
 
 The negative suite first requires the valid S256 request to display the login form, preventing a broken client or callback configuration from falsely satisfying all denials.
+
+## Retained signing-key drill
+
+Use `python scripts/identity.py rotation-prepare --dry-run`, then `--run`; repeat for rotation-activate and rotation-reset. `rotation-status --run` is read-only. Each mutation backs up/restores the identity database first. Prepare retains one named RS256 fixture at priority -100 and recovery metadata in resolve realm attributes. Activate changes only fixture priority; reset restores priority -100 and requires the recorded original signer to be active. Never remove keys or clear recovery attributes to bypass checks. After interruption, run status and explicit reset; failed backup must be resolved before mutation. A second prepare can reconcile an exact resting fixture created before metadata save; partial metadata is refused.
+
+Fresh browser tokens must overlap within120 seconds plus clock tolerance. Verify old/new API200 and both public keys, reset in recovery path, then verify baseline. See [investigation](troubleshooting/key-rotation.md). Existing inactive fixture remains available for signature verification; this is not a compromised-key revocation procedure.

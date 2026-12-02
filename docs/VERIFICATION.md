@@ -182,3 +182,9 @@ Initial regression: `Ran 1 test in 0.000s` / `FAILED (errors=1)` (probe module a
 Review correction: generic identity errors could falsely pass negatives. Added a valid authorization/login-form baseline before all six negative requests. Regression `FAILED (failures=1, errors=1)` before fix; final full suite `Ran 70 tests in 1.611s` / `OK`. No deferred review findings.
 
 Strengthened live rerun: `{"valid_login_baseline": true, "rejected_cases": 6, "redirects_followed": false, "credentials_sent": false, "system_tls_trust": true}`.
+
+## 2026-12-02 retained key rotation
+
+Initial function tests `FAILED (errors=3)`; regeneration regression `FAILED (failures=1)`; actual supported-field regression `FAILED (errors=1)` before fixes. Final full script suite `Ran 81 tests in 1.698s` / `OK`.
+
+Prepare/activate/reset returned backup_retained and restore_counts_match true. Final reset returned status ok, baseline_restored true, fixture_active false, old_key_retained true, fixture_key_retained true. Real browser acceptance: `{"keyChanged":true,"oldStatus":200,"newStatus":200,"bothKeysPublished":true}`; after reset `{"oldStatus":200,"newStatus":200}`. Memory-only capture fields cleared. No API restart during overlap, so existing validator process exercised JWKS discovery. Application/frontend/Linux source unchanged; earlier suites not rerun. No screenshot: no new visible feature; aggregate browser results are actual executed evidence. Initial reviewer approved priority-update boundary; revised metadata path self-reviewed after reviewer usage exhaustion.

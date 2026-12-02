@@ -149,7 +149,7 @@ def verify_gateway():
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['setup','preflight','start','provision','verify','gateway','verify-gateway','setup-users','users','migrate-api','audience','operator-setup','verify-operator','retire-bootstrap','reconcile-retirement'])
+    parser.add_argument('action',choices=['setup','preflight','start','provision','verify','gateway','verify-gateway','setup-users','users','migrate-api','audience','operator-setup','verify-operator','retire-bootstrap','reconcile-retirement','rotation-prepare','rotation-activate','rotation-reset','rotation-status'])
     mode=parser.add_mutually_exclusive_group();mode.add_argument('--run',action='store_true');mode.add_argument('--dry-run',action='store_true')
     args=parser.parse_args(argv)
     if not args.run:
@@ -168,6 +168,9 @@ def main(argv=None):
         elif args.action=='retire-bootstrap':
             if not read_service()['active']:raise ValueError('Service operator must be active first')
             result=backup_restore('keycloak');result.update(operator('retire-bootstrap'));mark_service(retired=True)
+        elif args.action.startswith('rotation-'):
+            result={} if args.action=='rotation-status' else backup_restore('keycloak')
+            result.update(operator(args.action))
         elif args.action=='audience':
             result=backup_restore('keycloak');result.update(operator('audience'))
         elif args.action=='migrate-api':

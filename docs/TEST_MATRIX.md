@@ -157,3 +157,7 @@ Operator retirement: 65 script cases pass, including protected credential preser
 ## Redirect negative layer
 
 `scripts/test_identity_redirects.py`: five tests cover a mandatory valid login baseline, network-free dry run, refusal of successful/server-error/external redirect results, exact local PKCE-error callback checks, and all six request variants. `python scripts/identity_redirects.py --run` checks the deployed gateway and identity server using system trust.
+
+## Retained key rotation
+
+`scripts/test_key_rotation.py` has11 cases covering conflicting provider refusal, priority-only preservation, bounds, explicit reset, original-key presence, unowned fixture rejection, regeneration detection, network-free dry runs, supported config fields, missing/conflicting recovery metadata, and partial-prepare reconciliation with unrelated attribute preservation. Live browser/API old/new-token acceptance and reset are recorded separately; unit fakes do not prove Keycloak field normalization.

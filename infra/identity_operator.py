@@ -276,10 +276,93 @@ def users():
             if row[0]!=role:raise ValueError('Existing membership role differs')
     return {'status':'ok','fixture_users':len(FIXTURES),'assigned_memberships':5,'passwords_rotated':False}
 
+ROTATION_NAME='resolve-rotation-fixture-v1'
+KEY_PROVIDER='org.keycloak.keys.KeyProvider'
+
+
+def rotation_config(realm,old_key,old_provider):
+    return {'name':ROTATION_NAME,'parentId':realm,'providerType':KEY_PROVIDER,'providerId':'rsa-generated',
+      'config':{'priority':['-100'],'enabled':['true'],'active':['true'],'algorithm':['RS256'],'keySize':['2048']}}
+
+
+def validate_rotation(fixture,realm):
+    config=fixture.get('config',{})
+    expected=rotation_config(realm,None,None);expected['config'].pop('priority')
+    check_contract(fixture,expected)
+    priority=config.get('priority',[])
+    if len(priority)!=1:raise ValueError('Invalid rotation priority')
+    value=int(priority[0])
+    if not -100<=value<2147483647:raise ValueError('Invalid rotation priority')
+
+
+def rotation_priority(fixture,priority):
+    import copy
+    if type(priority) is not int or not -100<=priority<2147483647:raise ValueError('Unsafe rotation priority')
+    result=copy.deepcopy(fixture);result['config']['priority']=[str(priority)];return result
+
+
+def rotate_keys(client,action):
+    if action not in ('prepare','activate','reset','status'):raise ValueError('Unknown rotation action')
+    base='/admin/realms/resolve'
+    realm_data=client.request(base);realm=realm_data['id']
+    path=base+'/components?'+urllib.parse.urlencode({'parent':realm,'type':KEY_PROVIDER})
+    providers=client.request(path);keys=client.request(base+'/keys')
+    matches=[p for p in providers if p.get('name')==ROTATION_NAME]
+    if len(matches)>1:raise ValueError('Ambiguous rotation fixture')
+    if not matches:
+        if action!='prepare':raise ValueError('Prepare rotation fixture first')
+        old=keys['active']['RS256']
+        original=[k for k in keys['keys'] if k['kid']==old]
+        if len(original)!=1:raise ValueError('Original signing key ambiguous')
+        # Existing providers must win over the fixture at its resting priority.
+        if min(int(p.get('config',{}).get('priority',['0'])[0]) for p in providers)<=-100:raise ValueError('Existing priority conflicts')
+        client.request(base+'/components','POST',rotation_config(realm,old,original[0]['providerId']))
+        providers=client.request(path)
+        matches=[p for p in providers if p.get('name')==ROTATION_NAME]
+        if len(matches)!=1:raise ValueError('Rotation creation not confirmed')
+    fixture=matches[0];validate_rotation(fixture,realm)
+    metadata=realm_data.get('attributes',{})
+    prefix='resolve.rotation.'
+    required={prefix+'version',prefix+'original.kid',prefix+'original.provider',prefix+'fixture'}
+    present={k for k in metadata if k.startswith(prefix)}
+    if not present and action=='prepare':
+        # Explicit prepare may reconcile a prior low-priority creation interrupted before metadata save.
+        if fixture['config']['priority']!=['-100']:raise ValueError('Unrecorded fixture must be resting')
+        old=keys['active']['RS256']
+        original=[k for k in keys['keys'] if k['kid']==old and k['providerId']!=fixture['id']]
+        if len(original)!=1:raise ValueError('Original signing key ambiguous')
+        metadata={**metadata,prefix+'version':'v1',prefix+'original.kid':old,prefix+'original.provider':original[0]['providerId'],prefix+'fixture':fixture['id']}
+        client.request(base,'PUT',{'attributes':metadata})
+        metadata=client.request(base).get('attributes',{})
+        present={k for k in metadata if k.startswith(prefix)}
+    if present!=required or metadata.get(prefix+'version')!='v1' or metadata.get(prefix+'fixture')!=fixture['id']:raise ValueError('Missing or conflicting rotation recovery metadata')
+    old=metadata[prefix+'original.kid'];old_provider=metadata[prefix+'original.provider']
+    if not any(k['kid']==old and k['providerId']==old_provider for k in keys['keys']):raise ValueError('Original signing key missing')
+    before_keys={k['kid'] for k in keys['keys']}
+    if action=='activate':
+        priority=max(int(p.get('config',{}).get('priority',['0'])[0]) for p in providers if p['id']!=fixture['id'])+100
+        client.request(base+'/components/'+fixture['id'],'PUT',rotation_priority(fixture,priority))
+    elif action=='reset':
+        client.request(base+'/components/'+fixture['id'],'PUT',rotation_priority(fixture,-100))
+    keys=client.request(base+'/keys')
+    if not before_keys.issubset({k['kid'] for k in keys['keys']}):raise ValueError('Signing key unexpectedly replaced')
+    owned=[k for k in keys['keys'] if k['providerId']==fixture['id'] and k.get('algorithm')=='RS256']
+    if len(owned)!=1:raise ValueError('Fixture signing key missing or ambiguous')
+    active=keys['active']['RS256'];baseline=active==old;fixture_active=active==owned[0]['kid']
+    if action=='activate' and not fixture_active:raise ValueError('Rotation did not activate')
+    if action=='reset' and not baseline:raise ValueError('Baseline signing key not restored')
+    if not any(k['kid']==old for k in keys['keys']):raise ValueError('Original signing key no longer available')
+    return {'status':'ok','baseline_restored':baseline,'fixture_active':fixture_active,'old_key_retained':True,'fixture_key_retained':True}
+
+
+def rotation(action):
+    client=Client();client.login_service();return rotate_keys(client,action)
+
+
 if __name__=='__main__':
     try:
         action=sys.argv[1]
-        result=database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision_service() if action=='operator-setup' else verify_service() if action=='verify-operator' else retire_bootstrap() if action=='retire-bootstrap' else reconcile_retirement() if action=='reconcile-retirement' else provision(action=='provision')
+        result=rotation(action.removeprefix('rotation-')) if action.startswith('rotation-') else database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision_service() if action=='operator-setup' else verify_service() if action=='verify-operator' else retire_bootstrap() if action=='retire-bootstrap' else reconcile_retirement() if action=='reconcile-retirement' else provision(action=='provision')
         print(json.dumps(result))
     except Exception:
         print(json.dumps({'status':'failed','detail':'Identity operator failed; raw data withheld'}));sys.exit(1)
