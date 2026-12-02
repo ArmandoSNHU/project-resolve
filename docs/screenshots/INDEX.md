@@ -42,3 +42,7 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## TLS foundation report
 
 [TLS verification capture](2026-12-02_tls-verification.png), captured 2026-12-02 at approximately 06:22:30Z, 1440 x 1100 full-page image. Playwright fallback after reading computer-use skill; node_repl unavailable. Visually reviewed for secrets and legibility. Shows locally rendered [recorded TLS results](../evidence/2026-12-02-tls.txt), not normal browser trust, a terminal capture, Keycloak login or learner completion. Source: uncommitted TLS milestone on feature/phase1-core; source hash is in the report. Temporary server on 127.0.0.1:8107 stopped after capture. SHA-256 image: `541336c3e4f6182ed0665b50d334a3b5c92bbff3d8f84fbf7e936315da603244`.
+
+## Keycloak foundation report
+
+[Keycloak verification capture](2026-12-02_keycloak-verification.png), captured approximately 2026-12-02T06:40:30Z, viewport 1440 x 1100, full page. Playwright fallback; node_repl unavailable. Visually reviewed for secrets and legibility. Shows locally rendered [recorded operator results](../evidence/2026-12-02-keycloak.txt), not browser login or completed OIDC integration. Uncommitted Keycloak foundation on feature/phase1-core. Source report captured after real provisioning/repeat/restart checks. Temporary report listener 8108 stopped; 8107 also verified closed after cleanup. SHA-256 image: `c9f9be0546cd26fd139d613a755672314fe94972df0017ffbc072b13a789ad27`.

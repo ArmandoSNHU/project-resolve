@@ -23,6 +23,7 @@ Training covers technical/customer support, network and cloud support, applicati
 | [Learner exercises](docs/EXERCISES.md) | Twenty customer tickets, evidence sources and success criteria |
 | [Portfolio guide](docs/PORTFOLIO.md) | Discovery, proposal, RCA and demonstration templates |
 | [Dependency policy](docs/DEPENDENCIES.md) | Selection, pinning and compatibility gate |
+| [Private Keycloak](docs/KEYCLOAK.md) | Internal identity service, provisioning and integration boundaries |
 | [Local TLS](docs/TLS.md) | Optional HTTPS, CA-file verification and scoped recovery |
 | [Operations guide](docs/OPERATIONS.md) | Layer-by-layer checks, expected results, logs and recovery |
 | [Linux Operations](docs/LINUX_OPERATIONS.md) | Non-root Debian shell, Bash probes and disposable permission recovery |

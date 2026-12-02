@@ -6,6 +6,8 @@ Repository changes, not deployment claims. Current state and verification belong
 
 ### Added
 
+- Private Keycloak 26.8.2 foundation with separate database, protected credentials, repeatable PKCE client provisioning, application backup/restore count drill and restart checks. Application authentication remains bootstrap pending integration.
+
 - Optional local TLS gateway, protected non-replacing certificate tooling, 13 TLS regression tests, real positive/negative handshakes and recovery evidence. Host trust and Keycloak remain separate work.
 
 - Local Postman CLI 1.96.0 runner, 14 API assertions, 11 runner tests, safe report filtering and reviewed verification evidence.

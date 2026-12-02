@@ -1,0 +1,43 @@
+services:
+  postgres:
+    networks: [data, identity-data]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    command: [start]
+    env_file: [./secrets/identity/runtime.env]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: resolve_identity
+      KC_HOSTNAME: https://localhost:8443/auth
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HTTP_ENABLED: 'true'
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: 'true'
+      KC_HTTP_ACCESS_LOG_ENABLED: 'false'
+    networks: [identity-data]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 1536m
+    cpus: 2.0
+    pids_limit: 256
+    restart: unless-stopped
+  identity-operator:
+    profiles: [identity-tools]
+    image: project-resolve-api
+    entrypoint: [python, /operator/identity_operator.py]
+    env_file: [./secrets/identity/runtime.env]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://resolve_admin:${POSTGRES_PASSWORD:?Run local setup}@postgres:5432/postgres
+    volumes:
+      - ./infra/identity_operator.py:/operator/identity_operator.py:ro
+    networks: [data, identity-data]
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 256m
+    pids_limit: 32
+    restart: 'no'
+networks:
+  identity-data: {internal: true}

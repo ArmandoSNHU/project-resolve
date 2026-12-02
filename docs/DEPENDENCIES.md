@@ -27,3 +27,7 @@ Linux tools reuse the pinned Python/Bookworm base from images.lock.json; direct 
 ## TLS tooling
 
 TLS reuses the pinned NGINX image; no new image or package was selected. Existing Git OpenSSL 3.5.5 is enforced by `scripts/tls.py --check-tools` and was executed successfully on 2026-12-02. Windows certificate creation requires Python >=3.12.4 for protected mkdir ACL behavior. Conda OpenSSL 3.5.6 on PATH is deliberately not selected. This records tested local tooling, not an independent OpenSSL vulnerability audit or a claim of cross-platform validation.
+
+## Keycloak foundation pin - checked 2026-12-02
+
+Official [downloads](https://www.keycloak.org/downloads) listed Keycloak 26.8.2; [database support](https://www.keycloak.org/server/db) lists PostgreSQL 18.x. Reviewed [container setup](https://www.keycloak.org/server/containers) and [proxy guidance](https://www.keycloak.org/server/reverseproxy). Selected Apache-2.0 Keycloak image from quay.io/keycloak/keycloak, tag 26.8.2 plus index digest sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3; registry linux/amd64 manifest sha256:75b5c435a83b530caba5923922f93d47b2e3f8b4ad9e79200581122996653e55. Exact index pin is in images.lock.json and compose.identity.yaml. Pulled and ran locally with PostgreSQL 18.7; provisioning/discovery/restart checks passed. Operator reuses the built project API image and its existing locked psycopg. No new Python/npm dependency or model downloaded. No full vulnerability audit is claimed.

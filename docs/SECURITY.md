@@ -61,3 +61,9 @@ The [local runner](POSTMAN.md) gates CLI 1.96.0, fixes loopback targets, prevent
 ## TLS foundation controls
 
 [TLS guide](TLS.md) documents loopback HTTPS, leaf-only read-only mounts, protected private material, no overwrite/partial-directory replacement, local Docker endpoint pinning, inherited override filtering and guarded cleanup. Script tests exercise these boundaries; actual handshakes reject wrong hostname and untrusted CA. Host trust remains unchanged; browser trust, renewal automation and enterprise identity remain pending. HTTP bootstrap and internal HTTP still exist. Parent directories must be trusted; filesystem checks are not an atomic sandbox against a malicious concurrent host actor. Windows ACL recovery and its failed attempts are retained in the [investigation](troubleshooting/tls-foundation.md).
+
+## Keycloak foundation boundary
+
+Private pinned Keycloak and ephemeral non-root operator use internal identity-data; no host ports or Docker socket. Database role has no superuser/create-db/create-role/replication/bypass-RLS flags; adoption rejects inherited memberships and wrong database ownership/password without rotation. New credentials use a protected ignored directory and existing .env is untouched. Realm/client enforce code-only public PKCE S256, exact redirects/origin/logout, 120-second tokens and refresh rotation. Existing configuration drift is rejected. No application JWT/membership enforcement is implied.
+
+Administrative credentials remain in protected local storage and Keycloak bootstrap environment; the ephemeral operator also receives database administration access. Removal/rotation and identity backup/restore remain before full cutover. Internal HTTP and bootstrap API remain explicit gaps. Application restore evidence checks three table counts only; it is not complete recovery or policy validation. [Runbook](KEYCLOAK.md) lists remaining integration work.

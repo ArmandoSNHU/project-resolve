@@ -169,3 +169,7 @@ Follow [POSTMAN.md](POSTMAN.md): dry-run, capability check, then explicit run ag
 ## Optional TLS gateway
 
 Follow [TLS lifecycle and recovery](TLS.md). Run `python scripts/tls.py verify --run`; expected two healthy HTTPS endpoints and both negative trust/hostname checks rejected. Check tools and existing certificate access before changing services. Do not regenerate material. Base-only web recreation can remove the overlay; use TLS disable/enable with dry runs for scoped recovery. HTTP remains available during this milestone. Browser trust and OIDC remain pending.
+
+## Private identity service
+
+Use [Keycloak workflow](KEYCLOAK.md): default dry run, protected setup, preflight, application backup/restore drill, start, repeated provision and verify. Expected all realm/client/issuer/JWKS flags true with auth_cutover false. Keycloak container running status is not a healthcheck; use explicit operator verification. Include base/TLS/identity overlays for lifecycle to preserve network attachments. Do not remove the intentional Keycloak orphan reported by base-only test commands. Identity restart preserves its PostgreSQL database; credential/realm drift requires inspection, not reset. Report-server cleanup must verify the actual port has no listener.

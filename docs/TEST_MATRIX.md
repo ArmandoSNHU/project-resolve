@@ -131,3 +131,9 @@ The real collection has 14 named assertions covering the flows listed in [POSTMA
 `scripts/test_tls.py` adds 13 tests: side-effect-free default; existing and partial material preservation; certificate SAN/chain/key checks; wrong hostname and mismatched key rejection; resolved-path containment; Compose scope/leaf mounts; occupied-port refusal; modern protocol/safe logging; remote Docker override filtering; Windows ACL version gate; replaced-directory cleanup preservation. They generate only disposable certificates under ignored artifacts. The combined scripts suite now has 26 tests (13 TLS, 11 Postman, 2 safety).
 
 `python scripts/tls.py verify --run` separately validates real TLS, two HTTPS health endpoints and wrong-hostname/untrusted-CA rejection. Earlier runtime inspection checked mounts/ports, three private-path probes and disable/re-enable recovery. These are not browser trust, OIDC or learner exercise tests. Backend/frontend/Linux counts remain 28/12/10 from the recorded TLS baseline. See [verification](VERIFICATION.md).
+
+## Keycloak foundation
+
+`scripts/test_identity.py` has ten tests: no-side-effect default; complete/partial credential preservation; linked-path rejection; local Compose/filtered environment; private digest-pinned service; startup stop on backup failure; sanitized failed subprocess output; realm/client policy; inherited DB-role rejection; existing configuration drift rejection. Full scripts total 36 (10 identity + 13 TLS + 11 Postman + 2 safety).
+
+Real operator checks separately prove database ownership/restricted flags, application dump/restore row counts, repeat realm/client provisioning, exact issuer, RS256 JWKS and identity restart persistence. Backend 28, frontend 12 and Linux 10 passed on this increment. No browser sign-in, JWT signature/claims, tenant membership, OIDC API cutover or identity-database restore is tested yet. [Executed results](VERIFICATION.md).

@@ -1,0 +1,24 @@
+PROJECT RESOLVE - RECORDED KEYCLOAK FOUNDATION VERIFICATION
+
+{
+  "checked_at": "2026-12-02T06:37:06.743126+00:00",
+  "keycloak_version": "26.8.2",
+  "private_service": true,
+  "realm_contract": true,
+  "client_pkce_contract": true,
+  "issuer_verified": true,
+  "jwks_rs256": true,
+  "repeat_provisioning": "passed",
+  "keycloak_restart_verification": "passed",
+  "application_backup_retained": true,
+  "application_restore_counts_match": true,
+  "script_suite": "36 tests OK",
+  "backend_suite": "28 passed, 1 warning in 2.31s",
+  "frontend_suite": "12 passed",
+  "linux_suite": "10 tests OK",
+  "application_auth": "bootstrap; OIDC integration pending",
+  "browser_trust": "not installed; validation pending"
+}
+
+Real private-service and operator checks.
+Not a browser login, JWT authorization or completed learner exercise.
