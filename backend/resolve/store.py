@@ -20,6 +20,7 @@ class Store:
         try:
             with psycopg.connect(self.database_url, connect_timeout=3) as conn:
                 conn.execute('SELECT 1 FROM tickets LIMIT 0')
+                conn.execute('SELECT 1 FROM organizations LIMIT 0')
             return True
         except psycopg.Error:
             return False
@@ -34,10 +35,25 @@ class Store:
 
     def create_ticket(self, tenant_id, data):
         with self.tenant(tenant_id) as conn:
+            severity = data.severity
+            if severity is None:
+                severity = conn.execute('SELECT default_severity FROM organizations').fetchone()['default_severity']
             ticket = conn.execute('INSERT INTO tickets (tenant_id,title,description,severity) VALUES (%s,%s,%s,%s) RETURNING *',
-                                  (tenant_id, data.title, data.description, data.severity)).fetchone()
+                                  (tenant_id, data.title, data.description, severity)).fetchone()
             conn.execute('INSERT INTO audit_events (tenant_id,action,resource_id) VALUES (%s,%s,%s)', (tenant_id, 'ticket.created', ticket['id']))
             return ticket
+
+    def get_organization(self, tenant_id):
+        with self.tenant(tenant_id) as conn:
+            return conn.execute('SELECT * FROM organizations').fetchone()
+
+    def update_organization(self, tenant_id, data):
+        with self.tenant(tenant_id) as conn:
+            profile = conn.execute('UPDATE organizations SET display_name=%s,timezone=%s,default_severity=%s,version=version+1,updated_at=now() WHERE version=%s RETURNING *',
+                                   (data.display_name, data.timezone, data.default_severity, data.version)).fetchone()
+            if profile:
+                conn.execute('INSERT INTO audit_events (tenant_id,action,resource_id) VALUES (%s,%s,%s)', (tenant_id, 'organization.updated', profile['id']))
+            return profile
 
     def update_ticket(self, tenant_id, ticket_id, status):
         with self.tenant(tenant_id) as conn:

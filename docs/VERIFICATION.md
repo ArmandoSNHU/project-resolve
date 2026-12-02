@@ -79,3 +79,25 @@ New optional tools profile verified with fresh one-shot containers after final r
 Total automated coverage is 35 cases/methods (15 backend, 8 frontend, 2 safety, 10 Linux), excluding extra unittest parameter subtests. Live probes and smoke are separate counts. The permission test validates cleanup. No dependency outage or Linux VM administration is claimed. Test database and temporary localhost report server stopped; one-shot tools containers removed themselves. Core services remained running.
 
 The initial tests failed before implementation. A subsequent failure exposed noexec PATH fall-through to real tools; this was corrected before final verification. The screenshot renders actual recorded command output, not a terminal or live dashboard. No learner credit is assigned.
+
+
+## Organization configuration milestone - 2026-12-01 (local date)
+
+Implemented pre-provisioned organization settings with FORCE RLS, column-scoped update privileges, optimistic concurrency and transactional audit writes. Actual live evidence: [organization report](evidence/2026-12-01-organization-live.txt). Workflow and limitations: [configuration guide](ORGANIZATION_GUIDE.md). Investigation history: [troubleshooting record](troubleshooting/organization-configuration.md).
+
+| Executed check | Actual result |
+|---|---|
+| Full backend container suite | `28 passed, 1 warning in 2.25s` |
+| Frontend container suite | `Test Files 2 passed (2)`; `Tests 12 passed (12)` |
+| Safety suite | `Ran 2 tests in 0.003s` / `OK` |
+| Linux suite | `Ran 10 tests in 0.659s` / `OK` |
+| Organization HTTP acceptance through NGINX | `11 organization live checks passed` |
+| Core HTTP smoke after rebuild | `7 live smoke checks passed` |
+| Browser demo settings save | Default severity changed to S2, version advanced to 2, explicit session-only success shown |
+| Final browser geometry | `PASS mobile` at 390 x 844 and `PASS desktop` at 1440 x 1100; no document horizontal overflow |
+
+Total: 52 automated cases/methods, plus separate 11 organization and 7 core live checks. Frontend tests were rerun after the final mobile CSS change. Browser screenshots show demo mode, not authenticated live UI; live persistence/isolation was separately checked over HTTP. No full browser live-login suite, SSO, user-level authorization or public signup is claimed.
+
+Migration 002 applied to the existing lab; rerunning numbered migrations preserved saved settings and existing ticket IDs. API restart preserved the profile. Original editable settings were restored using version guards; versions and audit records intentionally advanced. Two synthetic organization smoke tickets remain from the initial failed and corrected acceptance attempts. The first harness failed on transient non-JSON proxy response during restart; its restoration was recovered safely, then the corrected run passed. Core smoke retained an additional synthetic ticket. None counts as an assessed exercise.
+
+Changed services rebuilt/restarted before capture, and the browser explicitly reloaded the final assets. UI asset provenance is in the screenshot index. Independent read-only review found no blocking isolation/transaction defect; its stale-notice recommendation was reproduced with failing tests and fixed, and its audit-count coverage improvement was applied. Application dependencies were unchanged.

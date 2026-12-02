@@ -61,3 +61,72 @@ test('successful creation is acknowledged even if the following refresh fails', 
   expect(screen.getByRole('status').textContent).toContain('Ticket created');
   expect(screen.getByText('No current readings available')).toBeTruthy();
 });
+
+test('organization demo save updates workspace and default ticket severity', async () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', {name: 'Organization'}));
+  fireEvent.change(screen.getByLabelText('Organization name'), {target: {value: 'Northstar Demo Operations'}});
+  fireEvent.change(screen.getByLabelText('Default ticket severity'), {target: {value: 'S2'}});
+  fireEvent.click(screen.getByRole('button', {name: 'Save configuration'}));
+  expect(await screen.findByText('Demo configuration saved for this session.')).toBeTruthy();
+  expect(screen.getAllByText('Northstar Demo Operations').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', {name: 'New ticket'}));
+  expect((screen.getByLabelText('Severity') as HTMLSelectElement).value).toBe('S2');
+});
+
+test('live organization conflict keeps draft and does not claim saved', async () => {
+  const profile = {id:'organization-1',tenant_id:'northstar',display_name:'Northstar Parts',timezone:'UTC',default_severity:'S3',version:1};
+  vi.stubGlobal('fetch', vi.fn(async (url: string, options: RequestInit) => {
+    if (options.method === 'PUT') return {ok:false,status:409};
+    return {ok:true,json:async () => url.endsWith('/organization') ? profile : url.endsWith('/me') ? {organization:'Northstar Parts',tenant_id:'northstar'} : url.endsWith('/services') ? {services:[],checked_at:null} : []};
+  }));
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', {name:'Connect local lab'}));
+  fireEvent.change(screen.getByLabelText('Bootstrap token'),{target:{value:'a'.repeat(40)}});
+  fireEvent.click(screen.getByRole('button',{name:'Connect'}));
+  await screen.findByText('Connected to your local lab.');
+  fireEvent.click(screen.getByRole('button',{name:'Organization'}));
+  fireEvent.change(screen.getByLabelText('Organization name'),{target:{value:'Retain this draft'}});
+  fireEvent.click(screen.getByRole('button',{name:'Save configuration'}));
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('changed'));
+  expect((screen.getByLabelText('Organization name') as HTMLInputElement).value).toBe('Retain this draft');
+  expect(screen.queryByText('Configuration saved to the local lab.')).toBeNull();
+});
+
+test('live organization save uses server version and updates workspace', async () => {
+  const profile = {id:'organization-1',tenant_id:'northstar',display_name:'Northstar Parts',timezone:'UTC',default_severity:'S3',version:7};
+  const fetcher = vi.fn(async (url: string, options: RequestInit) => {
+    if (options.method === 'PUT') {
+      const body=JSON.parse(String(options.body));
+      expect(body.version).toBe(7); expect(body.tenant_id).toBeUndefined();
+      return {ok:true,json:async () => ({...profile,...body,version:8})};
+    }
+    return {ok:true,json:async () => url.endsWith('/organization') ? profile : url.endsWith('/me') ? {organization:'Northstar Parts',tenant_id:'northstar'} : url.endsWith('/services') ? {services:[],checked_at:null} : []};
+  });
+  vi.stubGlobal('fetch',fetcher); render(<App />);
+  fireEvent.click(screen.getByRole('button',{name:'Connect local lab'}));
+  fireEvent.change(screen.getByLabelText('Bootstrap token'),{target:{value:'a'.repeat(40)}});
+  fireEvent.click(screen.getByRole('button',{name:'Connect'}));
+  await screen.findByText('Connected to your local lab.');
+  fireEvent.click(screen.getByRole('button',{name:'Organization'}));
+  fireEvent.change(screen.getByLabelText('Organization name'),{target:{value:'Northstar Live Operations'}});
+  fireEvent.click(screen.getByRole('button',{name:'Save configuration'}));
+  expect(await screen.findByText('Configuration saved to the local lab.')).toBeTruthy();
+  expect(screen.getAllByText('Northstar Live Operations').length).toBeGreaterThan(0);
+  expect(screen.getByText('Version 8')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Disconnect'}));
+  expect(screen.queryByText('Configuration saved to the local lab.')).toBeNull();
+});
+
+test('connecting live clears demo configuration success', async () => {
+  vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('Unavailable')));
+  render(<App />);
+  fireEvent.click(screen.getByRole('button',{name:'Organization'}));
+  fireEvent.click(screen.getByRole('button',{name:'Save configuration'}));
+  await screen.findByText('Demo configuration saved for this session.');
+  fireEvent.click(screen.getByRole('button',{name:'Connect local lab'}));
+  fireEvent.change(screen.getByLabelText('Bootstrap token'),{target:{value:'a'.repeat(40)}});
+  fireEvent.click(screen.getByRole('button',{name:'Connect'}));
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Demo configuration saved for this session.')).toBeNull();
+});

@@ -2,7 +2,9 @@
 
 ## Restart Point
 
-Coordination: **Linux Operations layer verified and pushed**. Guide: docs/LINUX_OPERATIONS.md. Plan: docs/superpowers/plans/2026-12-01-linux-operations.md. Full Linux VM, systemd/SSH and packet capture remain future work. Continue remaining Phase 1 application scope after this milestone; retain Linux tests in verification.
+Coordination: **organization configuration verified; preparing milestone push**. Guide: docs/ORGANIZATION_GUIDE.md. Added tenant profiles, version conflicts, audited saves and dashboard settings. Current suite: 28 backend + 12 frontend + 2 safety + 10 Linux = 52. Next milestone: Phase 2 Keycloak/OIDC roles, onboarding and local TLS design; no public signup or enterprise identity implemented yet.
+
+Prior milestone: **Linux Operations layer verified and pushed**. Guide: docs/LINUX_OPERATIONS.md. Plan: docs/superpowers/plans/2026-12-01-linux-operations.md. Full Linux VM, systemd/SSH and packet capture remain future work. Continue remaining Phase 1 application scope after this milestone; retain Linux tests in verification.
 
 2026-12-01 push cadence: Mando requested one step at a time with a few seconds between pushes and sensitive-information checks first. Persisted a minimum five-second interval and sequential verification in AGENTS.md. Existing milestones were already pushed; this change records the workflow preference only.
 
@@ -12,22 +14,35 @@ Workflow documentation validation: `PASS: configured secrets and selected creden
 
 2026-12-01 requirement update: Mando requested ongoing documentation of troubleshooting during the build. Persisted in AGENTS.md completion standard: record investigations and evidence as failures occur, including failed hypotheses, root cause, fix and regression verification; retain unresolved findings honestly. Apply this on the next implementation step.
 
-Coordination update: **operations, verification and security documentation complete**. Read docs/OPERATIONS.md, docs/TEST_MATRIX.md and docs/SECURITY.md alongside the verification record. Keep these current as each layer is implemented. No application behavior changed.
+Prior milestone: **operations, verification and security documentation complete**. Read docs/OPERATIONS.md, docs/TEST_MATRIX.md and docs/SECURITY.md alongside the verification record. Keep these current as each layer is implemented. No application behavior changed.
 
-Screenshot requirement: use computer use yourself to capture verified visible milestones throughout development, following docs/PORTFOLIO.md. Mando explicitly authorized project-scoped navigation/viewing and screenshot capture; no repeat permission request is needed. Two reviewed browser screenshots now exist in docs/screenshots/INDEX.md. Windows computer-use node_repl was unavailable; Playwright was the disclosed fallback.
+Screenshot requirement: use computer use yourself to capture verified visible milestones throughout development, following docs/PORTFOLIO.md. Mando explicitly authorized project-scoped navigation/viewing and screenshot capture; no repeat permission request is needed. Reviewed captures are indexed in docs/screenshots/INDEX.md. Windows computer-use node_repl was unavailable; Playwright was the disclosed fallback.
 
 Latest requirement: build toward a high-tech dashboard launchable from GitHub Pages. See the dashboard sections in PROJECT_SPEC.md and docs/ARCHITECTURE.md and the cross-phase roadmap requirement. Preserve private lab defaults; Pages deployment and public backend exposure are not authorized.
 
-Coordination status: **Phase 1 core slice verified; ready to continue remaining Phase 1 scope**. User said Continue after the architecture and dashboard/screenshot requirements. Plan: docs/PHASE1_PLAN.md. Prior documentation-only observations below are historical.
+Historical core milestone: **Phase 1 core slice verified**. User said Continue after the architecture and dashboard/screenshot requirements. Plan: docs/PHASE1_PLAN.md. Prior documentation-only observations below are historical.
 
 Read `AGENTS.md`, then this file, README.md, docs/VERIFICATION.md and docs/PHASE1_PLAN.md. React/FastAPI/PostgreSQL/Redis/NGINX are running locally on loopback port 8088. Dependency lockfiles, API docs, tests and screenshots exist. No CI, enterprise SSO or executed training exercises exist.
 
 1. Check `git status` on feature/phase1-core and preserve changes. Incremental milestone pushes are authorized; Pages deployment/public backend exposure remain unauthorized.
-2. Reproduce `python scripts/lab.py test` (15 backend, 8 frontend tests) and `python -m unittest discover -s scripts -p test_safety.py` (2 tests) before changing behavior. Container tests are authoritative; host Node is too old for the pinned jsdom support range.
-3. Continue remaining Phase 1 scope: organization/configuration workflow and acceptance coverage, then Phase 2 Keycloak/onboarding/TLS. Bootstrap access is temporary and local-only. Do not call the entire Phase 1 complete.
+2. Reproduce `python scripts/lab.py test` (28 backend, 12 frontend tests) and `python -m unittest discover -s scripts -p test_safety.py` (2 tests) before changing behavior. Container tests are authoritative; host Node is too old for the pinned jsdom support range.
+3. Next: design and implement Phase 2 Keycloak/OIDC, roles, onboarding and local TLS. Organization configuration is now delivered for the two pre-provisioned tenants; individual accounts and enterprise onboarding are not. Bootstrap remains temporary and local-only. Include the Linux suite in relevant verification.
 4. For the running lab use `python scripts/lab.py recover` or project-scoped rebuild; `start` deliberately refuses an occupied port. All Compose calls must pass `--project-name project-resolve`.
 5. Screenshot current verified milestones; keep raw captures ignored and reviewed copies with metadata. No training completions may be fabricated from demo tickets or smoke checks.
 
+
+## 2026-12-01 - Organization configuration delivery
+
+- Delivered migration 002 with pre-provisioned profiles, FORCE RLS, column-scoped runtime privileges, numbered migration ledger, GET/PUT configuration, version conflicts, transactional audit and organization default ticket severity. Existing tickets preserved; migration replay verified.
+- Dashboard Organization view supports demo and live saves, conflict feedback and retained drafts. Decorative navigation glyphs hidden from assistive technology; stale success notices cleared on mode changes; mobile navigation wraps without horizontal overflow.
+- TDD: backend `13 failed, 15 passed, 1 warning in 1.86s` before implementation; UI `3 failed | 8 passed (11)`. Review regression then reproduced `2 failed | 10 passed (12)` before notice fix. Final backend `28 passed, 1 warning in 2.25s`; frontend `Tests 12 passed (12)`; safety `Ran 2 tests in 0.003s` / `OK`; Linux `Ran 10 tests in 0.659s` / `OK`. Total 52 automated cases/methods. Final mobile CSS passed build, frontend suite and live browser assertions.
+- Live: `11 organization live checks passed`; `7 live smoke checks passed`. Configuration survived migration replay and API restart; Cedar remained unchanged. Restored original editable settings using version guards; audit/version history retained. Two configuration smoke tickets plus core smoke ticket retained, no exercise credit.
+- First live acceptance harness failed on transient non-JSON proxy response during restart. Recovered the original settings only after matching known version/values, then reran with saved checkpoint and bounded readiness handling. Troubleshooting documented in docs/troubleshooting/organization-configuration.md alongside accessibility, notice and mobile/stale-asset findings.
+- Independent read-only review found no blocking tenant/transaction issue. Both recommendations addressed: mode-switch notice regression and exact audit-count assertion.
+- Captured and reviewed desktop/mobile demo screenshots after rebuild and explicit browser reload. Windows node_repl unavailable; Playwright fallback disclosed. Published copies contain no credentials. HTTP acceptance evidence is separate from demo screenshots.
+- Customer guide, Postman GET/PUT requests, API/architecture/operations/security/test docs updated. No new dependencies, public exposure, host network changes or external sends. Postman collection execution is not claimed. Test DB stopped; core remains healthy on loopback.
+- Documentation/security verification: `109 local documentation links verified; AGENTS.md within 150 lines`; `Postman JSON valid; token placeholder empty`; `Candidate secret scan PASS; .env excluded; screenshots visually reviewed`; `git diff --check` passed.
+- Restart: verify Git state and this milestone push, then proceed to Phase 2 design. Preserve local .env and existing lab data; do not rerun smoke without noting its synthetic writes and restart effects.
 
 ## 2026-12-01 - Linux Operations delivery
 

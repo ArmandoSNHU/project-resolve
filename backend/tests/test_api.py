@@ -119,3 +119,82 @@ def test_interactive_docs_not_advertised_until_self_hosted():
         assert c.get('/docs').status_code == 404
         assert c.get('/redoc').status_code == 404
         assert c.get('/openapi.json').status_code == 200
+
+
+def org_payload(profile, **changes):
+    return {**{k: profile[k] for k in ('display_name', 'timezone', 'default_severity', 'version')}, **changes}
+
+
+def test_organization_requires_auth(client):
+    assert client.get('/api/v1/organization').status_code == 401
+    assert client.put('/api/v1/organization', json={}).status_code == 401
+
+
+def test_organization_update_isolated_persistent_and_audited(client, settings):
+    north = client.get('/api/v1/organization', headers=headers()).json()
+    cedar = client.get('/api/v1/organization', headers=headers('cedar')).json()
+    with Store(settings.database_url).tenant('northstar') as conn:
+        before = conn.execute("SELECT count(*) FROM audit_events WHERE resource_id=%s AND action='organization.updated'", (north['id'],)).fetchone()['count']
+    result = client.put('/api/v1/organization', headers={**headers(), 'X-Tenant-ID': 'cedar'},
+                        json=org_payload(north, display_name='Northstar Implementation Lab', default_severity='S2'))
+    assert result.status_code == 200
+    saved = result.json()
+    assert saved['tenant_id'] == 'northstar' and saved['version'] == north['version'] + 1
+    assert client.get('/api/v1/organization', headers=headers('cedar')).json() == cedar
+    assert client.get('/api/v1/me', headers=headers()).json()['organization'] == saved['display_name']
+    with TestClient(create_app(settings)) as second:
+        assert second.get('/api/v1/organization', headers=headers()).json() == saved
+    with Store(settings.database_url).tenant('northstar') as conn:
+        assert conn.execute("SELECT count(*) FROM audit_events WHERE resource_id=%s AND action='organization.updated'", (saved['id'],)).fetchone()['count'] == before + 1
+    ticket = client.post('/api/v1/tickets', headers=headers(), json={'title': 'Uses configured default'}).json()
+    assert ticket['severity'] == 'S2'
+    assert client.post('/api/v1/tickets', headers=headers(), json={'title': 'Explicit override', 'severity': 'S3'}).json()['severity'] == 'S3'
+
+
+def test_organization_stale_write_conflicts_without_audit(client, settings):
+    profile = client.get('/api/v1/organization', headers=headers()).json()
+    first = client.put('/api/v1/organization', headers=headers(), json=org_payload(profile, timezone='UTC'))
+    assert first.status_code == 200
+    with Store(settings.database_url).tenant('northstar') as conn:
+        count = conn.execute('SELECT count(*) FROM audit_events').fetchone()['count']
+    assert client.put('/api/v1/organization', headers=headers(), json=org_payload(profile, display_name='Stale edit')).status_code == 409
+    assert client.get('/api/v1/organization', headers=headers()).json() == first.json()
+    with Store(settings.database_url).tenant('northstar') as conn:
+        assert conn.execute('SELECT count(*) FROM audit_events').fetchone()['count'] == count
+
+
+@pytest.mark.parametrize('change', [{'display_name': ' '}, {'display_name': 'x'*121}, {'timezone': 'Bad/Zone'}, {'default_severity': 'S9'}, {'tenant_id': 'cedar'}, {'version': 0}, {'version': True}, {'version': '1'}])
+def test_organization_invalid_input(client, change):
+    profile = client.get('/api/v1/organization', headers=headers()).json()
+    assert client.put('/api/v1/organization', headers=headers(), json=org_payload(profile, **change)).status_code == 422
+
+
+def test_organization_rls_and_privileges(client, settings):
+    north = client.get('/api/v1/organization', headers=headers()).json()
+    with psycopg.connect(settings.database_url) as conn:
+        assert conn.execute('SELECT id FROM organizations').fetchall() == []
+        conn.execute("SELECT set_config('app.tenant_id','cedar',true)")
+        assert conn.execute('SELECT id FROM organizations WHERE id=%s', (north['id'],)).fetchall() == []
+        assert conn.execute('UPDATE organizations SET display_name=%s WHERE id=%s', ('Forbidden', north['id'])).rowcount == 0
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("UPDATE organizations SET tenant_id='northstar' WHERE tenant_id='cedar'")
+
+
+def test_organization_audit_failure_rolls_back(client, monkeypatch):
+    from contextlib import contextmanager
+    profile = client.get('/api/v1/organization', headers=headers()).json()
+    original = Store.tenant
+    class FailAudit:
+        def __init__(self, conn): self.conn = conn
+        def execute(self, query, *args):
+            if query.startswith('INSERT INTO audit_events'):
+                raise psycopg.OperationalError('Synthetic audit failure')
+            return self.conn.execute(query, *args)
+    @contextmanager
+    def failing(self, tenant_id):
+        with original(self, tenant_id) as conn:
+            yield FailAudit(conn)
+    with monkeypatch.context() as patch:
+        patch.setattr(Store, 'tenant', failing)
+        assert client.put('/api/v1/organization', headers=headers(), json=org_payload(profile, display_name='Must roll back')).status_code == 503
+    assert client.get('/api/v1/organization', headers=headers()).json() == profile

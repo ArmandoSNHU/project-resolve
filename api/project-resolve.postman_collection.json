@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Project Resolve · Phase 1",
+    "name": "Project Resolve \u00b7 Phase 1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Local synthetic lab only. Set token privately; never save or export populated credentials."
   },
@@ -15,6 +15,10 @@
     },
     {
       "key": "ticket_id",
+      "value": ""
+    },
+    {
+      "key": "organization_version",
       "value": ""
     }
   ],
@@ -131,6 +135,48 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"status\": \"investigating\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read organization configuration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/organization"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Organization loaded', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set('organization_version', pm.response.json().version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Save organization configuration (run read first)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/organization",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"display_name\": \"Northstar Parts\",\n  \"timezone\": \"UTC\",\n  \"default_severity\": \"S3\",\n  \"version\": {{organization_version}}\n}",
           "options": {
             "raw": {
               "language": "json"

@@ -137,7 +137,7 @@ Expected: `PONG`. Redis currently participates in readiness, not ticket caching 
 | Lifecycle/log safety | `python -m unittest discover -s scripts -p test_safety.py` | Mocked commands/static config reads | Both tests pass |
 | Live workflow | `python scripts/smoke.py` | Creates/updates/retains one synthetic ticket in live lab | 7 checks pass; not an exercise completion |
 | Restart persistence | `python scripts/smoke.py --restart` | Same writes plus API restart | 8 checks pass, including post-restart read |
-| Recovery | `python scripts/lab.py recover --dry-run`, then `python scripts/lab.py recover`, then smoke | Restarts project services; preserves volumes; migration may reapply its idempotent setup | Readiness and business flow pass; compare evidence before/after |
+| Recovery | `python scripts/lab.py recover --dry-run`, then `python scripts/lab.py recover`, then smoke | Restarts project services; preserves volumes; migration applies only unapplied numbered files | Readiness and business flow pass; compare evidence before/after |
 
 Capture logs before recovery when possible. A dry-run currently reports fixed scope and intended action; it is not a comprehensive capability or permission test. Test profile services can remain after the suite; stop the unused test DB with `docker compose --project-name project-resolve --profile test stop postgres-test`. Do not stop core Redis while the live lab is in use.
 
@@ -154,3 +154,10 @@ Future monitoring acceptance: deploy Prometheus/Grafana/Loki/OTel and trace stor
 “I separate process health, dependency readiness and customer transactions. I first check the host and container boundary, then ingress and application behavior, then database/cache dependencies. I test tenant isolation both through HTTP and directly with the restricted database role. A passing PING is not proof of customer success, so I also run a persisted transaction across an API restart. I retain outputs and document where monitoring or security coverage is still incomplete.”
 
 For each demonstration record: date/timezone, commit, environment/vantage, layer/check ID, exact command, exit code, sanitized output, interpretation, limitations and evidence path. Store raw output under ignored `artifacts/`; publish only reviewed extracts. Link screenshots only when they show the relevant state; a topology picture is not proof of network reachability.
+
+
+## Organization configuration checks
+
+Use the [configuration guide](ORGANIZATION_GUIDE.md) for the UI/API acceptance sequence and schema checks. Verify the token-bound profile, save with its last-read version, refresh, verify the default on a new ticket and check the other tenant remains unchanged. A 409 is a stale-write signal: preserve the draft, refresh and compare. Do not automatically retry against a newer version. A successful save is not enterprise onboarding completion.
+
+During an API restart, NGINX can briefly return an HTML 502 page. Diagnostic clients must inspect HTTP status/content before assuming JSON and use bounded readiness retries. Save a recovery checkpoint before changing configuration for a smoke test; restore with optimistic version checking so a concurrent operator edit is not overwritten. Readiness now checks access to both tickets and organizations tables plus Redis; it still does not prove customer write/audit behavior.

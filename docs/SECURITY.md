@@ -46,3 +46,10 @@ If a credential is exposed, stop sharing the artifact, identify the affected sec
 5. Before integrations or incident execution, implement webhook signature/replay checks, destination restrictions, project-service allowlists, dry-run capability checks and reliable recovery tests.
 
 Public backend exposure requires a separate validated design and authorization. The current localhost bootstrap lab is not ready for Internet-facing deployment.
+
+
+## Organization control extension
+
+Migration 002 enables and forces RLS on organizations. The runtime role has SELECT and column-scoped UPDATE; tenant identity, UUID, INSERT and DELETE are not granted. GET/PUT membership comes exclusively from bootstrap authentication. Strict validation rejects unknown fields and invalid revisions; version comparison and increment occur in the update statement. The update and audit insert commit together. Tests verify cross-tenant denial, identity-column denial, stale-write nonmutation and audit-failure rollback.
+
+All holders of a tenant bootstrap token can configure that tenant; individual administrator RBAC remains Phase 2. Audit records store action/resource identity without configuration payload or individual user attribution. There is no checksum enforcement for applied migration files. Reporting timezone does not alter authorization or token handling.

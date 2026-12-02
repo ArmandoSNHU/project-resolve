@@ -6,6 +6,9 @@ Repository changes, not deployment claims. Current state and verification belong
 
 ### Added
 
+- Persisted tenant organization configuration, optimistic version conflicts, transactional audit writes, ticket severity defaults and an accessible demo/live configuration screen.
+- Migration 002, configuration acceptance guide/Postman requests and regression coverage for tenant/RLS boundaries, audit rollback and mode-switch feedback.
+
 - Optional non-root Linux tools profile, fixed-target Bash diagnostics, disposable permission recovery, ten behavioral test methods and Linux operations/troubleshooting documentation.
 
 - Layer-by-layer operations runbook, test-to-control matrix and security baseline with explicit monitoring/coverage gaps and read-only runtime evidence.
@@ -28,6 +31,6 @@ Repository changes, not deployment claims. Current state and verification belong
 
 ### Not yet implemented
 
-- Enterprise authentication/onboarding, customer configuration APIs, telemetry, webhook workers, fault adapters and CI.
+- Enterprise authentication/onboarding, telemetry, webhook workers, fault adapters and CI.
 - Later-phase dependency/image pins and their compatibility validation.
 - Completed exercises, measured performance results and customer case studies.

@@ -20,7 +20,7 @@ class TicketCreate(BaseModel):
     model_config = ConfigDict(extra='forbid')
     title: str = Field(min_length=1, max_length=160)
     description: str = Field(default='', max_length=4000)
-    severity: Literal['S1', 'S2', 'S3'] = 'S3'
+    severity: Literal['S1', 'S2', 'S3'] | None = None
 
     @field_validator('title')
     @classmethod
@@ -33,6 +33,21 @@ class TicketCreate(BaseModel):
 class TicketUpdate(BaseModel):
     model_config = ConfigDict(extra='forbid')
     status: Literal['open', 'investigating', 'resolved']
+
+
+class OrganizationUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    display_name: str = Field(min_length=1, max_length=120)
+    timezone: Literal['UTC', 'America/Chicago', 'Europe/London']
+    default_severity: Literal['S1', 'S2', 'S3']
+    version: int = Field(strict=True, ge=1, le=2147483646)
+
+    @field_validator('display_name')
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError('Organization name cannot be blank')
+        return value.strip()
 
 
 def create_app(settings=None):
@@ -89,7 +104,24 @@ def create_app(settings=None):
 
     @app.get('/api/v1/me')
     def me(tenant_id=Depends(tenant)):
-        return {'tenant_id': tenant_id, 'organization': {'northstar': 'Northstar Parts', 'cedar': 'Cedar Services'}[tenant_id], 'auth_mode': 'local-bootstrap'}
+        profile = store.get_organization(tenant_id)
+        if not profile:
+            raise HTTPException(404, 'Organization not configured')
+        return {'tenant_id': tenant_id, 'organization': profile['display_name'], 'auth_mode': 'local-bootstrap'}
+
+    @app.get('/api/v1/organization')
+    def get_organization(tenant_id=Depends(tenant)):
+        profile = store.get_organization(tenant_id)
+        if not profile:
+            raise HTTPException(404, 'Organization not configured')
+        return profile
+
+    @app.put('/api/v1/organization')
+    def update_organization(data: OrganizationUpdate, tenant_id=Depends(tenant)):
+        profile = store.update_organization(tenant_id, data)
+        if not profile:
+            raise HTTPException(409, 'Configuration changed; refresh and review before saving')
+        return profile
 
     @app.get('/api/v1/services')
     def services(tenant_id=Depends(tenant)):

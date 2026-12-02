@@ -1,0 +1,15 @@
+Organization configuration live verification
+UTC: 2026-12-02T00:50:04.407373+00:00
+Actual agent-executed checks; no learner completion.
+PASS anonymous configuration rejected
+PASS Northstar profile loaded
+PASS distinct Cedar profile loaded
+PASS configuration saved with version increment
+PASS stale write rejected with 409
+PASS Cedar settings unchanged
+PASS new ticket uses configured S2 severity
+PASS migration rerun preserves saved configuration
+PASS migration rerun preserves prior tickets
+PASS configuration survives API restart
+PASS original editable settings restored without overwriting a newer edit
+Synthetic smoke ticket and audit history retained; original editable settings restored. Versions intentionally advanced.

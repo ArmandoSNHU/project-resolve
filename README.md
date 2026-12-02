@@ -2,7 +2,7 @@
 
 An enterprise SaaS homelab for investigating customer issues, delivering integrations, and demonstrating support and solutions engineering skills on a single Windows host.
 
-**Phase 1 core slice is runnable locally.** The React dashboard supports a clearly labeled demo workspace and a live tenant-scoped ticket workflow backed by PostgreSQL, Redis, FastAPI and NGINX. Enterprise SSO, webhooks, observability and incident execution remain later phases. Exercises are specifications, not completed incident records. See [STATE.md](STATE.md) for authoritative progress and verification evidence.
+**Phase 1 core and organization configuration are runnable locally.** The React dashboard supports a clearly labeled demo workspace and a live tenant-scoped ticket workflow backed by PostgreSQL, Redis, FastAPI and NGINX. Organization settings support audited saves, version conflicts and default ticket severity. Enterprise SSO, webhooks, observability and incident execution remain later phases. Exercises are specifications, not completed incident records. See [STATE.md](STATE.md) for authoritative progress and verification evidence.
 
 Repository: https://github.com/ArmandoSNHU/project-resolve
 
@@ -25,6 +25,7 @@ Training covers technical/customer support, network and cloud support, applicati
 | [Dependency policy](docs/DEPENDENCIES.md) | Selection, pinning and compatibility gate |
 | [Operations guide](docs/OPERATIONS.md) | Layer-by-layer checks, expected results, logs and recovery |
 | [Linux Operations](docs/LINUX_OPERATIONS.md) | Non-root Debian shell, Bash probes and disposable permission recovery |
+| [Organization configuration](docs/ORGANIZATION_GUIDE.md) | Tenant settings, conflict handling, migrations and customer handoff checks |
 | [Test matrix](docs/TEST_MATRIX.md) | Existing assertions, general verification and coverage gaps |
 | [Security controls](docs/SECURITY.md) | Implemented safeguards, verification and residual risks |
 | [Changelog](CHANGELOG.md) | Repository changes |

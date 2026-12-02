@@ -4,7 +4,7 @@ This connects operational/security claims to **tests that exist**, what they act
 
 ## Run the general verification
 
-The additional [Linux layer](LINUX_OPERATIONS.md) has ten unittest methods in `linux/test_linux.py`: no-network dry-run, invalid arguments, capability probe, successful seven-check report, DNS failure continuation, TCP failure, HTTP redirects/unavailable status, HTTP client failure, permission dry-run and actual non-root deny/repair/cleanup. Network clients are mocked in these tests; live probes are separate. ShellCheck runs during the image build and can be rerun using the Linux guide. The 25-case core inventory below is unchanged; the Linux suite adds 10 methods for a total of 35 automated cases/methods, excluding parameter subtest counting and live checks.
+The additional [Linux layer](LINUX_OPERATIONS.md) has ten unittest methods in `linux/test_linux.py`: no-network dry-run, invalid arguments, capability probe, successful seven-check report, DNS failure continuation, TCP failure, HTTP redirects/unavailable status, HTTP client failure, permission dry-run and actual non-root deny/repair/cleanup. Network clients are mocked in these tests; live probes are separate. ShellCheck runs during the image build and can be rerun using the Linux guide. The 25-case core inventory below is unchanged; the Linux suite adds 10 methods for an initial total of 35 automated cases/methods, excluding parameter subtest counting and live checks.
 
 ```powershell
 Set-Location D:\FDE\Project-Resolve
@@ -15,7 +15,7 @@ python scripts/smoke.py --restart
 
 The first command builds containers and writes to the isolated ephemeral test database. The smoke command writes a synthetic live ticket and restarts the project API; schedule it around a demonstration. Never use `python -O` for the smoke script: it relies on Python assertions. Host Node is below the pinned jsdom support range; container results are authoritative. No automated CI execution is configured yet.
 
-Current suite inventory: 15 backend cases (12 functions, one expanded into four parameter cases), 8 frontend cases, 2 lifecycle/logging cases = **25 automated cases**. The smoke helper separately performs 7 live assertions, or 8 with restart. Assertions, test cases and coverage percentage are different measures; no coverage percentage or successful exercise count is claimed.
+Initial core inventory (historical): 15 backend cases (12 functions, one expanded into four parameter cases), 8 frontend cases, 2 lifecycle/logging cases = **25 automated cases**. The smoke helper separately performs 7 live assertions, or 8 with restart. Assertions, test cases and coverage percentage are different measures; no coverage percentage or successful exercise count is claimed.
 
 ## Backend — real PostgreSQL/Redis integration
 
@@ -101,3 +101,21 @@ These are **planned**, not included in the 25-case count.
 | With each future phase | SSO/SAML, webhook signatures/replay, telemetry correlation, fault recovery | Add the test and layer/security rows before marking the capability delivered |
 
 For every new feature/fix: write the behavior test, observe its failure, implement the smallest correction, observe the pass, and run the full relevant suite. Save exact results with the commit and environment. An intentionally failed test during development is regression evidence, not an unresolved production incident.
+
+
+## Organization configuration milestone
+
+Current total: **52 automated cases/methods**: 28 backend, 12 frontend, 2 safety, 10 Linux. Live checks are separate. Backend additions in test_api.py:
+
+| Test | Evidence and limit |
+|---|---|
+| `test_organization_requires_auth` | GET/PUT require bootstrap authentication |
+| `test_organization_update_isolated_persistent_and_audited` | Spoofed header cannot select Cedar; exact audit-count increase; profile survives app instance replacement; configured default and explicit severity override |
+| `test_organization_stale_write_conflicts_without_audit` | 409 on old version; unchanged profile and audit count; sequential stale-write test, not a concurrency load test |
+| `test_organization_invalid_input` (8 cases) | Blank/oversized name, unsupported enums, extra tenant field, invalid/boolean/string version rejected |
+| `test_organization_rls_and_privileges` | No context hides rows; Cedar cannot read/update Northstar; identity-column update denied |
+| `test_organization_audit_failure_rolls_back` | Injected audit exception yields 503 and rolls back the real PostgreSQL update; not a physical DB outage |
+
+Frontend additions: `organization demo save updates workspace and default ticket severity`; `live organization conflict keeps draft and does not claim saved`; `live organization save uses server version and updates workspace` (also disconnect clears success); `connecting live clears demo configuration success`. Live HTTP is mocked in these four tests. Recorded browser checks and real live migration/restart verification are in VERIFICATION.md.
+
+Organization audit rollback is now tested. Ticket-specific audit rollback and audit UPDATE/DELETE privilege denial remain future tests in the earlier backlog. The numbering above supersedes older inventory counts without changing historical run evidence.

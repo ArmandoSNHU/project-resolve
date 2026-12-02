@@ -5,7 +5,7 @@ Optional Linux Operations: the `tools` profile adds a one-shot, non-root Debian 
 
 This document describes the target architecture. The Phase 1 core is now implemented locally: NGINX/React, FastAPI, PostgreSQL and Redis on loopback HTTP 8088. Identity/TLS, worker/integrations, observability and incident adapters below remain planned. Current executable interfaces are documented in [API.md](API.md), and actual results in [VERIFICATION.md](VERIFICATION.md). Requirements are in [PROJECT_SPEC.md](../PROJECT_SPEC.md).
 
-Phase 1 deviation: explicit local bootstrap tokens map to two fixed synthetic tenants until Keycloak and organization onboarding land. No client header can change membership. The runtime DB role is non-owning with transaction-local RLS context. This is an initial vertical slice, not the complete Phase 1 customer-configuration scope. Hosted dashboard builds are demo-only and refuse credential-bearing live requests; live API access currently requires the same-origin local dashboard.
+Phase 1 deviation: explicit local bootstrap tokens map to two fixed synthetic tenants until Keycloak and organization onboarding land. No client header can change membership. The runtime DB role is non-owning with transaction-local RLS context. The initial configuration slice now supports persisted organization profiles and audited versioned updates; enterprise onboarding remains Phase 2. Hosted dashboard builds are demo-only and refuse credential-bearing live requests; live API access currently requires the same-origin local dashboard.
 
 ## Approach and tradeoffs
 
@@ -117,3 +117,6 @@ Track `queued → injecting → active → validating → resolved` with `failed
 Proposed profiles: core, identity, observability and exercises. Start only the phase's required services. Initial planning allowance: 4 GiB core, 2 GiB identity and 4 GiB observability/exercises, 4 logical CPUs aggregate target, 20 GiB working disk. These are budgets to validate, not measurements or enforced limits yet. Set per-service limits in Compose and measure startup and steady state. Keep at least 8 GiB host headroom and do not stop other projects to make room. No GPU or model runtime is required.
 
 Before deployment: resolve exact dependency/image pins, verify internal-network connectivity and issuer routing, generate local secrets, confirm port availability and Docker resource allocation, implement startup/reset checks, and review the design. [Dependency policy](DEPENDENCIES.md) defines the pinning gate. [STATE.md](../STATE.md) owns host observations and unresolved checks.
+
+
+Organization configuration extension: migration 002 adds pre-provisioned tenant profiles under FORCE RLS. Versioned GET/PUT and transactional audit writes support the [customer configuration workflow](ORGANIZATION_GUIDE.md). This completes the initial configuration slice; individual accounts, enterprise membership and onboarding remain Phase 2.

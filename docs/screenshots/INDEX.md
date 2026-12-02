@@ -1,5 +1,13 @@
 # Screenshot evidence
 
+## Organization configuration
+
+Reviewed full-page captures of the rebuilt dashboard at `http://127.0.0.1:8088/#organization`: [desktop](2026-12-01_organization_desktop.png) (1440 x 1100) and [mobile](2026-12-01_organization_mobile.png) (390 x 844). Captured on 2026-12-02 UTC (2026-12-01 local), after an explicit browser reload. They show session-only demo configuration saved at version 2 and default severity S2; no live database operation or learner completion is implied by these images. Real HTTP acceptance is recorded separately in [verification](../VERIFICATION.md).
+
+Capture times: desktop `2026-12-02T00:57:09Z`, mobile `2026-12-02T00:57:04Z`. SHA-256: desktop `0ab2e9e2d90781a7ab5641e35e81a8bc04192d8f826fce0ec08711c3bcd0edb4`; mobile `1f9d47460bb0976cbd1c9b4031b6bb91a1e2a5728f6669c2c597db123e960cbb`.
+
+Final assets: `index-CkyZvONl.js`, `index-B-aKkv3Q.css`. Source: uncommitted organization milestone on feature/phase1-core, before its milestone commit. Used Playwright as the disclosed fallback because Windows computer-use node_repl was unavailable. Original captures remain under ignored artifacts/screenshots; only visually reviewed copies are included here. Both final viewport checks passed without horizontal overflow.
+
 ## Linux Operations report
 
 [Linux verification capture](2026-12-01_linux-operations.png), captured 2026-12-01 at approximately 23:23:18Z with a 1440 x 1200 viewport and full-page capture. This is a real Playwright screenshot of the locally rendered [recorded command output](../evidence/2026-12-01-linux-report.txt), not a terminal screenshot or live dashboard. It shows actual agent-executed Linux probes and permission recovery; no learner exercise completion is claimed. Reviewed visually for secrets and legibility. Source was the uncommitted Linux milestone on feature/phase1-core; the report server at localhost:8099 was stopped after capture. Windows computer-use node_repl remained unavailable, so the browser fallback was disclosed.

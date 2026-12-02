@@ -1,6 +1,8 @@
 export type Ticket = { id: string; tenant_id: string; title: string; description: string; severity: 'S1' | 'S2' | 'S3'; status: 'open' | 'investigating' | 'resolved'; created_at: string; updated_at: string };
 export type Service = { name: string; status: string };
-export type Snapshot = { tickets: Ticket[]; organization: string; tenant_id: string; services: Service[]; checked_at: string | null };
+export type Organization = {id: string; tenant_id: string; display_name: string; timezone: 'UTC' | 'America/Chicago' | 'Europe/London'; default_severity: Ticket['severity']; version: number; updated_at?: string};
+export type OrganizationInput = Pick<Organization, 'display_name' | 'timezone' | 'default_severity' | 'version'>;
+export type Snapshot = { tickets: Ticket[]; organization: string; tenant_id: string; services: Service[]; checked_at: string | null; profile: Organization };
 export type NewTicket = Pick<Ticket, 'title' | 'description' | 'severity'>;
 export class LabClient {
   constructor(private base: string, private token: string) {
@@ -18,23 +20,27 @@ export class LabClient {
       ...options, signal: AbortSignal.timeout(10000),
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.token}`, ...options.headers },
     });
+    if (response.status === 409) throw new Error('Configuration changed. Copy your draft, then use Refresh signals and review before saving again.');
     if (!response.ok) throw new Error(`Lab request failed (${response.status}). Check credentials and service readiness.`);
     return response.json();
   }
   async snapshot(): Promise<Snapshot> {
-    const [me, tickets, health] = await Promise.all([
+    const [me, tickets, health, profile] = await Promise.all([
       this.request<{organization: string; tenant_id: string}>('/api/v1/me'),
       this.request<Ticket[]>('/api/v1/tickets'),
       this.request<{services: Service[]; checked_at: string}>('/api/v1/services'),
+      this.request<Organization>('/api/v1/organization'),
     ]);
-    return { ...me, tickets, ...health };
+    return { ...me, organization: profile.display_name, tickets, ...health, profile };
   }
   create(data: NewTicket) { return this.request<Ticket>('/api/v1/tickets', { method: 'POST', body: JSON.stringify(data) }); }
   update(id: string, status: Ticket['status']) { return this.request<Ticket>(`/api/v1/tickets/${id}`, { method: 'PATCH', body: JSON.stringify({status}) }); }
+  saveOrganization(data: OrganizationInput) { return this.request<Organization>('/api/v1/organization', {method:'PUT', body:JSON.stringify(data)}); }
 }
 export function demoSnapshot(): Snapshot {
   const now = new Date().toISOString();
   return { organization: 'Northstar Parts', tenant_id: 'northstar', checked_at: null,
+    profile: {id:'demo-northstar',tenant_id:'northstar',display_name:'Northstar Parts',timezone:'UTC',default_severity:'S3',version:1},
     services: ['API', 'PostgreSQL', 'Redis'].map(name => ({ name, status: 'example' })),
     tickets: [
       { id: 'DEMO-1042', title: 'Partner delivery needs investigation', description: 'Illustrative customer ticket. No fault has been injected. Follow the delivery path and gather evidence before forming a hypothesis.', severity: 'S2', status: 'investigating' },
