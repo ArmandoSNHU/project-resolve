@@ -150,3 +150,6 @@ Transition increment adds nine script cases: dry-run isolation, trust/backup fai
 
 
 Latest OIDC acceptance: 55 scripts, 58 backend, 19 frontend, 10 Linux; exact results in VERIFICATION.md. Real trusted browser login (admin/member/support/instructor), POST logout and fresh-login requirement, role/forged-tenant denials, support audit persistence, membership revoke/restore, expired-token 401, cold-cache identity outage readiness 503 with liveness 200 and restored OIDC readiness all executed. Signing-key rotation and the remaining 2A gates remain pending.
+
+
+Operator retirement: 65 script cases pass, including protected credential preservation/fresh setup, inactive-versus-active login selection, no fallback, service-only grant contract, kc-admin-api scope retry, read-only refusal, post-disable reconciliation and bootstrap environment clearing. Real setup/repeat, scoped access, old-credential rejection and post-retirement verify executed; exact results in VERIFICATION.md.

@@ -26,14 +26,14 @@ def setup():
         if not file.is_file() or file.resolve()!=file.absolute():raise ValueError('Partial credentials preserved')
         values=dict(line.split('=',1) for line in file.read_text().splitlines() if '=' in line)
         if set(values)!=set(NAMES) or not all(values.values()):raise ValueError('Partial credentials preserved')
-        setup_users()
+        setup_users();setup_service()
         return
     if os.name=='nt' and sys.version_info<(3,12,4):raise ValueError('Protected mkdir requires newer Python')
     path.parent.mkdir(exist_ok=True);path.mkdir(mode=0o700)
     values={NAMES[0]:secrets.token_hex(32),NAMES[1]:'resolve_operator',NAMES[2]:secrets.token_hex(32)}
     with file.open('x',encoding='ascii') as output:output.write(''.join(k+'='+v+'\n' for k,v in values.items()))
     os.chmod(file,0o600)
-    setup_users()
+    setup_users();setup_service()
 
 USER_NAMES=('northstar-admin','northstar-member','cedar-admin','cedar-member','northstar-support','lab-instructor')
 
@@ -48,8 +48,30 @@ def setup_users():
     with file.open('x',encoding='ascii') as output:json.dump({name:secrets.token_hex(32) for name in USER_NAMES},output)
     os.chmod(file,0o600)
 
+def read_service():
+    file=secret_dir()/'service.json'
+    if file.resolve()!=file.absolute():raise ValueError('Linked service credentials refused')
+    value=json.loads(file.read_text())
+    if set(value)!= {'client_id','secret','active','retired'} or value['client_id']!='resolve-operator' or not isinstance(value['secret'],str) or len(value['secret'])<32 or type(value['active']) is not bool or type(value['retired']) is not bool:raise ValueError('Invalid service credentials preserved')
+    return value
+
+def setup_service():
+    file=secret_dir()/'service.json'
+    if file.exists():read_service();return
+    if not file.parent.is_dir():raise ValueError('Identity setup required')
+    with file.open('x',encoding='ascii') as output:json.dump({'client_id':'resolve-operator','secret':secrets.token_hex(32),'active':False,'retired':False},output)
+    os.chmod(file,0o600)
+
+def mark_service(**changes):
+    if set(changes)-{'active','retired'} or any(type(v) is not bool for v in changes.values()):raise ValueError('Invalid service state')
+    value=read_service();value.update(changes)
+    path=secret_dir()/'service.json';pending=path.with_suffix('.pending')
+    with pending.open('x',encoding='ascii') as output:json.dump(value,output)
+    os.chmod(pending,0o600);pending.replace(path)
+
+
 def environment():
-    return {k:v for k,v in os.environ.items() if not k.upper().startswith(('DOCKER_','COMPOSE_')) and k.upper() not in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY')}
+    return {k:v for k,v in os.environ.items() if not k.upper().startswith(('DOCKER_','COMPOSE_')) and k.upper() not in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY','KC_BOOTSTRAP_ADMIN_USERNAME','KC_BOOTSTRAP_ADMIN_PASSWORD')}
 
 def command(*args):
     return [*tls.compose_command(True),'-f',str(ROOT/'compose.identity.yaml'),*args]
@@ -127,7 +149,7 @@ def verify_gateway():
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['setup','preflight','start','provision','verify','gateway','verify-gateway','setup-users','users','migrate-api','audience'])
+    parser.add_argument('action',choices=['setup','preflight','start','provision','verify','gateway','verify-gateway','setup-users','users','migrate-api','audience','operator-setup','verify-operator','retire-bootstrap','reconcile-retirement'])
     mode=parser.add_mutually_exclusive_group();mode.add_argument('--run',action='store_true');mode.add_argument('--dry-run',action='store_true')
     args=parser.parse_args(argv)
     if not args.run:
@@ -137,6 +159,15 @@ def main(argv=None):
         elif args.action=='setup-users':setup_users();result={'fixture_credentials_ready':True}
         elif args.action=='users':
             setup_users();result=backup_restore('keycloak');result.update(operator('users'))
+        elif args.action=='operator-setup':
+            setup_service();result=backup_restore('keycloak');result.update(operator('operator-setup'));mark_service(active=True)
+        elif args.action=='verify-operator':result=operator('verify-operator')
+        elif args.action=='reconcile-retirement':
+            if not read_service()['active']:raise ValueError('Service operator must be active first')
+            result=operator('reconcile-retirement');mark_service(retired=True)
+        elif args.action=='retire-bootstrap':
+            if not read_service()['active']:raise ValueError('Service operator must be active first')
+            result=backup_restore('keycloak');result.update(operator('retire-bootstrap'));mark_service(retired=True)
         elif args.action=='audience':
             result=backup_restore('keycloak');result.update(operator('audience'))
         elif args.action=='migrate-api':

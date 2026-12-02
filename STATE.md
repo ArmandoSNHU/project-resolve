@@ -4,7 +4,7 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **trusted OIDC login and authorization acceptance verified; remaining 2A hardening pending**. Branch feature/phase1-core. Guarded cutover commit 1b0bb5f is pushed. Current increment fixes the audience mapper and token-bearing logout URL, and records real browser acceptance.
+Coordination: **operator layer verified; continuing signing-key/redirect checks**. Branch feature/phase1-core. Guarded cutover commit 1b0bb5f is pushed. Current increment fixes the audience mapper and token-bearing logout URL, and records real browser acceptance.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
@@ -14,9 +14,17 @@ Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignme
 
 Keycloak outage with API cold-cache restart yielded live200/ready503; restoring Keycloak/API restored OIDC readiness. Gateway discovery then returned502 because NGINX retained its upstream address across the identity stop/start. Restart web after identity networking changes and verify public gateway, not just private operator/API readiness. Include all four Compose overlays (base, TLS, identity, OIDC) for builds. Use auth_mode.py for recreation; legacy wrappers block recreation while OIDC is selected. Nonsecret mode intent is in ignored secrets/identity/auth-mode.json. Never delete it to bypass safeguards.
 
-**Next:** finish remaining 2A hardening: retire bootstrap administration with a preserved/recoverable operator path, signing-key rotation and redirect-negative live checks, OIDC smoke/Postman adaptation and remaining role mutation acceptance. Then onboarding/SAML; Kubernetes follows the first identity slice. Do not mark full 2A complete yet. Static topology artwork still labels the older HTTP ingress; reviewed screenshots disclose that limitation. No cloud/models/Pi actions authorized.
+**Next:** continue signing-key rotation and redirect-negative live checks, OIDC smoke/Postman adaptation and remaining role mutation acceptance. Then onboarding/SAML; Kubernetes follows the first identity slice. Do not mark full 2A complete yet. Static topology artwork still labels the older HTTP ingress; reviewed screenshots disclose that limitation. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 operator retirement session
+
+User expanded full-auto instruction: continue every project layer to completion, save/verify/commit/push each layer sequentially. Do not stop after a layer merely to ask to continue.
+
+New protected secrets/identity/service.json holds stable resolve-operator secret plus active/retired state. Operator authenticates with client credentials in resolve realm and has realm-management realm-admin plus required kc-admin-api scope; master API denied. Active service login never falls back. Real setup/repeat/access passed, then bootstrap master account was disabled while preserving account/password; old credentials rejected. Explicit reconcile-retirement handles interrupted local state save without re-enabling/resetting; it cannot inspect master enabled state and reports that limit. PostgreSQL/Docker operator remains privileged.
+
+Script suite `Ran 65 tests in 1.546s` / `OK`. Fresh review's capability-gate and partial-failure findings reproduced then fixed. Empty bootstrap environment overrides caused a project-local Keycloak restart loop; null/unset override plus inherited-variable filtering fixed configuration, and Keycloak was recreated. Final live checks passed: realm/client contract, scoped service capabilities, rejected bootstrap credentials, eight gateway denials/canonical issuer/login/CSP, OIDC readiness and absent bootstrap runtime variables. Source/app tests unchanged from prior baseline. See docs/troubleshooting/operator-retirement.md and docs/VERIFICATION.md.
 
 ## 2026-12-02 trusted OIDC acceptance session
 

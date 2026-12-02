@@ -98,11 +98,108 @@ class Client:
             if len(raw)>1024*1024:raise ValueError('Response too large')
             return json.loads(raw) if raw else None
     def login(self):
+        if service_settings().get('active'):return self.login_service()
+        return self.login_bootstrap()
+    def login_service(self):
+        config=service_settings()
+        result=self.request('/realms/resolve/protocol/openid-connect/token','POST',{'grant_type':'client_credentials','client_id':config['client_id'],'client_secret':config['secret']},True)
+        self.token=result['access_token']
+    def login_bootstrap(self):
         # Administrative bootstrap only; resolve-web password grants stay disabled.
         result=self.request('/realms/master/protocol/openid-connect/token','POST',{
             'grant_type':'password','client_id':'admin-cli','username':os.environ['KC_BOOTSTRAP_ADMIN_USERNAME'],
             'password':os.environ['KC_BOOTSTRAP_ADMIN_PASSWORD']},True)
         self.token=result['access_token']
+
+def service_settings():
+    path=Path('/operator/service.json')
+    if not path.is_file():return {'active':False}
+    value=json.loads(path.read_text())
+    if value.get('client_id')!='resolve-operator' or not isinstance(value.get('secret'),str) or len(value['secret'])<32 or type(value.get('active')) is not bool or type(value.get('retired')) is not bool:raise ValueError('Invalid operator settings')
+    return value
+
+def service_client_config():
+    return {'clientId':'resolve-operator','enabled':True,'protocol':'openid-connect','publicClient':False,'clientAuthenticatorType':'client-secret',
+      'serviceAccountsEnabled':True,'standardFlowEnabled':False,'directAccessGrantsEnabled':False,'implicitFlowEnabled':False,
+      'redirectUris':[],'webOrigins':[],'fullScopeAllowed':True,'attributes':{'resolve.operator':'v1'}}
+
+def assert_service_claims(token):
+    # Call only after the Admin API has authenticated this freshly issued token.
+    # This is a capability check, not a replacement for server JWT validation.
+    import base64
+    part=token.split('.')[1]
+    claims=json.loads(base64.urlsafe_b64decode(part+'='*((4-len(part)%4)%4)))
+    required={'realm-admin','manage-realm','manage-users','manage-clients'}
+    roles=claims.get('resource_access',{}).get('realm-management',{}).get('roles',[])
+    if claims.get('iss')!=ISSUER or claims.get('azp')!='resolve-operator' or 'kc-admin-api' not in claims.get('scope','').split() or not required.issubset(roles):raise ValueError('Service administrative capabilities incomplete')
+
+
+def verify_service():
+    client=Client();client.login_service()
+    check_contract(client.request('/admin/realms/resolve'),realm_config())
+    assert_service_claims(client.token)
+    try:client.request('/admin/realms/master')
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (401,403,404):raise
+    else:raise ValueError('Service operator can access master realm')
+    return {'status':'ok','service_operator':True,'resolve_access':True,'master_access_denied':True,'administrative_roles_verified':True}
+
+def ensure_admin_scope(client,client_id):
+    scopes=client.request('/admin/realms/resolve/client-scopes')
+    matches=[s for s in scopes if s['name']=='kc-admin-api']
+    if len(matches)!=1:raise ValueError('Admin API scope absent or ambiguous')
+    path='/admin/realms/resolve/clients/'+client_id+'/default-client-scopes'
+    if not any(s['id']==matches[0]['id'] for s in client.request(path)):
+        client.request(path+'/'+matches[0]['id'],'PUT')
+
+
+def provision_service():
+    settings=service_settings();client=Client();client.login()
+    clients=client.request('/admin/realms/resolve/clients?clientId=resolve-operator')
+    if not clients:
+        client.request('/admin/realms/resolve/clients','POST',{**service_client_config(),'secret':settings['secret']})
+        clients=client.request('/admin/realms/resolve/clients?clientId=resolve-operator')
+    if len(clients)!=1:raise ValueError('Operator client ambiguous')
+    target=clients[0];check_contract(target,service_client_config())
+    import hmac
+    if not hmac.compare_digest(client.request('/admin/realms/resolve/clients/'+target['id']+'/client-secret')['value'],settings['secret']):raise ValueError('Existing operator secret differs; preserved')
+    user=client.request('/admin/realms/resolve/clients/'+target['id']+'/service-account-user')
+    management=client.request('/admin/realms/resolve/clients?clientId=realm-management')
+    if len(management)!=1:raise ValueError('Realm management client ambiguous')
+    role=client.request('/admin/realms/resolve/clients/'+management[0]['id']+'/roles/realm-admin')
+    path='/admin/realms/resolve/users/'+user['id']+'/role-mappings/clients/'+management[0]['id']
+    assigned=client.request(path)
+    if any(r['id']!=role['id'] for r in assigned):raise ValueError('Unexpected operator role assignments')
+    if not assigned:client.request(path,'POST',[role])
+    ensure_admin_scope(client,target['id'])
+    return verify_service()
+
+def bootstrap_rejected():
+    probe=Client()
+    try:probe.login_bootstrap()
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (400,401):raise
+    else:raise ValueError('Bootstrap authentication still enabled')
+
+def retire_bootstrap():
+    result=verify_service()
+    if service_settings()['retired']:
+        bootstrap_rejected();return {**result,'bootstrap_credentials_rejected':True,'credentials_preserved':True}
+    client=Client();client.login_bootstrap()
+    users=client.request('/admin/realms/master/users?'+urllib.parse.urlencode({'username':os.environ['KC_BOOTSTRAP_ADMIN_USERNAME'],'exact':'true'}))
+    if len(users)!=1 or users[0]['username']!=os.environ['KC_BOOTSTRAP_ADMIN_USERNAME']:raise ValueError('Bootstrap identity ambiguous')
+    user=users[0]
+    client.request('/admin/realms/master/users/'+user['id'],'PUT',{**user,'enabled':False})
+    # Existing record/credentials retained; disabled user cannot authenticate or refresh.
+    bootstrap_rejected();verify_service()
+    return {**result,'bootstrap_disabled':True,'credentials_preserved':True}
+
+
+def reconcile_retirement():
+    result=verify_service();bootstrap_rejected()
+    # Realm-scoped service cannot inspect master enabled state. Report that limit.
+    return {**result,'bootstrap_credentials_rejected':True,'disabled_state_verified':False,'credentials_preserved':True}
+
 
 def provision(create=True):
     client=Client()
@@ -182,7 +279,7 @@ def users():
 if __name__=='__main__':
     try:
         action=sys.argv[1]
-        result=database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision(action=='provision')
+        result=database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision_service() if action=='operator-setup' else verify_service() if action=='verify-operator' else retire_bootstrap() if action=='retire-bootstrap' else reconcile_retirement() if action=='reconcile-retirement' else provision(action=='provision')
         print(json.dumps(result))
     except Exception:
         print(json.dumps({'status':'failed','detail':'Identity operator failed; raw data withheld'}));sys.exit(1)

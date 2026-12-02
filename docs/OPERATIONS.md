@@ -203,3 +203,12 @@ Audience repair is explicit: identity.py audience --dry-run then --run. It backs
 
 
 Outage recovery follow-up: private identity/API recovery alone was insufficient. Public discovery returned502 after Keycloak stop/start; restarting web refreshed NGINX's static upstream resolution. Include gateway restart and public discovery/login checks after identity networking changes. This is a required recovery ordering step; dynamic upstream resolution is not implemented.
+
+
+## Realm-scoped operator and retained bootstrap recovery material
+
+`identity.py operator-setup --dry-run` then `--run` creates service.json once, backs up/restores identity data, provisions the fixed service-only client, verifies resolve administration/master denial, and activates service login. Repeat preserves its secret and refuses conflicting clients or roles. Active service authentication never falls back to bootstrap. `verify-operator --run` checks current access/capabilities.
+
+`retire-bootstrap --dry-run` then `--run` verifies service administration before disabling the exact configured master bootstrap account, preserves its record/password and confirms credential rejection. OIDC overlay clears bootstrap environment values in Keycloak. Existing runtime.env is retained unchanged for recovery evidence; app API/web never receive the service secret.
+
+If retirement succeeded remotely but saving local state failed, use explicit `reconcile-retirement --dry-run` then `--run`. It checks fresh service capabilities and rejected old credentials, then records retirement. It reports disabled_state_verified false because the scoped service cannot read master. It never resets credentials or re-enables an account. Loss of the service operator requires the official offline bootstrap-admin recovery procedure with backup and a new temporary account; destructive DB restore is not automatic. See troubleshooting/operator-retirement.md.

@@ -46,6 +46,11 @@ services:
         target: /operator/users.json
         read_only: true
         bind: {create_host_path: false}
+      - type: bind
+        source: ./secrets/identity/service.json
+        target: /operator/service.json
+        read_only: true
+        bind: {create_host_path: false}
     networks: [data, identity-data]
     read_only: true
     tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']

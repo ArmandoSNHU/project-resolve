@@ -1,4 +1,8 @@
 services:
+  keycloak:
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: null
+      KC_BOOTSTRAP_ADMIN_PASSWORD: null
   api:
     environment:
       RESOLVE_AUTH_MODE: oidc

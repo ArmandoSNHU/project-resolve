@@ -165,3 +165,12 @@ Remaining before complete 2A: bootstrap-administrator retirement/recovery design
 Outage recovery follow-up: private identity/API recovery alone was insufficient. Public discovery returned502 after Keycloak stop/start; restarting web refreshed NGINX's static upstream resolution. Include gateway restart and public discovery/login checks after identity networking changes. This is a required recovery ordering step; dynamic upstream resolution is not implemented.
 
 Final gateway restart verification: gateway_verified, canonical_issuer, http_identity_redirected, login_form and keycloak_csp true; denied_paths8; http_identity_denied false as expected for OIDC redirect. Mode verifier returned oidc/ready. TLS verify returned original CA, TLSv1.3, two health checks and wrong-host/untrusted-CA rejection true.
+
+
+## 2026-12-02 scoped operator retirement
+
+Full scripts: `Ran 65 tests in 1.546s` / `OK`. New tests cover protected/preserved service state, no auth fallback, service-only client, scope reconciliation, correct master denial, read-only capability refusal, explicit post-disable recovery and absent bootstrap runtime variables. Red evidence: initial five errors; missing setup file one failure; admin-scope two errors; review fixes two errors plus environment test failure; empty-to-null runtime regression one failure. Backend/frontend/Linux source unchanged; prior 58/19/10 results remain their baseline, not reruns this increment.
+
+Real operator-setup and repeat returned backup_retained/restore_counts_match true, service_operator/resolve_access/master_access_denied true. The current verify command succeeded through service authentication before retirement. retire-bootstrap dry-run then run returned administrative_roles_verified/bootstrap_disabled/credentials_preserved true and backup/restore success; verify passed afterward. OIDC runtime initially rejected empty bootstrap values and restart-looped; null/unset fix followed a failing regression and recreated Keycloak. Raw secrets/logs were withheld or redacted. See troubleshooting/operator-retirement.md for limits and recovery.
+
+Post-recreation: realm_contract/client_pkce_contract/issuer_verified/jwks_rs256 true; scoped service resolve/master-denial/admin-role checks true; bootstrap_credentials_rejected/credentials_preserved true. Gateway verified with eight denied paths, HTTPS login/CSP and fixed HTTP redirect. mode_verified oidc/ready true. Docker inspect confirmed both bootstrap environment variable names absent, not merely empty. Keycloak has no published ports.
