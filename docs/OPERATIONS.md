@@ -288,3 +288,12 @@ Compose explicitly selects RESOLVE_PUBLIC_ORIGIN=https://localhost:8443. The onl
 ### Kubernetes application material
 
 Run `python scripts/kube_seed.py setup` and `python scripts/kube_tls.py generate` for default dry-runs; add `--run` for protected local generation. Repeat verifies/preserves existing material. Bundle/realm live under ignored secrets/kubernetes/application; leaf lives under ignored certs/kubernetes. Never delete partial material to bypass refusal. Preserve these alongside the later Kubernetes database backups. `python scripts/kube_tls.py verify --run` checks chain, hostname/IP, expiry and key match. Seed JSON contains plaintext fixture passwords and must remain private; it is an initial fixture, not a backup of the running realm. Current cluster workload deployment remains pending.
+
+
+### Guarded Kubernetes application deployment
+
+`python scripts/kube_app.py deploy` is a no-side-effect preview; add `--run` for the ordered build/load/create/wait path. Cluster CA/node/namespace identity and recorded resource UIDs must match. Unknown resources/tags refuse adoption. Never remove deployment.json or alter resource UIDs to bypass these checks. State/operation JSON is private under secrets/kubernetes/application. Immutable existing Secrets must match; no password rotation. Initializer applies numbered migrations and five memberships without reactivating changed assignments; completed initialize-v1 Job is preserved on repeat. Later schema changes need an explicit new versioned Job.
+
+`python scripts/kube_forward.py start` previews loopback127.0.0.1:9443 to private web8443; `--run` starts a hidden owned kubectl process after a port/ownership check. `python scripts/kube_forward.py verify --run` verifies system-trusted readiness. Existing forward records are preserved/refused by start; automated restart/stop recovery is still pending. No NodePort or external load balancer. Application source images have content tags and saved image IDs; retries verify/reuse them. Pinned infrastructure images are pulled through crictl inside the guarded node to avoid Docker multi-platform archive import failures.
+
+Initial rollout and trusted Northstar/Cedar role/isolation/onboarding checks passed. Backup/restore and workload restart persistence remain the K1 completion gate. Compose8443 remains available.

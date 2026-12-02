@@ -4,11 +4,11 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Kubernetes K0 pushed; K1 origin prerequisite verified; working on isolated workload deployment**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **Kubernetes K0 pushed; K1 protected seed/leaf pushed; K1 workloads live9443; working on backup/restart persistence and recovery**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 134 tests in 2.040s` / `OK`; backend `87 passed, 1 warning in 8.47s`; frontend `Tests 29 passed (29)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after origin verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 155 tests in 2.193s` / `OK`; backend `87 passed, 1 warning in 8.47s`; frontend `Tests 29 passed (29)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after origin verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -364,3 +364,20 @@ Added default-dry-run kube_seed.py and kube_tls.py. Separate bundle contains thr
 Red: missing seed module, then six-test partial-file case failed; corrected explicit refusal. TLS tests failed with missing module. Final `Ran 134 tests in 2.040s` / `OK`; nine new tests cover dry-run, credential uniqueness/stability, seed contract, changed/partial/link refusal and TLS partial preservation. Actual OpenSSL chain/hostname/IP/key checks passed. Existing backend/frontend results remain from the preceding origin milestone; no application behavior changed here. Local review only. Startup import semantics verified against https://www.keycloak.org/server/importExport (existing realms skipped); actual Kubernetes import is pending.
 
 Origin prerequisite5d6f626 pushed and remote full hash verified. Restart: implement guarded manifests and deployment; protected seed and leaf exist and must be preserved. Continue K1 plan step2; no app pods yet.
+
+## 2026-12-02 — K1 deployment in progress
+
+Protected seed/leaf milestone7da70f5 pushed, remote full hash matched. Workload/initializer/ownership runner tests `Ran 149 tests in 2.365s` / `OK`. Twelve manifests accepted in owned-cluster server-side dry-run. First real ordered deployment launched; do not assume complete. Preserve secrets/kubernetes/application/deployment.json resource IDs, private operation material and all PVCs. Unknown existing resources deliberately refuse adoption. Resume by inspecting scoped aggregate pod/job status and finishing actual readiness/9443 acceptance. No port-forward started yet.
+
+
+## 2026-12-02 — K1 running workloads (recovery gate pending)
+
+Guarded runner created17 owned resources: three immutable Secrets, two ConfigMaps, five ClusterIP Services, one PVC, one PostgreSQL StatefulSet, four Deployments and one initialization Job. All five workloads Ready; initialization succeeded. Actual database aggregate schema6/memberships5/organizations2. Fixed loopback port-forward started; system-trusted https://localhost:9443 readiness passed. No host routing/firewall/default context changed.
+
+Browser: Northstar admin /me200, own tickets200, Cedar403; profile confirmation200, acceptance200/all7checks true, synthetic persistence ticket201. Cedar member /me200, own tickets200, Northstar403, admin onboarding403. Both logins had no alerts and local/session storage0. Kubernetes token at Compose401, Compose token at Kubernetes401; fresh original Compose Northstar login200/correct membership. Normal logout was exercised between Kubernetes users. Ports share the localhost cookie host; tested sequential switching, not independent simultaneous SSO sessions.
+
+Tests: `Ran 155 tests in 2.193s` / `OK`. Backend87/frontend29 remain preceding origin verification, unchanged application source. Twelve manifests accepted by server dry-run before actual creation; runner also dry-runs each create/apply. Image import and repeated-build failures/fixes recorded in docs/troubleshooting/kubernetes-deployment.md. Reviewed actual onboarding screenshot in screenshot index. No exercise completion. Local review only.
+
+K1 remains incomplete pending database backup/restore and pod-restart persistence, forward lifecycle recovery, final evidence/docs. Kubernetes network enforcement/RBAC/telemetry/operator/SAML parity remain later gates; do not infer these from Ready pods.
+
+Restart: both deployments are running (Compose8443/Kubernetes9443). Continue K1 backup/restore, pod restart persistence, forward lifecycle recovery; do not rerun initial setup or replace any material. Current helper scripts and protected deployment.json own17 resource UIDs. Current forward record owns the listener process.

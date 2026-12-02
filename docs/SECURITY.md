@@ -161,3 +161,10 @@ K1 prerequisite allows exactly localhost HTTPS8443 or9443, with one selected iss
 ### Kubernetes seed material
 
 Independent random256-bit passwords for database/admin/app/identity and six synthetic fixtures are kept in a protected0700 directory (Windows Python3.12.4+). Exclusive file writes, strict bundle/seed validation and link checks refuse replacement. The private realm seed contains plaintext passwords; no tracked manifests or output may embed it. The separate90-day3072-bit RSA leaf is signed by the existing CA, with no CA replacement or trust-store change. No CA key will be mounted in Kubernetes. Credential/leaf generation and preservation verified; cluster Secret storage/encryption and workload acceptance remain pending.
+
+
+### Kubernetes workload controls and remaining gaps
+
+Actual K1 resources use ClusterIP, non-root UIDs verified from existing pinned images, dropped capabilities, no privilege escalation, RuntimeDefault seccomp, requests/limits and no mounted service-account tokens. NGINX root is read-only with tmpfs-like memory emptyDir. Private realm/TLS/database Secrets are immutable and created from a protected temporary JSON file; no CA private key is mounted. API has only the app database URL; migration Job has separate administrator/identity credentials. PostgreSQL uses a separate PVC, with no hostPath or Compose volume. Owner resource UIDs are saved and checked; unknown resources refuse.
+
+Loopback forwarding is127.0.0.1 only, uses the guarded kubeconfig/context, and verifies normal Windows CA trust. Cross-deployment token tests returned401 both ways. Localhost cookie hosts are shared across ports; simultaneous independent browser SSO sessions are not claimed. NetworkPolicy enforcement, least-privilege operator RBAC, encrypted Kubernetes Secret storage and HA remain unimplemented. No public backend publication. Recovery acceptance is still pending.

@@ -85,3 +85,8 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## Kubernetes K0
 
 [2026-12-02_kubernetes-k0.png](2026-12-02_kubernetes-k0.png): captured 2026-12-02T18:30:47.583771+00:00, 958 x 1068. Browser rendering of the actual aggregate restart verification record in [evidence](../evidence/kubernetes-k0.json), not an application/cluster dashboard mockup or learner result. Local file report, Playwright fallback; no listener opened. Visually reviewed: counts, fixed local endpoint and explicit K1/NetworkPolicy/patch limitations; no kubeconfig or credentials. Uncommitted K0 on07a1ec8. SHA256 `dc56b7a4ecdd76acb669e6ba0cea78950f68ed05670b7efd62a0d01b12f07b24`.
+
+
+## Kubernetes application acceptance
+
+[2026-12-02_kubernetes-onboarding.png](2026-12-02_kubernetes-onboarding.png): captured 2026-12-02T19:12:32.022095+00:00,958 x1919. Actual trusted9443 Kubernetes Northstar administrator onboarding, configuration2, seven measured checks passed and one retained synthetic ticket. Playwright fallback; visually reviewed synthetic-only content, no credentials. Uncommitted workload layer on7da70f5; screenshot alone does not establish cluster topology or recovery. No learner exercise credit. SHA256 `f4784f251b20f47d177238b4e2b75e38b841460733d742a66557524c3213daa5`.
