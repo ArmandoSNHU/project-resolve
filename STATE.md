@@ -2,7 +2,7 @@
 
 ## Restart Point
 
-Coordination: **local Postman verification complete; Git delivery pending**. Read docs/POSTMAN.md. Actual CLI 1.96.0 run: 14 requests / 14 assertions passed; negative control returned exit 1 as expected. Script suite: 13 tests OK. Next application milestone remains Phase 2 Keycloak/OIDC, roles, onboarding and local TLS design.
+Coordination: **local Postman verification complete and pushed**. Read docs/POSTMAN.md. Actual CLI 1.96.0 run: 14 requests / 14 assertions passed; negative control returned exit 1 as expected. Script suite: 13 tests OK. Next application milestone remains Phase 2 Keycloak/OIDC, roles, onboarding and local TLS design.
 
 Prior milestone: **organization configuration verified and pushed**. Guide: docs/ORGANIZATION_GUIDE.md. Added tenant profiles, version conflicts, audited saves and dashboard settings. Current suite: 28 backend + 12 frontend + 2 safety + 10 Linux = 52. Next milestone: Phase 2 Keycloak/OIDC roles, onboarding and local TLS design; no public signup or enterprise identity implemented yet.
 
@@ -196,3 +196,5 @@ Save-point verification returned exactly `5 save-point checks passed`: three req
 - Authenticated run: 14 requests / 14 assertions, errors 0, exit 0. Separate intentionally false liveness assertion: 1 failed assertion, exit 1. One synthetic ticket and same-value organization version/audit revision retained. No exercise completion.
 - Reviewed count-only screenshot captured using disclosed Playwright fallback; temporary server stopped. Full evidence, security limitations and report-schema/cleanup/port-check troubleshooting documented in docs/POSTMAN.md and docs/troubleshooting/postman-cli.md.
 - Restart: check Git delivery status, then continue Phase 2 design. Preserve existing services, .env and data. Prior application/Linux test counts remain historical, not rerun for this tooling change.
+
+- Git delivery: Postman milestone `e4c92cb` pushed to origin/feature/phase1-core; remote full hash matched. Exact staged scan passed for 16 intended files; configured secrets and selected credential signatures absent. `.env` excluded, 124 local documentation links valid, `git diff --check` passed. Final script rerun: `Ran 13 tests in 0.013s` / `OK`. More than five seconds elapsed before handoff push.
