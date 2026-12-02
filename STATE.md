@@ -4,7 +4,7 @@
 
 **Full-auto authorization - 2026-12-02:** Continue Project Resolve implementation, testing, documentation and sequential feature-branch commits/pushes without routine process prompts. Preserve explicit project safety boundaries.
 
-Coordination: **TLS delivered; Keycloak foundation verified, delivery pending**. Branch `feature/phase1-core`; TLS commit a7ea570 pushed and remote hash verified. Keycloak foundation is the next intended milestone commit; confirm git log/status before proceeding.
+Coordination: **TLS and Keycloak foundation delivered; application identity integration next**. Branch `feature/phase1-core`; TLS commit a7ea570 pushed and remote hash verified. Keycloak foundation commit 9d1f475 pushed; remote full hash matched. Both milestone scans passed for exactly 20 staged files; final documentation check verified 187 local links and AGENTS.md within 150 lines.
 
 Core services and private Keycloak 26.8.2 are running. PostgreSQL retains its original volume, app data network and new identity-data network. Keycloak has a separate keycloak database/restricted resolve_identity owner and no host ports. Existing .env, certs/resolve and application rows preserved; new credentials live only in ignored protected secrets/identity/runtime.env. Never regenerate/delete these. Application backup retained under ignored backups/identity-*; isolated restore drill matched ticket/organization/audit counts, then removed only the temporary database.
 
@@ -18,11 +18,11 @@ Codex remote control started successfully on Aurora at user request. Reviewed TL
 
 ## 2026-12-02 Keycloak foundation session
 
-Implemented protected non-replacing setup, dry-run/preflight/start/provision/verify wrapper, private digest-pinned service and ephemeral operator. Application dump/restore counts verified before topology change. Realm/client policy and restart/repeat behavior verified; no auth cutover. Added required operations/security/test/dependency/evidence documentation and reviewed screenshot. Fresh review found inherited-role adoption; regression failed then passed after membership rejection, real DB provisioning revalidated without password rotation. Detailed [investigation](docs/troubleshooting/keycloak-foundation.md) includes transient startup 503 and report-server recovery/remaining uncertainty. Git delivery check follows when executed.
+Implemented protected non-replacing setup, dry-run/preflight/start/provision/verify wrapper, private digest-pinned service and ephemeral operator. Application dump/restore counts verified before topology change. Realm/client policy and restart/repeat behavior verified; no auth cutover. Added required operations/security/test/dependency/evidence documentation and reviewed screenshot. Fresh review found inherited-role adoption; regression failed then passed after membership rejection, real DB provisioning revalidated without password rotation. Detailed [investigation](docs/troubleshooting/keycloak-foundation.md) includes transient startup 503 and report-server recovery/remaining uncertainty. Git delivery: 9d1f475 pushed to origin/feature/phase1-core and remote full hash matched; final handoff is documentation-only.
 
 ## 2026-12-02 TLS closure session
 
-Finished TLS guide, operations/test/security/dependency/verification documentation and reviewed screenshot. Reproduced script suite and live TLS with unchanged CA fingerprint. Fresh independent review found no critical or important findings; prior review's three fixes and actual red/green evidence remain in [TLS troubleshooting](docs/troubleshooting/tls-foundation.md). No existing secret, certificate or database content changed. No training exercise completion claimed. Git delivery verification follows below when executed.
+Finished TLS guide, operations/test/security/dependency/verification documentation and reviewed screenshot. Reproduced script suite and live TLS with unchanged CA fingerprint. Fresh independent review found no critical or important findings; prior review's three fixes and actual red/green evidence remain in [TLS troubleshooting](docs/troubleshooting/tls-foundation.md). No existing secret, certificate or database content changed. No training exercise completion claimed. Git delivery: a7ea570 pushed to origin/feature/phase1-core; remote full hash matched.
 
 ## Historical restart notes
 
