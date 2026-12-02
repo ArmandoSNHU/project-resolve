@@ -1,6 +1,6 @@
 # API contract
 
-Local ingress: http://127.0.0.1:8088 and https://localhost:8443. `/api/v1/auth-config` is public and returns only the configured mode. Other API operations require Bearer authentication. Bootstrap mode binds the configured token to one tenant. Implemented OIDC mode validates the fixed issuer, RS256 signature, audience and authorized client, then loads active issuer/subject memberships from PostgreSQL on every request. OIDC is active in the retained lab; see [STATE](../STATE.md). Tokens are never part of this document.
+Local ingress: HTTPS Compose https://localhost:8443 and isolated Kubernetes https://localhost:9443; HTTP8088 redirects to Compose. `/api/v1/auth-config` is public and returns only the configured mode. Other API operations require Bearer authentication. Bootstrap mode binds the configured token to one tenant. Implemented OIDC mode validates the fixed issuer, RS256 signature, audience and authorized client, then loads active issuer/subject memberships from PostgreSQL on every request. OIDC is active in the retained lab; see [STATE](../STATE.md). Tokens are never part of this document.
 
 | Operation | Response |
 |---|---|
@@ -27,3 +27,10 @@ Organization PUT requires display_name (1-120 nonblank characters), timezone (UT
 
 
 In OIDC mode, `X-Resolve-Tenant` selects only an active assigned membership; multiple memberships require explicit selection (400), and missing/revoked membership returns 403. GET permits all three roles; POST permits customer_member/customer_admin; PATCH permits customer_admin/support_engineer; organization PUT requires customer_admin. Support requests require `X-Resolve-Support-Reason` (10-240 trimmed characters, no control characters) and a successful audit insert before tenant access. Audit failure returns 503. `/me` discovery requires no tenant selection or support reason and returns only the authenticated subject's assignments. OIDC never accepts bootstrap tokens. Cold/expired JWKS fetch failure returns 503; invalid credentials return 401. Identity readiness participates only in OIDC mode.
+
+
+### Idempotent ticket creation and durable events
+
+**Saved draft, not deployed:** Phase3 adds optional `Idempotency-Key` to `POST /api/v1/tickets`:1-128 ASCII letters/digits or `. _ : -`, no spaces. Duplicate header fields400; invalid values422. Scope is the authenticated issuer/subject plus assigned tenant. Repeating the same key and validated payload returns the original201 response snapshot, even if the ticket later changes. Reusing it for different content returns409. Current authorization is checked on every retry. Without the header, each accepted request creates a new ticket. Keys are stored as SHA256 digests; no raw header logging. Records currently persist for the lab lifetime; retention controls remain pending.
+
+Every new ticket atomically inserts one ticket.created outbox event and its creation audit. Events contain IDs/tenant/severity/status/timestamp only, excluding title/description. Runtime rows enforce tenant RLS; idempotency rows also enforce actor scope. No worker or webhook sends are implemented in this slice. Existing tickets are not backfilled. Kubernetes stays on the preceding image/schema until its explicit versioned migration gate is implemented.

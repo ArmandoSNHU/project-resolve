@@ -296,3 +296,8 @@ Actual second web restart tested the revised forward recovery; trusted9443 readi
 Final suite `Ran 165 tests in 1.787s` / `OK`. Backend87/frontend29/Linux10 remain preceding verified runs; their source unchanged by infrastructure packaging/recovery. No invented reruns. Actual aggregate evidence: docs/evidence/kubernetes-k1.json. Reviewed post-restart screenshot: screenshot index. Investigation includes multi-platform import, nondeterministic build index, Windows copy path, stale forward and Kustomize cycle/JSON stream issues. Local review only.
 
 Limits: onehost/onenode; node1.37.0 patch gap; no enforced NetworkPolicy/Secret at-rest encryption; no clean-cluster reproduction; K2-K4 pending. Optional SAML/customer operator cluster extension remains later identity parity work. No learner exercises or production/HA claims. Next: Phase3 API keys, durable outbox, signed local webhooks/retries/dead letters; evolve K2-K4 alongside diagnostics/telemetry/delivery.
+
+
+## 2026-12-02 save point — Phase3 draft, not deployed
+
+User explicitly stopped work. Migration007/idempotent ticket creation/atomic outbox are implemented only in source and the disposable test database. Red11failed/87passed, then old cleanup FK failure1failed/97passed; final `98 passed, 1 warning in 9.68s`. Scripts `Ran 166 tests in 1.981s` / `OK`. Live Compose and Kubernetes remain schema6; no Phase3 live acceptance or screenshots claimed. Review and live backup/migration/restart/acceptance remain pending. STATE.md owns the exact restart point and stop instruction.

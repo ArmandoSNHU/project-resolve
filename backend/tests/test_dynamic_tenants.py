@@ -25,6 +25,8 @@ def test_third_tenant_writes_and_isolation(auth):
     finally:
         with psycopg.connect(os.environ['ADMIN_DATABASE_URL']) as conn:
             conn.execute('DELETE FROM audit_events WHERE tenant_id=%s',(tenant,))
+            conn.execute('DELETE FROM ticket_idempotency WHERE tenant_id=%s',(tenant,))
+            conn.execute('DELETE FROM outbox_events WHERE tenant_id=%s',(tenant,))
             conn.execute('DELETE FROM tickets WHERE tenant_id=%s',(tenant,))
             conn.execute('DELETE FROM memberships WHERE tenant_id=%s',(tenant,))
             conn.execute('DELETE FROM onboarding_state WHERE tenant_id=%s',(tenant,))

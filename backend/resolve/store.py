@@ -1,8 +1,16 @@
 from contextlib import contextmanager
+import hashlib
+import json
+import re
+from uuid import uuid4
+from fastapi.encoders import jsonable_encoder
+from psycopg.types.json import Jsonb
 
 import psycopg
 from psycopg.rows import dict_row
 
+
+class IdempotencyConflict(Exception):pass
 
 class Store:
     def __init__(self, database_url):
@@ -44,15 +52,37 @@ class Store:
         with self.tenant(tenant_id) as conn:
             return conn.execute('SELECT * FROM tickets WHERE id=%s', (ticket_id,)).fetchone()
 
-    def create_ticket(self, tenant_id, data):
+    def create_ticket(self, tenant_id, data, idempotency_key=None):
+        scope=None
+        if idempotency_key is not None:
+            if not isinstance(idempotency_key,str) or not re.fullmatch(r'[A-Za-z0-9._:-]{1,128}',idempotency_key):raise ValueError('Invalid idempotency key')
+            scope=(str(tenant_id),getattr(tenant_id,'issuer','legacy-bootstrap'),getattr(tenant_id,'subject','legacy-bootstrap'),hashlib.sha256(idempotency_key.encode()).hexdigest())
+            request_hash=hashlib.sha256(json.dumps(data.model_dump(mode='json'),sort_keys=True,separators=(',',':')).encode()).hexdigest()
         with self.tenant(tenant_id) as conn:
+            if scope:
+                conn.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))',(json.dumps(scope),))
+                previous=conn.execute('SELECT request_hash,response FROM ticket_idempotency WHERE tenant_id=%s AND actor_issuer=%s AND actor_subject=%s AND key_hash=%s',scope).fetchone()
+                if previous:
+                    if previous['request_hash']!=request_hash:raise IdempotencyConflict()
+                    return previous['response']
             severity = data.severity
             if severity is None:
                 severity = conn.execute('SELECT default_severity FROM organizations').fetchone()['default_severity']
             ticket = conn.execute('INSERT INTO tickets (tenant_id,title,description,severity) VALUES (%s,%s,%s,%s) RETURNING *',
                                   (tenant_id, data.title, data.description, severity)).fetchone()
             conn.execute('INSERT INTO audit_events (tenant_id,action,resource_id) VALUES (%s,%s,%s)', (tenant_id, 'ticket.created', ticket['id']))
+            self.enqueue_ticket(conn,ticket)
+            if scope:
+                conn.execute('INSERT INTO ticket_idempotency(tenant_id,actor_issuer,actor_subject,key_hash,request_hash,ticket_id,response) VALUES (%s,%s,%s,%s,%s,%s,%s)',(*scope,request_hash,ticket['id'],Jsonb(jsonable_encoder(ticket))))
             return ticket
+
+    @staticmethod
+    def enqueue_ticket(conn,ticket):
+        event_id=uuid4()
+        payload={'event_id':str(event_id),'event_type':'ticket.created','tenant_id':ticket['tenant_id'],'ticket_id':str(ticket['id']),
+                 'severity':ticket['severity'],'status':ticket['status'],'occurred_at':ticket['created_at'].isoformat()}
+        conn.execute('INSERT INTO outbox_events(id,tenant_id,ticket_id,event_type,payload) VALUES (%s,%s,%s,%s,%s)',
+                     (event_id,ticket['tenant_id'],ticket['id'],'ticket.created',Jsonb(payload)))
 
     def get_organization(self, tenant_id):
         with self.tenant(tenant_id) as conn:

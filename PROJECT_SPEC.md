@@ -104,4 +104,4 @@ Acceptance requires real tenant-isolated workflows, local identity/integrations,
 
 ## Kubernetes requirement
 
-Mando requires real Kubernetes build and troubleshooting evidence in addition to Linux and Compose. Add a local Kubernetes deployment of Project Resolve, infrastructure checks, security controls, scoped failure/recovery exercises, screenshots and portfolio documentation. Preserve localhost-only defaults, no paid cloud, existing data and truthful competency records. [Kubernetes track](docs/KUBERNETES_TRACK.md) defines proposed milestones and acceptance; cluster implementation remains pending.
+Mando requires real Kubernetes build and troubleshooting evidence in addition to Linux and Compose. Add a local Kubernetes deployment of Project Resolve, infrastructure checks, security controls, scoped failure/recovery exercises, screenshots and portfolio documentation. Preserve localhost-only defaults, no paid cloud, existing data and truthful competency records. [Kubernetes track](docs/KUBERNETES_TRACK.md) defines milestones and acceptance; STATE.md owns implementation status and links executed evidence.

@@ -4,11 +4,13 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Kubernetes K0 pushed; K1 protected seed/leaf pushed; K1 deployment/recovery verified; moving to Phase3 integrations**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **STOPPED at Mando's explicit request (2026-12-02); save point prepared. Do not resume implementation until instructed.** K1 is committed/pushed at55351e54678ba38d2dc5bd03dc7a87e2c5c6852e. Phase3 idempotency/outbox source and tests are saved but NOT deployed. Both live deployments remain on schema6. Branch feature/phase1-core.
+
+**Next resume:** review this save-point commit, then review migration007 and idempotency/outbox code before any live migration. Latest real-DB suite98 passed; scripts166 OK. Complete review/coverage (including actor-scoped idempotency reads and event constraint edge cases), back up Compose resolve, migrate/build/restart Compose and verify duplicate/conflict/isolation live. Do not recreate Kubernetes with a newer API yet: kube_app.schema_compatible deliberately refuses schemas beyond6 until a new versioned migration Job is implemented. Keep completed initialize-v1 and all existing data. API keys, worker/receiver/HMAC delivery and later phases remain pending.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 165 tests in 1.787s` / `OK`; backend `87 passed, 1 warning in 8.47s`; frontend `Tests 29 passed (29)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after origin verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 166 tests in 1.981s` / `OK`; backend `98 passed, 1 warning in 9.68s`; frontend `Tests 29 passed (29)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test was started for Phase3 tests and is left running at this stop; only it has schema7. Live Compose/Kubernetes remain schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -396,3 +398,16 @@ Final suite `Ran 165 tests in 1.787s` / `OK`. Backend87/frontend29/Linux10 remai
 Limits: onehost/onenode; node1.37.0 patch gap; no enforced NetworkPolicy/Secret at-rest encryption; no clean-cluster reproduction; K2-K4 pending. Optional SAML/customer operator cluster extension remains later identity parity work. No learner exercises or production/HA claims. Next: Phase3 API keys, durable outbox, signed local webhooks/retries/dead letters; evolve K2-K4 alongside diagnostics/telemetry/delivery.
 
 Restart: K1 complete within its scoped gate; Compose8443 and Kubernetes9443 live. Preserve private seed/leaf/kubeconfig/deployment ownership, current forward record and backups. Workload milestone0bac5ca pushed/remote hash matched. Finish recovery delivery if pending, then Phase3 design/implementation under existing full-auto authorization.
+
+## 2026-12-02 — Phase3 start
+
+K1 recovery55351e5 pushed; full remote hash matched. New scoped design/plan at docs/superpowers/{specs,plans}/2026-12-02-integrations.md. Next measurable slice is real-DB atomic ticket idempotency/outbox; no Phase3 implementation yet. Existing full-auto authorization applies; no repeated process/design confirmation needed.
+
+
+## 2026-12-02 — explicit save and stop
+
+Mando requested “Save and stop” and “Create save point.” Implementation is paused; no further live migration or rollout performed. Phase3 draft source includes migration007, optional bounded Idempotency-Key on ticket POST, tenant/principal-scoped hashed keys, original-response snapshots, advisory transaction serialization, atomic ticket/audit/outbox insertion, minimal event payload and forced RLS. Eleven new real-DB tests cover retries/conflicts/concurrency/rollback/scope/header validation/payload/RLS. Existing disposable tenant cleanup now removes owned child rows before tickets. Kubernetes deploy has a schema6 gate to prevent deploying newer API code against its unchanged database.
+
+Red: `11 failed, 87 passed, 1 warning in 9.78s`; after implementation `1 failed, 97 passed, 1 warning in 9.92s` (old disposable-test cleanup hit the new event FK). Final after cleanup correction: `98 passed, 1 warning in 9.68s`. Script suite `Ran 166 tests in 1.981s` / `OK`. Frontend29/Linux10 are prior runs, not rerun for this backend draft. K1 live/recovery evidence remains in docs/VERIFICATION.md.
+
+Not done: final review, live schema7 migration/acceptance, Phase3 screenshot/commit milestone, API keys, webhook worker/receiver and delivery. No external sends or new model services. Existing secrets/certificates/data unchanged; generated K1 material and backups remain private. Both live installations and the owned9443 forward are left running. Do not interpret this checkpoint as completed Phase3 or permission to continue after the explicit stop.

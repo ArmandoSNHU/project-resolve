@@ -64,3 +64,7 @@ class ApplicationTests(unittest.TestCase):
             self.assertEqual(len(result),14)
             api=next(x for x in result if x['kind']=='Deployment' and x['metadata']['name']=='api')
             self.assertEqual(api['spec']['template']['spec']['containers'][0]['image'],'resolve-api:k1-recorded')
+
+    def test_new_schema_refuses_deployment_before_any_cluster_action(self):
+        with patch.object(kube_app,'schema_compatible',side_effect=ValueError('versioned migration required')),patch.object(kube_app,'guard',side_effect=AssertionError('cluster action')):
+            with self.assertRaises(ValueError):kube_app.deploy()

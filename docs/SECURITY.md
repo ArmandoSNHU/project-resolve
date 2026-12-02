@@ -173,3 +173,8 @@ Loopback forwarding is127.0.0.1 only, uses the guarded kubeconfig/context, and v
 ### Kubernetes recovery boundary
 
 Backup commands accept only resolve/keycloak sources and restore only into new generated resolve_k1_restore_<16hex> databases. PostgreSQL pod owner UID must match the recorded StatefulSet. Custom dumps contain private identity data and remain protected/ignored; counts and hashes only are published. Failed restore targets remain for inspection. Exact empty target from the Windows-copy failure was verified and removed; no source replacement. Forward recovery checks the recorded fixed command and never kills an existing PID; it archives private records only after process exit and a free-port check. Kustomize has no Secret payloads and is checked against the reviewed builder.
+
+
+### Phase3 draft controls (not live)
+
+Draft migration007 enforces tenant RLS for immutable outbox inserts and tenant/actor RLS for idempotency snapshots; runtime role receives SELECT/INSERT only. Request keys are hashed, bounded and excluded from logs; snapshots remain private database data. Events omit free-text ticket fields. Real-DB tests pass; live rollout and final constraint/actor-scope review remain pending at the user's stop. No webhook send path exists yet.

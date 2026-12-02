@@ -118,8 +118,13 @@ def render(api_image,web_image):
     return items
 
 
+def schema_compatible():
+    latest=max(int(path.name.split('_',1)[0]) for path in (ROOT/'backend/migrations').glob('[0-9]*_*.sql'))
+    if latest!=6:raise ValueError('K1 initializer supports schema6 only; prepare a new versioned migration job before deployment')
+
+
 def deploy():
-    guard();kube_seed.setup();kube_tls.verify();record=state();save(record)
+    schema_compatible();guard();kube_seed.setup();kube_tls.verify();record=state();save(record)
     build_images(record)
     for item in secrets():apply(item,record)
     items=render(record['api_image'],record['web_image'])

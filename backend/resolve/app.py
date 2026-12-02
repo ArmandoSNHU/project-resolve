@@ -7,13 +7,13 @@ from uuid import UUID, uuid4
 
 import psycopg
 import redis
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Header
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .config import Settings
-from .store import Store
+from .store import Store, IdempotencyConflict
 from .identity import Validator, InvalidIdentity, IdentityUnavailable
 
 
@@ -212,8 +212,10 @@ def create_app(settings=None):
         return store.list_tickets(tenant_id)
 
     @app.post('/api/v1/tickets', status_code=201)
-    def create_ticket(data: TicketCreate, tenant_id=Depends(tenant)):
-        return store.create_ticket(tenant_id, data)
+    def create_ticket(data: TicketCreate, request: Request, idempotency_key: str | None = Header(default=None,alias='Idempotency-Key',min_length=1,max_length=128,pattern=r'^[A-Za-z0-9._:-]+$'), tenant_id=Depends(tenant)):
+        if len(request.headers.getlist('Idempotency-Key'))>1:raise HTTPException(400,'Supply one Idempotency-Key')
+        try:return store.create_ticket(tenant_id,data,idempotency_key=idempotency_key)
+        except IdempotencyConflict:raise HTTPException(409,'Idempotency key already used for different content') from None
 
     @app.get('/api/v1/tickets/{ticket_id}')
     def get_ticket(ticket_id: UUID, tenant_id=Depends(tenant)):

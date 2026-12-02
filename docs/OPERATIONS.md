@@ -306,3 +306,8 @@ Initial rollout and trusted Northstar/Cedar role/isolation/onboarding checks pas
 `python scripts/kube_forward.py recover --run` verifies/reuses a healthy existing listener or recovers one whose process exited. It never terminates an existing PID; a still-running failed process requires diagnosis. Actual web replacement/recovery passed. Services and database PVC are retained.
 
 Kustomize base: infra/kubernetes/base; local overlay: infra/kubernetes/overlays/local. Root kustomization.yaml points to the overlay. Base workloads.json is generated from kube_resources.manifests(k1-base images), initializer and initialization_code; the test suite asserts exact source agreement. Update the generated public file when these sources change. The runner renders via pinned kubectl, selects recorded image tags and keeps runtime Secrets separate. Use the guarded runner for mutation; the standalone overlay intentionally contains unavailable k1-local placeholder tags. No automatic prune/delete/force-conflict operations.
+
+
+### Paused Phase3 migration
+
+Migration007 and idempotency/outbox code are saved but not deployed. Only the disposable test database has schema7. Do not deploy a new Kubernetes API image with the completed schema6 initializer; kube_app currently refuses this mismatch. On an explicitly resumed session, review changes and back up Compose resolve before its live migration; then rebuild/restart API and verify real retry/conflict/isolation. No worker is started and no events are sent by this draft.
