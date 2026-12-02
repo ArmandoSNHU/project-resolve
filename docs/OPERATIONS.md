@@ -240,3 +240,9 @@ OIDC customer administrators use GET /api/v1/onboarding, PUT /api/v1/onboarding/
 ## Customer onboarding wizard
 
 Sign in as the assigned administrator, select Onboarding, review profile/timezone/severity, Confirm settings, Run acceptance checks, then View handoff. Confirming settings increments the organization version and audits it even if values are unchanged. A later Organization save requires fresh confirmation and checks. Reload onboarding refreshes saved evidence. Member/support/bootstrap/demo views offer no acceptance controls. Saved checks have a timestamp; they are not continuous health. Service cards have an independent refresh timestamp. New-customer provisioning is still operator-mediated and outside this wizard.
+
+## Private SAML IdP foundation
+
+Run `python scripts/federation.py setup --dry-run`, then `setup --run`; repeat for `seed`, `preflight`, `start` and `verify`. Default is dry-run. Setup preserves existing protected material, refusing partial or malformed files. Seed requires the active resolve service operator and copies only the public SP signing certificate. Existing seed differences are refused; startup import skips existing realms. Never delete the realm/database to update configuration.
+
+The optional federation service shares private identity-data networking, uses its own keycloak_federation database and restricted resolve_federation login, and publishes no ports. Start backs up/restores an existing secondary database before starting. Keep secrets/federation and the retained PostgreSQL volume together for recovery; backup dumps are private runtime data. Foundation verify checks canonical internal metadata, not browser federation. Gateway and broker integration follow separately.

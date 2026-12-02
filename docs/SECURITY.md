@@ -117,3 +117,9 @@ All four onboarding endpoints explicitly require an assigned OIDC customer_admin
 ## Onboarding client state
 
 The wizard displays server-generated evidence only. Demo/unauthorized roles cannot run checks. Client responses are generation-guarded across workspace changes/unmount/reload. Loading cannot imply settings confirmation; pending operations show Waiting for server, not measured failure. Stale/rejected handoff clears the displayed acceptance. Server authorization remains decisive. Screenshots reviewed: synthetic organization settings and check results only.
+
+## SAML foundation controls and limits
+
+Secondary Keycloak reuses the pinned26.8.2 image with no bootstrap administrator, no published ports, a separate restricted database owner, and a read-only seed mount. Protected ignored secrets/federation holds new generated database/fixture passwords and import seed; never stage these files. Runtime credential validation requires64 lowercase hex characters, preventing environment-file newline injection. Existing material is preserved.
+
+Metadata parsing is bounded to1MiB, rejects DTD/entity declarations, and requires exact issuer/POST SSO location and a signing certificate. This is configuration validation; cryptographic browser assertion verification belongs to the pending broker integration. Existing identity-data network peers and privileged Docker/database operators remain trust boundaries. Initial import skips existing realms and cannot reconcile later changes. No browser federation or certificate-mismatch acceptance is claimed by this foundation.

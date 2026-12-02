@@ -4,11 +4,11 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **fresh-setup safety aligned; onboarding wizard verified; continuing federation/provisioning**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **SAML foundation verified; working on broker and gateway integration**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 92 tests in 1.298s` / `OK`; backend `67 passed, 1 warning in 7.40s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Test DB currently running for onboarding development. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 98 tests in 1.805s` / `OK`; backend `67 passed, 1 warning in 7.40s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Test DB stopped after onboarding verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -17,6 +17,10 @@ Keycloak outage with API cold-cache restart yielded live200/ready503; restoring 
 **Next:** SAML federation fixture and operator-mediated provisioning/recovery; Kubernetes follows the first identity slice. Existing-stack 2A acceptance is verified; clean-checkout/fresh-setup release validation remains. Topology label is corrected and captured. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 private SAML foundation
+
+Onboarding wizard d23a47b pushed/remote verified. Added private secondary Keycloak with independent database/role, no bootstrap admin or host ports, protected stable credentials/seed and bounded canonical metadata checks. Initial/repeat start passed; retained DB backup/restore counts match. Scoped restart preserved signing certificate and all fixture files. App table privileges returned f|f. Full scripts `Ran 98 tests in 1.805s` / `OK`. Existing passwords, certificates and data preserved; secondary DB/user are intentional additions. Local review only. See docs/troubleshooting/saml-foundation.md and verification. Next: signed broker/gateway, actual browser federation and mismatch/reset; then remaining operator provisioning, Kubernetes and roadmap.
 
 ## 2026-12-02 onboarding wizard
 

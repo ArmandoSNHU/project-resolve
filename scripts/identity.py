@@ -93,7 +93,7 @@ def operator(action):
     return value
 
 def backup_restore(database='resolve'):
-    if database not in ('resolve','keycloak'):raise ValueError('Unapproved backup target')
+    if database not in ('resolve','keycloak','keycloak_federation'):raise ValueError('Unapproved backup target')
     # Only a fresh per-attempt directory and database may be removed in the drill.
     parent=ROOT/'backups'
     if parent.resolve()!=parent.absolute():raise ValueError('Linked backup path refused')
@@ -107,6 +107,8 @@ def backup_restore(database='resolve'):
     try:
         run([*base,'pg_restore','-U','resolve_admin','-d',db,'--exit-on-error'],input=dump)
         query='SELECT (SELECT count(*) FROM tickets),(SELECT count(*) FROM organizations),(SELECT count(*) FROM audit_events);' if database=='resolve' else 'SELECT (SELECT count(*) FROM realm),(SELECT count(*) FROM user_entity),(SELECT count(*) FROM client),(SELECT count(*) FROM credential);'
+        if database=='keycloak_federation' and run([*base,'psql','-U','resolve_admin','-d',database,'-Atc',"SELECT to_regclass('public.realm') IS NOT NULL;"]).strip()==b'f':
+            query="SELECT count(*) FROM information_schema.tables WHERE table_schema='public';"
         before=run([*base,'psql','-U','resolve_admin','-d',database,'-Atc',query])
         after=run([*base,'psql','-U','resolve_admin','-d',db,'-Atc',query])
         if before!=after:raise ValueError('Restore row counts differ; inspect backup before topology change')

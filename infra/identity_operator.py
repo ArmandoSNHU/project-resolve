@@ -359,10 +359,17 @@ def rotation(action):
     client=Client();client.login_service();return rotate_keys(client,action)
 
 
+def sp_certificate():
+    client=Client();client.login_service();keys=client.request('/admin/realms/resolve/keys')
+    matches=[key for key in keys['keys'] if key['kid']==keys['active']['RS256'] and key.get('certificate')]
+    if len(matches)!=1:raise ValueError('Active public signing certificate unavailable')
+    return {'status':'ok','certificate':matches[0]['certificate']}
+
+
 if __name__=='__main__':
     try:
         action=sys.argv[1]
-        result=rotation(action.removeprefix('rotation-')) if action.startswith('rotation-') else database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision_service() if action=='operator-setup' else verify_service() if action=='verify-operator' else retire_bootstrap() if action=='retire-bootstrap' else reconcile_retirement() if action=='reconcile-retirement' else provision(action=='provision')
+        result=sp_certificate() if action=='sp-certificate' else rotation(action.removeprefix('rotation-')) if action.startswith('rotation-') else database() if action=='database' else users() if action=='users' else audience() if action=='audience' else provision_service() if action=='operator-setup' else verify_service() if action=='verify-operator' else retire_bootstrap() if action=='retire-bootstrap' else reconcile_retirement() if action=='reconcile-retirement' else provision(action=='provision')
         print(json.dumps(result))
     except Exception:
         print(json.dumps({'status':'failed','detail':'Identity operator failed; raw data withheld'}));sys.exit(1)

@@ -177,3 +177,7 @@ backend/tests/test_onboarding.py produces9 cases: member/support denial, admin r
 ## Onboarding wizard coverage
 
 frontend/src/OnboardingPanel.test.tsx has6 cases: demo separation, confirmation/acceptance/handoff progression, failed checks withholding handoff, loading not claiming confirmation, stale workspace response isolation, and pending requests not claiming failure. Full frontend26 tests. Live Northstar/Cedar flows, stale settings invalidation, API restart persistence, Redis failure/recovery and390px width check executed.
+
+## SAML foundation
+
+Script suite covers mutation-free default dry-run, stable setup/partial material refusal, newline credential refusal, signed exact SAML seed, explicit project overlay, and bounded exact metadata validation. Live checks cover initial/repeated start, retained secondary-database backup/restore, canonical metadata and restart persistence. Browser broker login, route denials and certificate mismatch/reset remain next-layer gates. App/frontend/Linux sources are unchanged by this foundation.
