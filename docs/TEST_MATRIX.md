@@ -193,3 +193,7 @@ Actual PostgreSQL/API tests cover third-tenant ticket creation/profile/onboardin
 ## Customer operator
 
 Real PostgreSQL tests cover request validation, immutable provisioning identity, preservation of later profile edits, exactly-once creation audits, membership disable/restore audit/no-op, refusal to adopt unmanaged organizations, audit-failure rollback and runtime ledger denial. Script tests cover all default dry-runs, stable protected manifests, changed request/path refusal and identity-only partial-failure retry without password reset. Live Harbor login/onboarding/ticket/isolation/revoke/restore/repeat checks and existing-tenant logins are in VERIFICATION.
+
+## Kubernetes tooling
+
+Tests cover no-side-effect default dry-run, stable verified download, existing mismatch refusal, wrong-download checksum refusal, unknown path/tool rejection, inherited remote daemon/context/proxy filtering and execution refusal for unverified binaries. Actual checksum/version checks run for installed project-local kind/kubectl. Cluster readiness/isolation/persistence remain separate K0 gates.

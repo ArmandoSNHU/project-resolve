@@ -1,0 +1,16 @@
+{
+  "kind": {
+    "version": "0.33.0",
+    "url": "https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-windows-amd64",
+    "sha256": "4b22adaa135368c5a465d56bbd8e520cbea87272a06ca00b6078e7b81515c9fc"
+  },
+  "kubectl": {
+    "version": "1.37.3",
+    "url": "https://dl.k8s.io/release/v1.37.3/bin/windows/amd64/kubectl.exe",
+    "sha256": "98ee2ce86421b2e2ff24b4d3c081883487694371b8ca2e40e125f413677a5337"
+  },
+  "node": {
+    "version": "1.37.0",
+    "image": "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
+  }
+}

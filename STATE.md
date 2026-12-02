@@ -4,11 +4,11 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Audited operator provisioning verified; saving layer, then Kubernetes K0**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **Kubernetes local tools verified; working on K0 ownership guards and cluster creation**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 111 tests in 1.780s` / `OK`; backend `85 passed, 1 warning in 8.63s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after operator verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 117 tests in 2.103s` / `OK`; backend `85 passed, 1 warning in 8.63s`; frontend `Tests 26 passed (26)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral test DB stopped after operator verification. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -18,9 +18,13 @@ Keycloak outage with API cold-cache restart yielded live200/ready503; restoring 
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
 
+## 2026-12-02 Kubernetes tooling
+
+Operator dbc744c pushed/remote verified. Official checksums fetched; project-local kind0.33.0/kubectl1.37.3 downloaded, checksums/executable versions verified. No cluster or default-context/global-PATH/host-network changes. kindest/node1.37.3 absent in registry; official kind release-tested1.37.0 digest selected with explicit patch-gap limitation. Final scripts `Ran 117 tests in 2.103s` / `OK`. Next: strict kubeconfig/container/CA/UID ownership guards and dedicated loopback kind cluster. K0 is not complete.
+
 ## 2026-12-02 audited customer provisioning
 
-Storage a67d5cd pushed/remote hash verified. Added protected stable manifests, scoped identity creation with partial-failure retry, migration006 protected provisioning ledger, atomic organization/membership/two-audit creation, idempotent retry preserving customer edits, and audited disable/enable. Backend85/scripts111 pass; local review only. Operator entrypoint import-path failure reproduced before mutation and fixed with PYTHONPATH=/app.
+Storage a67d5cd and operator dbc744c pushed/remote hashes verified. Added protected stable manifests, scoped identity creation with partial-failure retry, migration006 protected provisioning ledger, atomic organization/membership/two-audit creation, idempotent retry preserving customer edits, and audited disable/enable. Backend85/scripts111 pass; local review only. Operator entrypoint import-path failure reproduced before mutation and fixed with PYTHONPATH=/app.
 
 Harbor Logistics/harbor-admin created intentionally, one synthetic ticket retained. Real login/onboarding/handoff/ticket201 and Northstar/Cedar403 passed; membership disable403/restore200 with audits. Repeat creates no duplicate records/audits/passwords. Ledger1/active membership1/operator audits4/current acceptance true. Original Northstar/Cedar logins remain200. Reviewed screenshot and full evidence in VERIFICATION; no learner exercise credit. Next: Kubernetes K0/K1 and remaining roadmap3-8; full project/release is not complete.
 
