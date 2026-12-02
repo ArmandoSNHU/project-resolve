@@ -10,6 +10,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import selection
+import oidc_tooling
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLECTION = ROOT / 'api/project-resolve.postman_collection.json'
@@ -66,15 +68,16 @@ def executable():
     return path
 
 
-def command(binary, environment, report):
+def command(binary, environment, report, oidc=False):
     return [str(binary), 'collection', 'run', str(COLLECTION), '--environment', str(environment),
             '--no-report-events', '--no-upload-headers', '--no-upload-request-bodies', '--no-upload-response-bodies',
             '--ignore-redirects', '--no-insecure-file-read', '--working-dir', str(ROOT),
             '--timeout', '120000', '--timeout-request', '12000', '--timeout-script', '5000',
-            '--reporters', 'json', '--reporter-json-export', str(report)]
+            '--reporters', 'json', '--reporter-json-export', str(report)] + (['--ssl-extra-ca-certs', str(ROOT/'certs/resolve/ca.crt')] if oidc else [])
 
 
 def read_secrets():
+    if selection.read_mode()=='oidc':raise ValueError('Browser OIDC credentials required; no bootstrap fallback')
     values = dict(line.split('=', 1) for line in (ROOT / '.env').read_text(encoding='utf-8').splitlines() if line and not line.startswith('#'))
     port = int(values.get('RESOLVE_HTTP_PORT', '8088'))
     if not 1 <= port <= 65535:
@@ -82,7 +85,7 @@ def read_secrets():
     north, cedar = values['NORTHSTAR_TOKEN'], values['CEDAR_TOKEN']
     if min(len(north), len(cedar)) < 32 or north == cedar:
         raise ValueError('Invalid tenant token configuration')
-    return {'base_url': f'http://127.0.0.1:{port}', 'token': north, 'cedar_token': cedar}
+    return {'base_url': f'http://127.0.0.1:{port}', 'token': north, 'cedar_token': cedar, 'auth_mode':'bootstrap'}
 
 
 @contextmanager
@@ -128,6 +131,7 @@ def main(argv=None):
     action.add_argument('--dry-run', action='store_true')
     action.add_argument('--check-tools', action='store_true')
     action.add_argument('--run', action='store_true')
+    parser.add_argument('--oidc', action='store_true', help='Consume protected short-lived browser token handoff')
     args = parser.parse_args(argv)
     try:
         if args.run:
@@ -144,7 +148,8 @@ def main(argv=None):
         if args.check_tools:
             print(f'Postman CLI {VERSION} verified; collection validated; no lab credentials read')
             return 0
-        values = read_secrets()
+        if args.oidc and selection.read_mode()!='oidc':raise ValueError('OIDC mode required')
+        values = oidc_tooling.consume() if args.oidc else read_secrets()
         artifacts = ROOT / 'artifacts'
         artifacts.mkdir(exist_ok=True)
         output = artifacts / 'postman-summary.json'
@@ -155,7 +160,7 @@ def main(argv=None):
                 raise ValueError('Unexpected temporary directory')
             raw_report = directory / 'raw.json'
             with private_environment(directory, values) as envfile:
-                completed = subprocess.run(command(binary, envfile, raw_report), cwd=ROOT, env=environment,
+                completed = subprocess.run(command(binary, envfile, raw_report, oidc=args.oidc), cwd=ROOT, env=environment,
                                            capture_output=True, text=True, timeout=150)
                 raw = json.loads(raw_report.read_text(encoding='utf-8')) if raw_report.exists() else {}
                 summary = summarize(raw, completed.returncode)
@@ -167,6 +172,11 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         print('Postman verification failed; no raw output or credentials printed. Check CLI version, collection, .env and localhost readiness.')
         return 1
+    finally:
+        if args.run and args.oidc:
+            try:oidc_tooling.discard()
+            except (OSError,ValueError):
+                print('Transient credential cleanup failed; inspect protected handoff.');return 1
 
 
 if __name__ == '__main__':

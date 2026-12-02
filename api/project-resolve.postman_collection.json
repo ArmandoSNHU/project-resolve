@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Project Resolve \u00b7 Phase 1",
+    "name": "Project Resolve local acceptance",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Local synthetic acceptance only. Use scripts/postman_check.py. Retains one synthetic ticket and an organization audit revision without changing editable settings. Never export populated tokens."
   },
@@ -98,7 +98,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Current tenant\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().tenant_id).to.eql('northstar'); });"
+              "pm.test(\"Current tenant\", () => { pm.response.to.have.status(200); const p=pm.response.json(); if(pm.environment.get('auth_mode')==='oidc') pm.expect(p.memberships).to.deep.include({tenant_id:'northstar',role:'customer_admin'}); else pm.expect(p.tenant_id).to.eql('northstar'); });"
             ]
           }
         }
@@ -117,7 +117,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Service checks\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().services.map(s => s.name).sort()).to.eql(['API','PostgreSQL','Redis']); pm.expect(pm.response.json().services.every(s => s.status === 'healthy')).to.eql(true); });"
+              "pm.test(\"Service checks\", () => { pm.response.to.have.status(200); const expected=pm.environment.get('auth_mode')==='oidc'?['API','Identity','PostgreSQL','Redis']:['API','PostgreSQL','Redis']; pm.expect(pm.response.json().services.map(s => s.name).sort()).to.eql(expected); pm.expect(pm.response.json().services.every(s => s.status === 'healthy')).to.eql(true); });"
             ]
           }
         }

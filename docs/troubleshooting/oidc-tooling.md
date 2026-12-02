@@ -1,0 +1,5 @@
+# Bootstrap tooling after OIDC cutover
+
+Old smoke/Postman runners targeted HTTP and bootstrap tokens, and the collection expected tenant_id instead of memberships and omitted Identity health. Those assertions no longer matched the real deployment. No silent fallback was added. Introduced explicit OIDC mode, browser-issued transient credential handoff, trusted HTTPS, mode-aware collection assertions and membership preflight.
+
+Tests failed before adding consume/runner functions and before replacing collection assertions. Local review found preflight failure could leave a handoff and cleanup exceptions could still return success; both were reproduced with failing tests and fixed. Final90 script tests pass. Live Postman14/14 and smoke9 including API restart persistence pass. Tokens/handoff were not printed; file absent after run. Temporary synthetic tickets and configuration audit revisions remain deliberately. No exercise completion claimed. See POSTMAN.md for recovery after interrupted browser automation.

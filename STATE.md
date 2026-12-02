@@ -4,7 +4,7 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **rotation verified/reset; continuing OIDC tooling**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
+Coordination: **OIDC tooling verified; continuing identity acceptance/onboarding**. Branch feature/phase1-core. Operator milestone 8e68615 is pushed and remote hash verified. Redirect milestone 91cb425 is pushed. Signing-key drill passed and baseline is restored.
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Six fixture identities remain; synthetic profile fields were completed for northstar-admin, cedar-member, northstar-support and lab-instructor. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
@@ -14,9 +14,13 @@ Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignme
 
 Keycloak outage with API cold-cache restart yielded live200/ready503; restoring Keycloak/API restored OIDC readiness. Gateway discovery then returned502 because NGINX retained its upstream address across the identity stop/start. Restart web after identity networking changes and verify public gateway, not just private operator/API readiness. Include all four Compose overlays (base, TLS, identity, OIDC) for builds. Use auth_mode.py for recreation; legacy wrappers block recreation while OIDC is selected. Nonsecret mode intent is in ignored secrets/identity/auth-mode.json. Never delete it to bypass safeguards.
 
-**Next:** OIDC smoke/Postman adaptation and remaining role mutation acceptance. Then onboarding/SAML; Kubernetes follows the first identity slice. Do not mark full 2A complete yet. Static topology artwork still labels the older HTTP ingress; reviewed screenshots disclose that limitation. No cloud/models/Pi actions authorized.
+**Next:** remaining role mutation acceptance and topology label correction, then onboarding/SAML. Then onboarding/SAML; Kubernetes follows the first identity slice. Do not mark full 2A complete yet. Static topology artwork still labels the older HTTP ingress; reviewed screenshots disclose that limitation. No cloud/models/Pi actions authorized.
 
 MCP aside: Hugging Face tools verified authenticated as Armandogom83; the original CLI attempt timed out but the active connector succeeded. Claude Firecrawl project config was added at user request; interactive login attempts were blocked by terminal availability, no successful Firecrawl authentication claim. No model/inference/jobs/paid calls made.
+
+## 2026-12-02 OIDC tooling session
+
+Rotation milestone cfbfad4 pushed/remote verified. Adapted smoke/Postman to explicit OIDC, real browser PKCE handoff, trusted HTTPS, membership/health assertions and no bootstrap fallback. Handoff consumed/deleted; preflight/cleanup regressions fixed. Postman14 requests/14 assertions/zero errors; smoke9 checks including API restart persistence. Final scripts `Ran 90 tests in 1.539s` / `OK`. Existing secrets/certs/data retained; synthetic tickets and same-value configuration audit revision intentionally added. Local final review after independent reviewer usage exhaustion. Read docs/POSTMAN.md; default smoke is now dry-run. Next: remaining role writes, topology label, full2A acceptance, onboarding/SAML then remaining roadmap/Kubernetes.
 
 ## 2026-12-02 signing-key rotation session
 

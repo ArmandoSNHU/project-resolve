@@ -1,3 +1,30 @@
+# OIDC tooling (current deployment)
+
+The commands below supersede bootstrap-only examples later in this historical guide. Run capability/dry-run checks before acquiring credentials:
+
+```powershell
+python scripts/postman_check.py --check-tools
+python scripts/postman_check.py --oidc --dry-run
+python scripts/smoke.py --oidc --restart --dry-run
+```
+
+For each real run, use the Playwright callback in `scripts/oidc_browser_handoff.js` against the local lab. With Playwright MCP, pass its absolute filename to browser_run_code_unsafe. It signs in the existing synthetic northstar-admin and cedar-member fixtures through the real PKCE browser flow and saves only short-lived access tokens to ignored/protected `secrets/identity/tool-tokens.json`. Prerequisites: trusted CA, active OIDC mode, fixture profiles completed, and no existing handoff file. It uses a temporary file input to read existing fixture passwords into the login form, never returns them, removes the input, clears capture references, and deletes the browser download copy after saving. Do not inspect raw browser logs or print the handoff. These credentials are local lab material, never production credentials.
+
+Immediately run ONE consumer, then acquire a fresh handoff for the other:
+
+```powershell
+python scripts/postman_check.py --oidc --run
+python scripts/smoke.py --oidc --restart --run
+```
+
+The consumer removes the handoff even when parsing fails. CLI preflight failures also clean it up; cleanup failure returns a failing exit code. If browser automation itself is interrupted, inspect only file existence and remove the transient handoff before retrying. The callback has fixed project paths and assumes fixture profile setup is complete; it returns a sanitized failure if a new required action blocks login. Do not paste credentials into argv or chat. Token payload checks are freshness/origin preflight only; the API performs signature and authorization checks.
+
+Postman uses the project CA with TLS verification enabled, no redirects, uploads or reporting, and retains only aggregate counts. Smoke uses normal system TLS trust, refuses redirects, verifies both memberships before writes, restarts only the OIDC API overlay when requested, and verifies persisted state. Both retain synthetic tickets; Postman also retains a same-value configuration revision/audit event. Neither confers exercise completion credit. Bootstrap paths refuse while OIDC mode is selected. Smoke is now dry-run by default; `--run` is required in either mode.
+
+Executed evidence: Postman14 requests/14 assertions/zero errors; OIDC smoke9 checks including restart persistence. Full scripts90 tests. See VERIFICATION.md for exact output.
+
+---
+
 # Local API verification with Postman
 
 The runner requires the user-installed Postman CLI **1.96.0**. It does not install software, log in or initialize a cloud workspace. Use the reviewed repository collection; scripts in arbitrary collections are executable code.

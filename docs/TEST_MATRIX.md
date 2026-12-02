@@ -161,3 +161,7 @@ Operator retirement: 65 script cases pass, including protected credential preser
 ## Retained key rotation
 
 `scripts/test_key_rotation.py` has11 cases covering conflicting provider refusal, priority-only preservation, bounds, explicit reset, original-key presence, unowned fixture rejection, regeneration detection, network-free dry runs, supported config fields, missing/conflicting recovery metadata, and partial-prepare reconciliation with unrelated attribute preservation. Live browser/API old/new-token acceptance and reset are recorded separately; unit fakes do not prove Keycloak field normalization.
+
+## OIDC smoke/Postman tooling
+
+`scripts/test_oidc_tooling.py` has9 cases: consume/delete, malformed inputs, bootstrap refusal, verified-CA command, membership/identity assertions, dry-run containment, wrong-role preflight before writes, failed-preflight cleanup, and cleanup failure exit. Existing Postman tests cover reporting suppression/count filtering and temporary files. Real collection and restart smoke test browser-issued tokens.

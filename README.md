@@ -54,7 +54,7 @@ Run verification and recovery:
 ```powershell
 python scripts/lab.py test
 python -m unittest discover -s scripts -p test_safety.py
-python scripts/smoke.py --restart
+python scripts/smoke.py --oidc --restart --dry-run
 python scripts/lab.py recover --dry-run
 python scripts/lab.py recover
 python scripts/lab.py stop
@@ -107,3 +107,5 @@ Kubernetes is now in scope: a [dedicated local cluster deployment and troublesho
 ## 2026-12-02 identity integration increment
 
 Added HTTPS realm gateway, preserved synthetic identity fixtures, JWT/membership/role enforcement and PKCE frontend code. Deployed with bootstrap authentication retained; trusted browser acceptance and OIDC cutover remain pending. Verification: 58 backend, 18 frontend, 44 scripts, 10 Linux tests. See [current state](STATE.md), [identity guide](docs/KEYCLOAK.md) and [verification](docs/VERIFICATION.md).
+
+Current OIDC smoke/Postman execution requires a fresh transient browser handoff and explicit --run. See [tooling guide](docs/POSTMAN.md).
