@@ -29,3 +29,7 @@ Cross-phase dashboard requirement: Phase 1 establishes a static-buildable React 
 Screenshot evidence is a cross-phase deliverable: capture verified visible milestones as they are built, and before/during/after incident states where applicable. Follow `docs/PORTFOLIO.md` for metadata and redaction. Phase handoffs must list captures or explain missing evidence; Phase 8 curates existing captures rather than reconstructing the entire history.
 
 The learner ticket, private fault adapter, validation, recovery and hints share a stable ID. Run against real project services. Save adapter version, run ID, start/end timestamps, evidence, repair action, validation result and reset result. Failed or incomplete runs remain visible but confer no competency credit.
+
+## Phase 2 design proposal
+
+The [identity design](docs/superpowers/specs/2026-12-01-identity-design.md) details 2A local TLS/OIDC/roles, followed by 2B onboarding and 2C SAML federation. It is pending review, not implementation evidence. STATE.md remains the source of delivery status.

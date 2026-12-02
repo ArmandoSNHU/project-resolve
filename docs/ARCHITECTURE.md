@@ -120,3 +120,7 @@ Before deployment: resolve exact dependency/image pins, verify internal-network 
 
 
 Organization configuration extension: migration 002 adds pre-provisioned tenant profiles under FORCE RLS. Versioned GET/PUT and transactional audit writes support the [customer configuration workflow](ORGANIZATION_GUIDE.md). This completes the initial configuration slice; individual accounts, enterprise membership and onboarding remain Phase 2.
+
+## Phase 2 design proposal
+
+The [identity design](superpowers/specs/2026-12-01-identity-design.md) details 2A local TLS/OIDC/roles, followed by 2B onboarding and 2C SAML federation. It is pending review, not implementation evidence. STATE.md remains the source of delivery status.

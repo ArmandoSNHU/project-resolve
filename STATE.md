@@ -2,6 +2,8 @@
 
 ## Restart Point
 
+Coordination: **Phase 2 identity design ready for user review**. Read docs/superpowers/specs/2026-12-01-identity-design.md. Independent builder review found no important unanswered questions. Next: obtain design approval (or explicit instruction to proceed without further design questions), then write the implementation plan and execute 2A with test-first verification. No application, container, credential or host-trust changes in this design milestone.
+
 Coordination: **local Postman verification complete and pushed**. Read docs/POSTMAN.md. Actual CLI 1.96.0 run: 14 requests / 14 assertions passed; negative control returned exit 1 as expected. Script suite: 13 tests OK. Next application milestone remains Phase 2 Keycloak/OIDC, roles, onboarding and local TLS design.
 
 Prior milestone: **organization configuration verified and pushed**. Guide: docs/ORGANIZATION_GUIDE.md. Added tenant profiles, version conflicts, audited saves and dashboard settings. Current suite: 28 backend + 12 frontend + 2 safety + 10 Linux = 52. Next milestone: Phase 2 Keycloak/OIDC roles, onboarding and local TLS design; no public signup or enterprise identity implemented yet.
@@ -198,3 +200,12 @@ Save-point verification returned exactly `5 save-point checks passed`: three req
 - Restart: check Git delivery status, then continue Phase 2 design. Preserve existing services, .env and data. Prior application/Linux test counts remain historical, not rerun for this tooling change.
 
 - Git delivery: Postman milestone `e4c92cb` pushed to origin/feature/phase1-core; remote full hash matched. Exact staged scan passed for 16 intended files; configured secrets and selected credential signatures absent. `.env` excluded, 124 local documentation links valid, `git diff --check` passed. Final script rerun: `Ran 13 tests in 0.013s` / `OK`. More than five seconds elapsed before handoff push.
+
+## 2026-12-01 - Phase 2 identity design
+
+- Inspected current bootstrap dependency, tenant-scoped storage, frontend client, Compose, proxy, architecture and roadmap. Clean Git baseline a421125. Archimedes proposals path was absent; no external files changed.
+- Prepared a concrete proposed 2A TLS/Keycloak/PKCE/membership/role design, including support reason/audit, denied role operations, key cache failure behavior, revocation limits, dry-run provisioning, bootstrap cutover and recovery. 2B onboarding and 2C federation remain separate required milestones.
+- Official documentation currently lists Keycloak 26.8.2, keycloak-js 26.2.5 and PostgreSQL 18.x support. These are proposed versions only; image digest and JWT dependency lock selection remain implementation work.
+- Independent builder check: "Nothing important left." Pending user design approval, required by the applied brainstorming skill. No product code, dependencies, container configuration, TLS material or host trust changed. No new runtime screenshot or application test results claimed for documentation-only work.
+- Verification: `126 local documentation links verified`; `git diff --check` passed. Exact staged-content scan passed for four intended documentation files; configured secret values and selected credential signatures absent. Prior Postman/application test results remain historical.
+- Restart: review the design with Mando, then implementation plan for 2A. Existing explicit authorization covers project work and incremental pushes; host/browser trust installation still needs its own approval when ready.
