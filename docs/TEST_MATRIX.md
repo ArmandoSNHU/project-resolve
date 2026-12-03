@@ -279,3 +279,8 @@ Delivery status API/UI: backend167passed, frontend37passed. API tests cover admi
 
 
 Postman integrations:3new script cases first failed (missing collection/profile/count support); full scripts `Ran 175 tests in 1.878s` / `OK`. Actual pinnedCLI1.96.0 integration profile:16requests,16assertions,zero request/assertion/script errors. SQL4keys/4revoked/0active/4deliveries/4receipts. Backend167/frontend37/Linux10 remain prior runs.
+
+
+## Kubernetes schema10 rollout
+
+Scripts `Ran 184 tests in 2.311s` / `OK`: stable/partial secret refusal, exact migration history gate, original initializer ownership/success, resource allowlist/security, regular read-only file mounts, conditional image patch, unknown owner/UID/image/config refusal, omitted false readOnly default. Live: schema10; original application counts2/1/5/1/3 preserved; Keycloak restored counts2/6/14/6; core and private deployments ready; trusted9443 login200/integration200/forgedCedar403.26protected files unchanged. Delivery/subscription/retry tests have not yet run in Kubernetes.

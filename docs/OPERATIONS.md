@@ -360,3 +360,8 @@ Assigned OIDC administrators can now view measured subscription/delivery metadat
 
 
 Postman integration acceptance is available through postman_check.py --integrations --oidc --run after the existing protected browser handoff. Start with --dry-run and --check-tools. It creates one synthetic ticket and two300second scoped keys, revokes both, and emits only aggregate16request/assertion results. Interrupted runs may leave a key until TTL; review/revoke unused keys. Final retained verification counts:4key rows/all4revoked/0active and4delivered/4receipts. See POSTMAN.md and phase3-postman evidence.
+
+
+## Retained Kubernetes schema10 upgrade
+
+Run `python scripts/kube_integrations.py deploy --dry-run`, then `--run`. This accepts only owned successful K1 schema6 or10, backs up/restores both databases, preserves initialize-v1, creates immutable independent webhook configs/Secrets and migrate-v10, and rolls API/web plus private workers. Existing credentials are never rotated. No subscriptions are automatically enabled. After gateway pod replacement use `python scripts/kube_forward.py recover --dry-run` then `--run`; verify trusted9443. Interrupted archival can leave an archived process record and original log: verify the recorded process is exited and port free, retain/archive the matching log, then use start. Never kill unknown processes or discard private files. Fresh schema10 cluster bootstrap and scoped subscription operator are still pending; original kube_app schema6 gate remains intentional.

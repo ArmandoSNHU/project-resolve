@@ -213,3 +213,8 @@ GET/api/v1/integration is assigned OIDC customer-admin only and subject to tenan
 
 
 The OIDC-only Postman integration profile refuses bootstrap before reading credentials or starting the CLI. Its local target/method inventory and empty committed credential variables are validated. Runtime variables may contain generated300second keys; both are revoked during a successful run. Raw reports/private environments and the browser handoff/download copy are removed; only count/error/hash metadata is retained. A forced interruption requires reviewing keys (expiry remains bounded). Live check found4total key rows,all revoked,zero active.
+
+
+## Kubernetes schema10 rollout
+
+The retained cluster now runs independent worker/receiver configurations in immutable Secrets. Role/signing secrets are separate from Compose and absent from API mounts. Private ClusterIP8090, nonroot/read-only containers, dropped capabilities and bounded memory/CPU/tmp are configured. Secret files mount via read-only subPath so the strict loader reads regular files. No subscription is enabled automatically. Image updates verify recorded UID/images, resource version, approved field ownership and unchanged configuration; no force-conflicts. Internal traffic remains unencrypted, NetworkPolicy enforcement and Secret encryption at rest remain gaps. Real Kubernetes delivery/recovery acceptance remains pending.

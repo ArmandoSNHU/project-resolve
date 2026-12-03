@@ -9,9 +9,9 @@ IMAGES={
  'postgres':'postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71',
  'redis':'redis:8.8.4@sha256:20ffc84326887d4d951e0d173c790f105a2daa836d1610ca126cbae27d617894',
  'keycloak':'quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3'}
-ALLOWED={'Secret':{'database','realm-seed','web-tls'},'ConfigMap':{'web-config','initialize-code'},'PersistentVolumeClaim':{'postgres-data'},
- 'Service':{'postgres','redis','keycloak','api','web'},'StatefulSet':{'postgres'},
- 'Deployment':{'redis','keycloak','api','web'},'Job':{'initialize-v1'}}
+ALLOWED={'Secret':{'database','realm-seed','web-tls','webhook-worker-v1','webhook-receiver-v1'},'ConfigMap':{'web-config','initialize-code'},'PersistentVolumeClaim':{'postgres-data'},
+ 'Service':{'postgres','redis','keycloak','api','web','webhook-receiver'},'StatefulSet':{'postgres'},
+ 'Deployment':{'redis','keycloak','api','web','webhook-worker','webhook-receiver'},'Job':{'initialize-v1','migrate-v10'}}
 
 def metadata(name):
     return {'name':name,'namespace':NAMESPACE,'labels':{'app.kubernetes.io/part-of':NAMESPACE,'app.kubernetes.io/managed-by':OWNER}}

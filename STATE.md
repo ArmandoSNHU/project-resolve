@@ -4,14 +4,14 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Working on Phase3 webhook delivery; API-key backend92e01c0 and UI763ff7a pushed and verified.** Compose schema10, Kubernetes schema6. Preserve the cluster deployment gate until a versioned migration Job exists.
+Coordination: **Working on Kubernetes Phase3 parity; Compose integrations and Postman acceptance are pushed through e0066cf.** Both databases are now schema10. Kubernetes migrate-v10 completed and private webhook workloads are ready; API/web rollout and trusted OIDC browser access are verified; delivery acceptance remains pending. Preserve the original initialize-v1 Job and schema6 fresh-deployment gate.
 
-**Next:** save/push verified Postman profile if pending, then Kubernetes versioned migration/parity and remaining roadmap phases. Compose worker+receiver healthy; Northstar enabled,4delivered/4receipts/0dead after Postman acceptance. All4 API-key acceptance credentials are revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
+**Next:** Kubernetes scoped subscription operator, API-key/idempotency and signed delivery/recovery acceptance, then remaining roadmap phases. Compose worker+receiver healthy; Northstar enabled,4delivered/4receipts/0dead after Postman acceptance. All4 API-key acceptance credentials are revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
 
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 175 tests in 1.878s` / `OK`; backend `167 passed, 1 warning in 19.66s`; frontend `Tests 37 passed (37)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose schema10 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 184 tests in 2.311s` / `OK`; backend `167 passed, 1 warning in 19.66s`; frontend `Tests 37 passed (37)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose and Kubernetes schema10. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -466,3 +466,13 @@ Runtime c315b93 pushed/remote verified. New admin-only tenant metadata endpoint 
 ## 2026-12-02 Postman integration acceptance
 
 Delivery dashboard2b26427 remote verified. OIDC-only16request integration profile implemented test-first; scripts175testsOK. Actual pinnedCLI1.96.0:16requests/16assertions/zero errors. Both temporary keys revoked; aggregateSQL4keys/4revoked/0active/4delivered/4receipts. Browserhandoff and extra download copy removed; no rawreports committed. See phase3-postman evidence. Compose integration acceptance now includes actual signing/replay/retry/reset/UI/Postman; Kubernetes remains schema6 and needs versioned migration/parity before applying current images. Next KubePhase3parity, diagnostics/K2, observability/K3, simulator, customer scenarios and release/K4.
+
+
+## Kubernetes integration upgrade underway
+
+Postman e0066cf pushed/remote verified. Explicit upgrade module tests182passed/scriptsOK, source-only checks passed. Starting backup-backed retained-cluster schema6→10 upgrade via migrate-v10; completed initialize-v1 preserved. No live upgrade success claimed yet. Protected existing file hashes privately recorded before work. Next verify migration/data counts, newprivateworkloads,9443recovery and actual browser/delivery acceptance.
+
+
+## 2026-12-02 Kubernetes schema10 rollout
+
+Versioned migrate-v10 completed; original initialize-v1 unchanged. Both database backups restored into disposable targets with matching counts. API/web and private webhook services ready; trusted9443 OIDC Northstar login200, integration metadata200/disabled/zero deliveries and correct X-Resolve-Tenant Cedar403. All26 protected files unchanged. Scripts184testsOK; backend167/frontend37 prior runs. Image field ownership and omitted default mount field regressions fixed; see troubleshooting/kubernetes-integrations.md. Port-forward archive recovery retained old files. No subscriptions enabled or delivery acceptance claimed. Next: scoped Kubernetes operator and real API-key/delivery/recovery checks; then roadmap4–8/K2–K4.
