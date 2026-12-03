@@ -273,3 +273,6 @@ Receiver/transport/config: backend160passed. Tests cover real-DB receiver201/dup
 ## Current webhook runtime acceptance
 
 Backend165passed/scripts172testsOK/frontend34passed. Actual private HTTP delivery2events/2receipts; duplicate200/no new receipt, wrong signature401, stale401. Receiver outage plus new ticket produced dead after5claims. Audited retry preserved event ID and delivered after receiver recovery. Both services restarted healthy;3deliveries/3receipts/0dead persisted; duplicate after restart did not increment receipts.31existing secret/certificate files unchanged. See evidence/phase3-webhooks.json and troubleshooting/webhook-runtime.md. This does not complete Postman, Kubernetes parity or learner incident gates.
+
+
+Delivery status API/UI: backend167passed, frontend37passed. API tests cover admin access, tenant isolation, member denial, API-key denial and metadata-only response; docs-as-contract includes the endpoint. UI tests cover measured rendering, failed refresh clearing and late-workspace response suppression. Actual API200, enabledtrue,3delivered/3rows/other states0, forgedCedar403; desktop/mobile captures reviewed,390px no overflow.

@@ -109,3 +109,9 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 ## Private signed delivery and recovery
 
 [2026-12-02_webhook-verification.png](2026-12-02_webhook-verification.png): captured2026-12-03T00:15:53.687Z (December2 local),1085x1106. Browser rendering of actual aggregate [verification record](../evidence/phase3-webhooks.json), explicitly not an application monitoring dashboard or learner incident. Shows signed/rejected/duplicate checks, five-attempt dead letter, same-event recovery and persisted3deliveries/3receipts after restart. Playwright fallback; local file report, no listener opened. Visually reviewed:no credentials/unrelated apps. Uncommitted runtime on cfc511c. SHA256 `a1b0c4c06ee0b630ce36388fadf5b31a07559982ed94930095cdb8d040ccd3bb`.
+
+## Tenant delivery status
+
+[2026-12-02_delivery-dashboard.png](2026-12-02_delivery-dashboard.png): captured2026-12-03T00:21:57.953Z (December2 local),1350x2254. Actual trusted8443 Northstar Integrations page: enabled subscription,3acknowledged deliveries,0pending/inflight/dead. Administrator API200 and forgedCedar403 checked separately. No receiver continuous-health claim, no secrets. Playwright fallback, visually reviewed; mobile390px has no horizontal overflow. Uncommitted view on c315b93. SHA256 `0caff32f9e835cc164a5afc0ca715550fcd7892ea1ef7873ddded83892366ae3`.
+
+[2026-12-02_delivery-mobile.png](2026-12-02_delivery-mobile.png): captured2026-12-03T00:21:57.953Z (December2 local),375x3314. Actual trusted8443 Northstar Integrations page: enabled subscription,3acknowledged deliveries,0pending/inflight/dead. Administrator API200 and forgedCedar403 checked separately. No receiver continuous-health claim, no secrets. Playwright fallback, visually reviewed; mobile390px has no horizontal overflow. Uncommitted view on c315b93. SHA256 `06abf32b067c262eafbd00c3fecd4f2b3927217ea565c9b34a46de63a147bfbc`.

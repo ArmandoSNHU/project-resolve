@@ -4,6 +4,7 @@ import { demoSnapshot, LabClient, type NewTicket, type OrganizationInput, type S
 import OrganizationPanel from './OrganizationPanel';
 import OnboardingPanel from './OnboardingPanel';
 import IntegrationsPanel from './IntegrationsPanel';
+import DeliveryPanel from './DeliveryPanel';
 import type {Session} from './auth';
 import type {Membership,IdentityProfile} from './api';
 
@@ -174,6 +175,7 @@ export default function App({identity=null}: {identity?:Session|null}) {
       {section === 'Organization' && (data?.profile ? <OrganizationPanel profile={data.profile} demo={demo} busy={busy} readOnly={!canConfigure} onSave={saveOrganization}/> : <section className="panel"><p className="empty">Refresh signals to load organization configuration.</p></section>)}
       {section === 'Onboarding' && <OnboardingPanel key={`${mode}:${chosen}:${data?.role || ''}`} client={!demo && identity && data?.role==='customer_admin' ? client.current : null} revision={data?.profile?.version || 0} onConfirmed={()=>{void refresh();}}/>}
       {section === 'Integrations' && <IntegrationsPanel key={`${mode}:${chosen}:${data?.role || ''}`} client={!demo && identity && data?.role==='customer_admin' ? client.current : null}/>}
+      {section === 'Integrations' && <DeliveryPanel key={`delivery:${mode}:${chosen}:${data?.role || ''}`} client={!demo && identity && data?.role==='customer_admin' ? client.current : null}/>}
       {section === 'Training' && <section className="panel training"><span className="eyebrow">LEARNING PATHS / PLANNED</span><h2>Twenty investigations. Real engineering skills.</h2><p>Exercise definitions are written. Fault injection and assessed runs are not implemented yet.</p><div className="training-grid">{[['Network support','DNS · TCP · TLS · gateway failures','R01—R10'],['Enterprise identity','OIDC · audience validation · permissions','R11—R13'],['Application support','Cache · queues · webhooks · database locks','R14—R18'],['Evidence & escalation','Telemetry · API contract reproduction','R19—R20']].map(([title,copy,id]) => <article key={id}><span>{id}</span><h3>{title}</h3><p>{copy}</p><small>Planned · no completed runs</small></article>)}</div></section>}
       <footer className="footer"><span><i/> PROJECT RESOLVE <b>/</b> SYNTHETIC CUSTOMER ENVIRONMENT</span><span>{demo ? 'Demo mode · local session only' : 'Live mode · private lab'} <b>·</b> Built for investigation</span></footer>
       </main>

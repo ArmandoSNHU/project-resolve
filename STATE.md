@@ -6,12 +6,12 @@
 
 Coordination: **Working on Phase3 webhook delivery; API-key backend92e01c0 and UI763ff7a pushed and verified.** Compose schema10, Kubernetes schema6. Preserve the cluster deployment gate until a versioned migration Job exists.
 
-**Next:** save/push verified live webhook runtime if pending, then tenant delivery status UI/Postman integration acceptance, Kubernetes versioned migration/parity and remaining roadmap phases. Compose worker+receiver healthy; Northstar enabled,3delivered/3receipts/0dead after restart/recovery. Both API-key acceptance credentials remain revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
+**Next:** save/push verified delivery status UI if pending, then Postman integration acceptance, Kubernetes versioned migration/parity and remaining roadmap phases. Compose worker+receiver healthy; Northstar enabled,3delivered/3receipts/0dead after restart/recovery. Both API-key acceptance credentials remain revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
 
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 172 tests in 2.084s` / `OK`; backend `165 passed, 1 warning in 18.08s`; frontend `Tests 34 passed (34)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose schema10 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 172 tests in 2.084s` / `OK`; backend `167 passed, 1 warning in 19.66s`; frontend `Tests 37 passed (37)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose schema10 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -456,3 +456,8 @@ Runtime source/tests pass backend163/scripts171. Starting private services with 
 ## 2026-12-02 live private webhook runtime
 
 Foundation cfc511c remote verified. Runtime/config/operator layer final backend165/scripts172/frontend34. Protected stable credentials, backup/restore, migration010, no-port private services.31existingsecret/certfiles unchanged. Explicit Northstar enable delivered2; duplicate200/no receipt increase, tampered/stale401. Receiver outage:new ticket201 then dead5/network_error. Recovery retry sameevent delivered, auditedonce. Restartpersisted3deliveries/3receipts/0dead, workershealthy; duplicatedeliveryafterrestart unchangedreceipts. See phase3-webhooks evidence/investigation. Northstar remains enabled; Cedar/Harbor disabled/unsubscribed. Private HTTP is unencrypted; receipts/queue retention currently unbounded. No learner credit. Next UI delivery status/Postman, KubePhase3parity, diagnostics/K2 and remainingroadmap.
+
+
+## 2026-12-02 tenant delivery status
+
+Runtime c315b93 pushed/remote verified. New admin-only tenant metadata endpoint and live delivery view: backend `167 passed, 1 warning in 19.66s`; frontend37passed. Rebuilt/recreated API/web, OIDC ready; trusted API200/3acknowledged/0otherstates and forgedtenant403. Reviewed desktop/mobile captures. Source/Compose schema10; Kubernetes6 still gated. Next Postman integrations acceptance and Kubeversionedmigration/parity, then remainingroadmap.

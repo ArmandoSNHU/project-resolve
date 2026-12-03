@@ -40,7 +40,7 @@ def test_scoped_key_reads_writes_idempotently_and_never_changes_tenant(keys):
     with psycopg.connect(os.environ['ADMIN_DATABASE_URL']) as conn:
         assert conn.execute("SELECT actor_role,actor_subject FROM audit_events WHERE resource_id=%s AND action='ticket.created'",(first.json()['id'],)).fetchone()==('integration',key['id'])
 
-@pytest.mark.parametrize('path',['/api/v1/me','/api/v1/organization','/api/v1/onboarding','/api/v1/api-keys','/api/v1/services'])
+@pytest.mark.parametrize('path',['/api/v1/me','/api/v1/organization','/api/v1/onboarding','/api/v1/api-keys','/api/v1/services','/api/v1/integration'])
 def test_key_cannot_access_other_authorities(keys,path):
     c,grant,_,_=keys;grant('northstar','customer_admin');key=issue(c)
     assert c.get(path,headers=kh(key)).status_code==403

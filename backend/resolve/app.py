@@ -244,6 +244,10 @@ def create_app(settings=None):
     def list_keys(access=Depends(onboarding_admin)):
         return store.list_keys(access)
 
+    @app.get('/api/v1/integration')
+    def integration_status(access=Depends(onboarding_admin)):
+        return store.integration_status(access)
+
     @app.post('/api/v1/api-keys',status_code=201)
     def create_key(data:APIKeyCreate,access=Depends(onboarding_admin)):
         try:return store.create_key(access,data)

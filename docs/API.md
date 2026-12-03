@@ -16,6 +16,7 @@ Local ingress: HTTPS Compose https://localhost:8443 and isolated Kubernetes http
 | `GET /api/v1/onboarding/handoff` | Current accepted configuration and measured checks; 409 if absent, failed or stale; no exercise credit |
 | `GET /api/v1/services` | Actual API/PostgreSQL/Redis status and check timestamp |
 | `GET /api/v1/api-keys` | OIDC customer administrator: latest 100 key metadata records, never secrets/hashes |
+| `GET /api/v1/integration` | OIDC customer administrator: tenant subscription enabled flag, aggregate delivery counts, latest50 event/status/attempt/result/update metadata and checked_at; no payloads, secrets or receiver health claim |
 | `POST /api/v1/api-keys` | OIDC customer administrator: name, scopes and optional ttl_seconds; 201 discloses key once; active limit20 returns409 |
 | `DELETE /api/v1/api-keys/{key_id}` | OIDC customer administrator: revoke tenant-owned key; idempotent204 including missing/inaccessible IDs |
 | `GET /api/v1/tickets` | Most recent 200 tickets for current tenant |

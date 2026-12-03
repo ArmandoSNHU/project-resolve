@@ -18,6 +18,14 @@ class KeyLimit(Exception):pass
 class Store:
     KEY_FIELDS='id,tenant_id,name,scopes,created_at,expires_at,revoked_at'
 
+    def integration_status(self,access):
+        with self.tenant(access) as conn:
+            subscription=conn.execute('SELECT enabled FROM webhook_subscriptions').fetchone()
+            counts={state:0 for state in ('pending','inflight','delivered','dead')}
+            counts.update({row['status']:row['n'] for row in conn.execute('SELECT status,count(*) AS n FROM webhook_deliveries GROUP BY status').fetchall()})
+            rows=conn.execute('SELECT event_id,status,attempts,last_result,updated_at FROM webhook_deliveries ORDER BY updated_at DESC,event_id LIMIT 50').fetchall()
+            return {'enabled':bool(subscription and subscription['enabled']),'counts':counts,'deliveries':rows,'checked_at':conn.execute('SELECT now() AS at').fetchone()['at']}
+
     def list_keys(self, access):
         with self.tenant(access) as conn:
             return conn.execute(f'SELECT {self.KEY_FIELDS} FROM integration_keys ORDER BY created_at DESC,id LIMIT 100').fetchall()
