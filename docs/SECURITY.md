@@ -218,3 +218,8 @@ The OIDC-only Postman integration profile refuses bootstrap before reading crede
 ## Kubernetes schema10 rollout
 
 The retained cluster now runs independent worker/receiver configurations in immutable Secrets. Role/signing secrets are separate from Compose and absent from API mounts. Private ClusterIP8090, nonroot/read-only containers, dropped capabilities and bounded memory/CPU/tmp are configured. Secret files mount via read-only subPath so the strict loader reads regular files. No subscription is enabled automatically. Image updates verify recorded UID/images, resource version, approved field ownership and unchanged configuration; no force-conflicts. Internal traffic remains unencrypted, NetworkPolicy enforcement and Secret encryption at rest remain gaps. Real Kubernetes delivery/recovery acceptance remains pending.
+
+
+## Kubernetes delivery acceptance
+
+The operator accepts fixed actions, bounded lowercase tenant slugs and canonical UUIDs only; arbitrary SQL/destinations are rejected. Read-only previews precede mutations; organization row locks serialize atomic subscription/retry/audit changes. It checks the completed migration UID and owned PostgreSQL pod. Credentials stay in existing protected configuration; no new admin credential mount. Northstar-only enablement, cross-tenant403, revoked-key401, invalid/stale-signature401 and duplicate-receipt prevention passed against real cluster services. One acceptance key remains revoked, zero active.26original protected files unchanged. NetworkPolicy/encryption-at-rest/HA/retention and fresh-cluster release gates remain open.

@@ -1,0 +1,16 @@
+{
+  "verified_date_local": "2026-12-02",
+  "schema": 10,
+  "origin": "https://localhost:9443",
+  "api_key": {"create":201,"ticket_create":201,"replay":201,"same_ticket":true,"conflict":409,"cross_tenant":403,"restricted_route":403,"revoke":204,"revoked":401},
+  "signature": {"duplicate":200,"wrong":401,"stale":401,"repeated_after_restart":true},
+  "recovery": {"event_id":"8f153c2f-cca0-4fec-8276-f7cc06383d7d","outage_status":"dead","outage_attempts":5,"outage_result":"network_error","same_event_retried":true,"final_status":"delivered","both_workloads_restarted_ready":true},
+  "final_counts": {"tickets":3,"keys":1,"active_keys":0,"events":2,"delivered":2,"receipts":2,"dead":0,"operator_audits":4},
+  "northstar_enabled":true,
+  "saved_handoff_status":200,
+  "compose_trusted_readiness_status":200,
+  "protected_files_checked":26,
+  "protected_files_changed":0,
+  "scripts":"Ran 189 tests in 2.508s; OK",
+  "learner_exercise_credit":false
+}

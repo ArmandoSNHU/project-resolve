@@ -361,3 +361,8 @@ Actual --integrations --oidc --run: passed=true,16requests/16assertions/0request
 ## 2026-12-02 Kubernetes schema10 rollout
 
 Exact script result: `Ran 184 tests in 2.311s` / `OK`. Guarded rollout result: `{"core_rollout_ready":true,"schema":10,"original_counts_preserved":true,"original_initializer_preserved":true}`. Both backup restores passed; application counts `[2,1,5,1,3]`, identity `[2,6,14,6]`. Trusted gateway result `{"trusted_gateway_ready":true,"origin":"https://localhost:9443"}`. Real browser Northstar-admin membership200, integration200/disabled/all counts0, forged Cedar using X-Resolve-Tenant403. A mistaken X-Tenant-ID probe was ignored (200), not counted as tenant-isolation evidence.26protected files checked/0changed. New screenshot reviewed; no delivery or learner-exercise credit. See troubleshooting/kubernetes-integrations.md for rollout failures and retained recovery.
+
+
+## 2026-12-02 Kubernetes integration acceptance
+
+[Aggregate evidence](evidence/kubernetes-integrations.json): APIkeycreate201/ticket201/replay201same/conflict409/crossTenant403/restrictedRoute403/revoke204/revoked401. Private receiver duplicate200/wrong401/stale401, unchanged after service restart. Actual outage event8f153c2f-cca0-4fec-8276-f7cc06383d7d reacheddead/5/network_error; audited retry preserved its ID and delivered. Both owned webhook deployments restarted and ready. Final3tickets/1revokedkey/0active/2events/2delivered/2receipts/4operatoraudits. Northstar enabled; savedhandoff200, Composereadiness200 with trustedTLS.26protectedfiles/0changed. Full scripts `Ran 189 tests in 2.508s` / `OK`; backend167/frontend37 are prior unchanged runs. Actual screenshot reviewed. No learner credit.

@@ -118,3 +118,6 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-02_kubernetes-integrations.png](2026-12-02_kubernetes-integrations.png): captured2026-12-03T00:53Z (December2 local),1350x1983. Actual trusted9443 Northstar administrator integration screen after schema10 rollout, subscription disabled and zero keys/deliveries. Playwright fallback; visually reviewed synthetic-only content, no secrets. Uncommitted rollout on e0066cf. No delivery/recovery or learner-exercise claim. SHA256 `39e3ab0b1cf7fed4379daec117308fe4ca02fdff48c5d706e9a2766e3a82f57a`.
+
+
+[2026-12-02_kubernetes-delivery.png](2026-12-02_kubernetes-delivery.png): captured2026-12-03T01:04:07.828Z (December2 local),1350x2074. Actual trusted9443 Northstar Integrations screen: revoked acceptance key, enabled subscription,2acknowledged deliveries/0dead after outage recovery and webhook restarts. Playwright fallback; visually reviewed, no secrets. Uncommitted operator on51fdbbe; no learner incident credit. SHA256 `17141ab1808245e5ac0f453e6029c41e5bc8994a182dd3736c137398d9736851`.

@@ -284,3 +284,8 @@ Postman integrations:3new script cases first failed (missing collection/profile/
 ## Kubernetes schema10 rollout
 
 Scripts `Ran 184 tests in 2.311s` / `OK`: stable/partial secret refusal, exact migration history gate, original initializer ownership/success, resource allowlist/security, regular read-only file mounts, conditional image patch, unknown owner/UID/image/config refusal, omitted false readOnly default. Live: schema10; original application counts2/1/5/1/3 preserved; Keycloak restored counts2/6/14/6; core and private deployments ready; trusted9443 login200/integration200/forgedCedar403.26protected files unchanged. Delivery/subscription/retry tests have not yet run in Kubernetes.
+
+
+## Kubernetes integration acceptance
+
+Scripts189testsOK: dry-default/no cluster access, malformed scope/action rejection, read-only previews/status, atomic scoped audit/retry SQL and metadata parsing. Real PostgreSQL execution verified enable/repeat-no-change/disable/enable and retry with4audit transitions. Real browser/API scoped key lifecycle and idempotency passed; actual receiver signature/replay checks and five-failure outage/recovery passed; both services restarted ready,2deliveries/2receipts persisted. Saved handoff200; Compose readiness200. See evidence/kubernetes-integrations.json. This is implementation acceptance, not completion of learner incidents or the whole project.
