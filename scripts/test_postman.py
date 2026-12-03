@@ -8,6 +8,22 @@ import postman_check as runner
 
 
 class PostmanChecks(unittest.TestCase):
+    def test_integration_profile_has_scoped_inventory_and_empty_credentials(self):
+        data=json.loads((runner.ROOT/'api/integrations.postman_collection.json').read_text())
+        self.assertEqual(runner.validate_collection(data,integrations=True),16)
+        data['variable'].append({'key':'integration_key','value':'must-not-be-committed'})
+        with self.assertRaises(ValueError):runner.validate_collection(data,integrations=True)
+
+    def test_integration_summary_requires_its_exact_inventory(self):
+        raw=self.report();summary=raw['run']['summary']
+        summary['executedRequests']['executed']=16;summary['tests']['executed']=16;summary['tests']['passed']=16
+        self.assertTrue(runner.summarize(raw,0,expected=16)['passed'])
+        self.assertFalse(runner.summarize(raw,0)['passed'])
+
+    def test_integration_run_refuses_bootstrap_without_reading_credentials(self):
+        with patch.object(runner,'read_secrets',side_effect=AssertionError('secret read')),patch.object(runner.subprocess,'run',side_effect=AssertionError('CLI called')):
+            self.assertEqual(runner.main(['--integrations','--run']),1)
+
     @classmethod
     def setUpClass(cls):
         (runner.ROOT/'artifacts').mkdir(exist_ok=True)

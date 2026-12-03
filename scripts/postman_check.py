@@ -17,25 +17,27 @@ ROOT = Path(__file__).resolve().parents[1]
 COLLECTION = ROOT / 'api/project-resolve.postman_collection.json'
 VERSION = '1.96.0'
 EXPECTED = 14
+INTEGRATION_EXPECTED = 16
 
 
-def validate_collection(data):
+def validate_collection(data,integrations=False):
     if any(k in data.get('info', {}) for k in ('_postman_id', '_collection_link')):
         raise ValueError('Use an unlinked local collection')
     for variable in data.get('variable', []):
-        if variable['key'] in ('token', 'cedar_token') and variable.get('value'):
+        if variable['key'] in ('token', 'cedar_token','integration_key') and variable.get('value'):
             raise ValueError('Collection tokens must be empty')
-        if variable['key'] == 'base_url' and variable.get('value') != 'http://127.0.0.1:8088':
+        if variable['key'] == 'base_url' and variable.get('value') != ('https://localhost:8443' if integrations else 'http://127.0.0.1:8088'):
             raise ValueError('Collection default must be loopback')
     allowed = {'/health/live', '/health/ready', '/api/v1/me', '/api/v1/services', '/api/v1/tickets', '/api/v1/tickets/{{ticket_id}}', '/api/v1/organization'}
+    if integrations:allowed.update({'/api/v1/integration','/api/v1/api-keys','/api/v1/api-keys/{{integration_key_id}}'})
     items = data['item']
-    if len(items) != EXPECTED:
+    if len(items) != (INTEGRATION_EXPECTED if integrations else EXPECTED):
         raise ValueError('Unexpected acceptance inventory')
     for item in items:
         request = item['request']
         if request['url'] not in {'{{base_url}}' + p for p in allowed}:
             raise ValueError('Request target outside approved local surface')
-        if request['method'] not in ('GET', 'POST', 'PATCH', 'PUT'):
+        if request['method'] not in (('GET','POST','DELETE') if integrations else ('GET', 'POST', 'PATCH', 'PUT')):
             raise ValueError('Unexpected method')
         scripts = '\n'.join('\n'.join(e['script']['exec']) for e in item.get('event', []))
         if 'pm.test(' not in scripts:
@@ -68,8 +70,9 @@ def executable():
     return path
 
 
-def command(binary, environment, report, oidc=False):
-    return [str(binary), 'collection', 'run', str(COLLECTION), '--environment', str(environment),
+def command(binary, environment, report, oidc=False,integrations=False):
+    collection=ROOT/'api/integrations.postman_collection.json' if integrations else COLLECTION
+    return [str(binary), 'collection', 'run', str(collection), '--environment', str(environment),
             '--no-report-events', '--no-upload-headers', '--no-upload-request-bodies', '--no-upload-response-bodies',
             '--ignore-redirects', '--no-insecure-file-read', '--working-dir', str(ROOT),
             '--timeout', '120000', '--timeout-request', '12000', '--timeout-script', '5000',
@@ -106,15 +109,15 @@ def private_environment(directory, values):
             path.unlink(missing_ok=True)
 
 
-def summarize(raw, exit_code):
+def summarize(raw, exit_code,expected=EXPECTED):
     try:
         run = raw['run']; summary = run['summary']
         requests = summary['executedRequests']; tests = summary['tests']
         numbers = [requests['executed'], requests['errors'], tests['executed'], tests['failed'], tests['passed'], tests['skipped'], summary['iterations']['executed'], summary['iterations']['errors'], summary['prerequestScripts']['errors'], summary['postresponseScripts']['errors']]
         if not all(type(n) is int and n >= 0 for n in numbers):
             raise ValueError('Invalid counts')
-        passed = (exit_code == 0 and requests['executed'] == EXPECTED and tests['executed'] == EXPECTED
-                  and tests['passed'] == EXPECTED and tests['failed'] == 0 and tests['skipped'] == 0
+        passed = (exit_code == 0 and requests['executed'] == expected and tests['executed'] == expected
+                  and tests['passed'] == expected and tests['failed'] == 0 and tests['skipped'] == 0
                   and requests['errors'] == 0 and summary['iterations']['executed'] == 1
                   and all(summary[k]['errors'] == 0 for k in ('iterations', 'prerequestScripts', 'postresponseScripts'))
                   and not run.get('runError'))
@@ -132,13 +135,17 @@ def main(argv=None):
     action.add_argument('--check-tools', action='store_true')
     action.add_argument('--run', action='store_true')
     parser.add_argument('--oidc', action='store_true', help='Consume protected short-lived browser token handoff')
+    parser.add_argument('--integrations',action='store_true',help='Run the OIDC-only scoped integration collection')
     args = parser.parse_args(argv)
     try:
         if args.run:
             (ROOT / 'artifacts/postman-summary.json').unlink(missing_ok=True)
-        validate_collection(json.loads(COLLECTION.read_text(encoding='utf-8')))
+        collection=ROOT/'api/integrations.postman_collection.json' if args.integrations else COLLECTION
+        expected=INTEGRATION_EXPECTED if args.integrations else EXPECTED
+        validate_collection(json.loads(collection.read_text(encoding='utf-8')),integrations=args.integrations)
+        if args.run and args.integrations and not args.oidc:raise ValueError('Integration acceptance requires OIDC')
         if not args.run and not args.check_tools:
-            print('DRY RUN: 14 local requests; reporting disabled; creates one synthetic ticket and one same-value organization revision; no secrets read or CLI started')
+            print(f'DRY RUN: {expected} local requests; reporting disabled; '+('creates one synthetic ticket and two temporary scoped keys, revokes both; keys expire after300seconds' if args.integrations else 'creates one synthetic ticket and one same-value organization revision')+'; no secrets read or CLI started')
             return 0
         environment = child_environment(os.environ)
         binary = executable()
@@ -160,12 +167,12 @@ def main(argv=None):
                 raise ValueError('Unexpected temporary directory')
             raw_report = directory / 'raw.json'
             with private_environment(directory, values) as envfile:
-                completed = subprocess.run(command(binary, envfile, raw_report, oidc=args.oidc), cwd=ROOT, env=environment,
+                completed = subprocess.run(command(binary, envfile, raw_report, oidc=args.oidc,integrations=args.integrations), cwd=ROOT, env=environment,
                                            capture_output=True, text=True, timeout=150)
                 raw = json.loads(raw_report.read_text(encoding='utf-8')) if raw_report.exists() else {}
-                summary = summarize(raw, completed.returncode)
+                summary = summarize(raw, completed.returncode,expected=expected)
         summary.update(tool_version=VERSION, checked_at=datetime.now(timezone.utc).isoformat(),
-                       collection_sha256=hashlib.sha256(COLLECTION.read_bytes()).hexdigest())
+                       collection_sha256=hashlib.sha256(collection.read_bytes()).hexdigest(),profile='integrations' if args.integrations else 'core')
         output.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
         print(json.dumps(summary))
         return 0 if summary['passed'] else 1

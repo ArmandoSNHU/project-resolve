@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "report_valid": true,
+  "exit_code": 0,
+  "requests": 16,
+  "request_errors": 0,
+  "assertions": 16,
+  "failed_assertions": 0,
+  "script_errors": 0,
+  "tool_version": "1.96.0",
+  "checked_at": "2026-12-03T00:27:13.823312+00:00",
+  "collection_sha256": "e290a901127357cfce2577706e0afeb1943988114c7b3e59f34b026696735974",
+  "profile": "integrations"
+}

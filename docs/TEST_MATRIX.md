@@ -276,3 +276,6 @@ Backend165passed/scripts172testsOK/frontend34passed. Actual private HTTP deliver
 
 
 Delivery status API/UI: backend167passed, frontend37passed. API tests cover admin access, tenant isolation, member denial, API-key denial and metadata-only response; docs-as-contract includes the endpoint. UI tests cover measured rendering, failed refresh clearing and late-workspace response suppression. Actual API200, enabledtrue,3delivered/3rows/other states0, forgedCedar403; desktop/mobile captures reviewed,390px no overflow.
+
+
+Postman integrations:3new script cases first failed (missing collection/profile/count support); full scripts `Ran 175 tests in 1.878s` / `OK`. Actual pinnedCLI1.96.0 integration profile:16requests,16assertions,zero request/assertion/script errors. SQL4keys/4revoked/0active/4deliveries/4receipts. Backend167/frontend37/Linux10 remain prior runs.

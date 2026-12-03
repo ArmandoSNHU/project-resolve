@@ -1,0 +1,534 @@
+{
+  "info": {
+    "name": "Project Resolve private integration acceptance",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "OIDC administrator required. Local-only; creates one synthetic ticket and two300-second keys, revokes both. Never export populated variables. Run through scripts/postman_check.py --integrations --oidc."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://localhost:8443"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cedar_token",
+      "value": ""
+    },
+    {
+      "key": "integration_key",
+      "value": ""
+    },
+    {
+      "key": "integration_key_id",
+      "value": ""
+    },
+    {
+      "key": "integration_retry_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_id",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Read assigned delivery metadata",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/integration"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('integration_retry_id',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read assigned delivery metadata\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().counts.delivered).to.be.a('number'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create scoped integration key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/api-keys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Postman integration acceptance\", \"scopes\": [\"tickets:read\", \"tickets:write\"], \"ttl_seconds\": 300}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create scoped integration key\", () => { pm.response.to.have.status(201); const k=pm.response.json(); pm.expect(k.key).to.be.a('string'); pm.collectionVariables.set('integration_key',k.key); pm.collectionVariables.set('integration_key_id',k.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create idempotent integration ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{integration_retry_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Postman integration acceptance fixture\", \"severity\": \"S3\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create idempotent integration ticket\", () => { pm.response.to.have.status(201); pm.collectionVariables.set('ticket_id',pm.response.json().id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry returns the same ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{integration_retry_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Postman integration acceptance fixture\", \"severity\": \"S3\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Retry returns the same ticket\", () => { pm.response.to.have.status(201); pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('ticket_id')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Changed retry is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{integration_retry_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Conflicting retry fixture\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Changed retry is rejected\", () => { pm.response.to.have.status(409);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scoped ticket read",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets/{{ticket_id}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Scoped ticket read\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('ticket_id')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organization authority denied",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/organization",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Organization authority denied\", () => { pm.response.to.have.status(403);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forged tenant denied",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          },
+          {
+            "key": "X-Resolve-Tenant",
+            "value": "cedar"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Forged tenant denied\", () => { pm.response.to.have.status(403);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Key listing excludes credentials",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/api-keys"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Key listing excludes credentials\", () => { pm.response.to.have.status(200); const rows=pm.response.json(); pm.expect(rows.every(k=>!('key' in k)&&!('secret_hash' in k))).to.eql(true); pm.expect(rows.some(k=>k.id===pm.collectionVariables.get('integration_key_id'))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke integration key",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/api/v1/api-keys/{{integration_key_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Revoke integration key\", () => { pm.response.to.have.status(204);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoked key denied",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Revoked key denied\", () => { pm.response.to.have.status(401); pm.collectionVariables.unset('integration_key'); pm.collectionVariables.unset('integration_key_id'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create read-only key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/api-keys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Postman read-only acceptance\", \"scopes\": [\"tickets:read\"], \"ttl_seconds\": 300}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create read-only key\", () => { pm.response.to.have.status(201); const k=pm.response.json(); pm.expect(k.key).to.be.a('string'); pm.collectionVariables.set('integration_key',k.key); pm.collectionVariables.set('integration_key_id',k.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read-only key cannot create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{integration_retry_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Forbidden read-only fixture\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read-only key cannot create\", () => { pm.response.to.have.status(403);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read-only key can list",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Resolve-API-Key",
+            "value": "{{integration_key}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read-only key can list\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke read-only key",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/api/v1/api-keys/{{integration_key_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Revoke read-only key\", () => { pm.response.to.have.status(204); pm.collectionVariables.unset('integration_key'); pm.collectionVariables.unset('integration_key_id'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delivery metadata remains available",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/integration"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Delivery metadata remains available\", () => { pm.response.to.have.status(200); const v=pm.response.json(); pm.expect(v.deliveries).to.be.an('array'); pm.expect(v.deliveries.every(d=>!('payload' in d)&&!('key' in d))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -357,3 +357,6 @@ Use the explicit project/overlays via scripts.webhooks.compose for scoped stop/r
 
 
 Assigned OIDC administrators can now view measured subscription/delivery metadata in Integrations → Follow each delivery, or GET/api/v1/integration. Refresh deliveries queries current tenant state, clears old results on failure and shows a timestamp. Counts cover retained delivery rows; the list shows latest50. Acknowledgment records receiver acceptance, not current availability. Attempt count is for the current retry cycle (manual dead-letter retry resets it); operator audit retains the retry action. Raw receipts/signing keys/payloads remain inaccessible.
+
+
+Postman integration acceptance is available through postman_check.py --integrations --oidc --run after the existing protected browser handoff. Start with --dry-run and --check-tools. It creates one synthetic ticket and two300second scoped keys, revokes both, and emits only aggregate16request/assertion results. Interrupted runs may leave a key until TTL; review/revoke unused keys. Final retained verification counts:4key rows/all4revoked/0active and4delivered/4receipts. See POSTMAN.md and phase3-postman evidence.

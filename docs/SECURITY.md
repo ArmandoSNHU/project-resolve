@@ -210,3 +210,6 @@ Operator actions require the private admin container, validate tenant/event scop
 
 
 GET/api/v1/integration is assigned OIDC customer-admin only and subject to tenant RLS. API keys cannot access it. It exposes enabled flag, aggregate states and latest50 event/status/attempt/result/timestamp records only; no payloads/credentials/receipt storage. UI drops old data after failed refresh and ignores responses from a previous workspace. Subscription changes and retries remain local operator actions.
+
+
+The OIDC-only Postman integration profile refuses bootstrap before reading credentials or starting the CLI. Its local target/method inventory and empty committed credential variables are validated. Runtime variables may contain generated300second keys; both are revoked during a successful run. Raw reports/private environments and the browser handoff/download copy are removed; only count/error/hash metadata is retained. A forced interruption requires reviewing keys (expiry remains bounded). Live check found4total key rows,all revoked,zero active.

@@ -349,3 +349,10 @@ Backup/restore passed before migration010; preexisting3organizations/13tickets/5
 ## 2026-12-02 — tenant delivery status API/UI
 
 Backend red2failed/165passed (missing route), then `167 passed, 1 warning in 19.66s`. Frontend missing-component compile red then `Test Files 6 passed (6)` / `Tests 37 passed (37)`. API/web rebuilt/recreated before browser validation; OIDC ready. Trusted Northstar login200; GETintegration200, enabledtrue,3delivered/latest3rows/0other states; forgedCedar403. Reviewed actual desktop/mobile captures indexed;390px document width390. Prior scripts172/Linux10 unchanged. No new data migration, credentials or writes in this UI acceptance.
+
+
+## 2026-12-02 — Postman integration acceptance
+
+Test-first3script errors, then full scripts `Ran 175 tests in 1.878s` / `OK`. Collection dry-run and pinnedCLI1.96.0 capability check passed without reading credentials. Direct browser-tool require/dynamic import attempts were unavailable; neither created a handoff or ran a collection. Switched to browser download/saveAs for the protected short-lived token handoff, then removed its extra project download copy.
+
+Actual --integrations --oidc --run: passed=true,16requests/16assertions/0request errors/0failed assertions/0script errors. Summary checked_at2026-12-03T00:27:13.823312+00:00 and collection hash are preserved in evidence/phase3-postman.json. Both generated keys revoked; SQL4keys/4revoked/0active/4delivered/4receipts. Protected handoff and exact new download copy absent; temporary raw report directory removed. Existing postman-view/index.html is an older report view, preserved. Backend167/frontend37 unchanged. No learner credit or Kubernetes parity claim.
