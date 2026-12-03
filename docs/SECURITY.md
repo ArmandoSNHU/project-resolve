@@ -200,3 +200,10 @@ Migration010 introduces NOLOGIN resolve_worker/resolve_receiver roles, no creden
 
 
 Receiver accepts up to4096 body bytes before verification, uses raw header pairs to preserve duplicate detection and refuses unknown signing tenants. It stores only event/tenant/body hash; invalid signatures401, conflicting replay409, storage errors503. Transport does not read or record response bodies and only returns bounded status/timeout/network_error outcomes. Config loader permits only the matching resolve_worker/resolve_receiver role at postgres:5432/resolve, hex256-bit database/signing credentials, distinct tenant keys and bounded non-symlink files. No config values appear in errors. These services are not running yet; HTTP tests use in-process clients and network transport is mocked.
+
+
+## Current webhook runtime (supersedes foundation-only deployment notes)
+
+Private services are now running in Compose schema10. Both are nonroot, read-only with bounded tmpfs/resources/pids, drop all capabilities, and publish no ports. Each receives only its own database role configuration plus the same per-tenant signing map; the API receives neither. Runtime secrets stay in protected ignored files, not environment/argv or logs. Internal HTTP is unencrypted; HMAC authenticates exact content/time/event, and receipts deduplicate it. Host/Docker administrators remain privileged. Dedicated service RLS deliberately spans tenants for minimal delivery/receipt records.
+
+Operator actions require the private admin container, validate tenant/event scope, audit actual changes and never rotate an existing login's password on mismatch. Startup enables no subscriptions. Retention for queue/receipts is currently unbounded lab storage; no production throughput or HA claim. Worker health is process/config/database progress, not a claim every delivery succeeds. Northstar-only enablement and outage/retry/reset were verified; no external sends. Kubernetes parity remains pending.

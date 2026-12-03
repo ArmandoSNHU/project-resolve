@@ -337,3 +337,10 @@ Initial tests failed collection because resolve.delivery_store did not exist. Ad
 ## 2026-12-02 — receiver and explicit transport foundation
 
 Initial missing receiver module failed test collection. First implementation1failed/152passed: Starlette Headers has no multi_items method. Replaced it with raw decoded header pairs, retaining duplicate detection;153passed. Added config tests before module (missing-module red), then strict bounded role/host/credential loader. Final `160 passed, 1 warning in 17.74s`. Receiver used real ephemeral receipt storage through an in-process HTTP client; transport HTTP connections were mocked. No external/local network sends, runtime credentials, live migrations or new running services. Scripts166/frontend34/Linux10 remain prior unchanged suites.
+
+
+## 2026-12-02 — live private webhook delivery and recovery
+
+Final backend `165 passed, 1 warning in 18.08s`; scripts `Ran 172 tests in 2.084s` / `OK`; frontend `Test Files 5 passed (5)` / `Tests 34 passed (34)`. Missing module/function reds, audit-test SQL placeholder, preview scope and resulting-state regressions are recorded in troubleshooting/webhook-runtime.md.
+
+Backup/restore passed before migration010; preexisting3organizations/13tickets/55audits/7memberships preserved. Services initially healthy/no bindings/no subscriptions/deliveries/receipts.31previous secret/certificate files unchanged. Northstar explicitly enabled:2delivered/2receipts; duplicate200, tampered401, stale401. Project receiver stopped; synthetic ticket201, event became dead5/network_error. Scoped recovery and one audited retry delivered the same event. Disable/re-enable result states verified. Restarted worker+receiver healthy; SQL3delivered/3receipts/0dead/1enabled. Post-restart duplicate acknowledged; SQL10|3|3|0|1 for schema/delivered/receipts/dead/retry-audit. Existing31files still unchanged; OIDC ready. Web copy rebuilt/restarted. No learner exercise credit or external sends; Kubernetes6 unchanged.

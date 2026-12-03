@@ -1,0 +1,66 @@
+services:
+  webhook-receiver:
+    build: {context: ., dockerfile: backend/Dockerfile, target: base}
+    command: [uvicorn, 'resolve.webhook_service:receiver_app', --factory, --host, '0.0.0.0', --port, '8090', --no-access-log]
+    volumes:
+      - type: bind
+        source: ./secrets/webhooks/receiver.json
+        target: /run/secrets/resolve-webhooks.json
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [data]
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health/ready',timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+    restart: unless-stopped
+  webhook-worker:
+    build: {context: ., dockerfile: backend/Dockerfile, target: base}
+    command: [python, -m, resolve.webhook_service, --run]
+    volumes:
+      - type: bind
+        source: ./secrets/webhooks/worker.json
+        target: /run/secrets/resolve-webhooks.json
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [data]
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: [CMD, python, -m, resolve.webhook_service, --health]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+    restart: unless-stopped
+  webhook-setup:
+    profiles: [webhook-tools]
+    build: {context: ., dockerfile: backend/Dockerfile, target: base}
+    entrypoint: [python, -m, resolve.webhook_operator]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://resolve_admin:${POSTGRES_PASSWORD:?Run local setup}@postgres:5432/resolve
+    volumes:
+      - type: bind
+        source: ./secrets/webhooks
+        target: /run/webhooks
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [data]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 32
+    mem_limit: 128m
+    restart: 'no'

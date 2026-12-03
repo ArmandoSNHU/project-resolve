@@ -4,14 +4,14 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Working on Phase3 webhook delivery; API-key backend92e01c0 and UI763ff7a pushed and verified.** Compose schema9, Kubernetes schema6. Preserve the cluster deployment gate until a versioned migration Job exists.
+Coordination: **Working on Phase3 webhook delivery; API-key backend92e01c0 and UI763ff7a pushed and verified.** Compose schema10, Kubernetes schema6. Preserve the cluster deployment gate until a versioned migration Job exists.
 
-**Next:** durable signed local webhook receiver/worker, retry/dead-letter checks and integration tooling, then Kubernetes parity and remaining roadmap phases. API-key UI tests34passed and actual create/dismiss/revoke passed; both acceptance keys remain revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
+**Next:** save/push verified live webhook runtime if pending, then tenant delivery status UI/Postman integration acceptance, Kubernetes versioned migration/parity and remaining roadmap phases. Compose worker+receiver healthy; Northstar enabled,3delivered/3receipts/0dead after restart/recovery. Both API-key acceptance credentials remain revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
 
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 166 tests in 3.062s` / `OK`; backend `160 passed, 1 warning in 17.74s`; frontend `Tests 34 passed (34)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose schema9 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 172 tests in 2.084s` / `OK`; backend `165 passed, 1 warning in 18.08s`; frontend `Tests 34 passed (34)`; Linux `Ran 10 tests in 0.708s` / `OK`. Ephemeral postgres-test has schema10 and is running. Live Compose schema10 and Kubernetes schema6. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -446,3 +446,13 @@ Protocol0231007 pushed/remote verified. Migration010/DeliveryStore/ReceiptStore 
 ## 2026-12-02 receiver/transport/config foundation
 
 Storage d408f42 pushed/remote verified. Receiver signed-request/durable receipt boundary, opt-in fixed transport and strict runtime config loader pass `160 passed, 1 warning in 17.74s`. Raw-header fix after1failed/152passed documented in verification. Network calls are mocked in transport tests; receiver uses in-process HTTP plus real ephemeral DB. Live Compose9/Kubernetes6 unchanged. Next protected config generation, scoped role setup, runtime entrypoints/Compose dry-run/start, backup/migration010 and actual local delivery/retry/reset validation.
+
+
+## Webhook runtime work in progress
+
+Runtime source/tests pass backend163/scripts171. Starting private services with all subscriptions disabled after backup/restore and migration010; acceptance not yet claimed. Existing secret/certificate file hashes privately recorded for preservation check.
+
+
+## 2026-12-02 live private webhook runtime
+
+Foundation cfc511c remote verified. Runtime/config/operator layer final backend165/scripts172/frontend34. Protected stable credentials, backup/restore, migration010, no-port private services.31existingsecret/certfiles unchanged. Explicit Northstar enable delivered2; duplicate200/no receipt increase, tampered/stale401. Receiver outage:new ticket201 then dead5/network_error. Recovery retry sameevent delivered, auditedonce. Restartpersisted3deliveries/3receipts/0dead, workershealthy; duplicatedeliveryafterrestart unchangedreceipts. See phase3-webhooks evidence/investigation. Northstar remains enabled; Cedar/Harbor disabled/unsubscribed. Private HTTP is unencrypted; receipts/queue retention currently unbounded. No learner credit. Next UI delivery status/Postman, KubePhase3parity, diagnostics/K2 and remainingroadmap.

@@ -268,3 +268,8 @@ Durable delivery storage:8 real PostgreSQL cases verify concurrent claims, disco
 
 
 Receiver/transport/config: backend160passed. Tests cover real-DB receiver201/duplicate200/conflict409, invalid/duplicate signature401, oversized413, wrong media415, unknown tenant refusal without receipt access, no-send defaults without database/network calls, fixed-host requests/no redirect following or response-body reads, sanitized timeouts, missing-signing-capability refusal before claims, one-claim outcome persistence and invalid/oversized/wrong-role/external-database config refusal. No actual HTTP webhook network delivery yet.
+
+
+## Current webhook runtime acceptance
+
+Backend165passed/scripts172testsOK/frontend34passed. Actual private HTTP delivery2events/2receipts; duplicate200/no new receipt, wrong signature401, stale401. Receiver outage plus new ticket produced dead after5claims. Audited retry preserved event ID and delivered after receiver recovery. Both services restarted healthy;3deliveries/3receipts/0dead persisted; duplicate after restart did not increment receipts.31existing secret/certificate files unchanged. See evidence/phase3-webhooks.json and troubleshooting/webhook-runtime.md. This does not complete Postman, Kubernetes parity or learner incident gates.

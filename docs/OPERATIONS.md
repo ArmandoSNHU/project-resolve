@@ -333,3 +333,24 @@ Delivery storage foundation is tested only in the disposable database (migration
 
 
 Receiver/transport source is now tested: receiver POST/events enforces JSON type/body bounds, signature/tenant checks and durable receipt deduplication; health/live and health/ready are private service endpoints. Transport sends only when run=True, to the fixed receiver, with5second timeout, no proxy discovery and no redirects; only200/201 acknowledges success. Default send/run_once performs no network call or database mutation. Worker checks every enabled tenant has valid signing configuration before discovery/claim. Runtime wiring/configuration generation and service startup remain pending.
+
+
+## Current private webhook runtime (supersedes foundation-only notes above)
+
+Compose schema10 runs webhook-worker and webhook-receiver on the internal data network with no host ports. Northstar is explicitly enabled in the retained lab; new setups enable no subscriptions. Signing/database configuration lives under ignored secrets/webhooks, is generated once and is not mounted into the API. Commands default to no mutation; --run performs the scoped action after an operator preview.
+
+```powershell
+python scripts/webhooks.py setup --dry-run
+python scripts/webhooks.py start --dry-run
+python scripts/webhooks.py start --run
+python scripts/webhooks.py status --tenant northstar --run
+python scripts/webhooks.py enable --tenant northstar --dry-run
+python scripts/webhooks.py enable --tenant northstar --run
+python scripts/webhooks.py disable --tenant northstar --run
+python scripts/webhooks.py retry --tenant northstar --event-id <event-uuid> --dry-run
+python scripts/webhooks.py retry --tenant northstar --event-id <event-uuid> --run
+```
+
+Enable includes retained tenant outbox backlog. Disable prevents new claims; an in-flight request may finish. Retry resets only a dead event's attempt counter while preserving identity/receipt and appending an operator audit. Missing/non-dead events are unchanged. Worker heartbeat must be healthy and fresh within15seconds; receiver readiness checks receipt storage. Five failed/abandoned claims produce a dead letter; backoff2/4/8/16seconds precedes attempts2–5. Failed transport records only status/timeout/network_error; no response bodies. Receiver201 means new receipt,200 means identical duplicate,401 invalid signature/time/tenant,409 changed replay,413 oversized,415 media type,503 storage outage.
+
+Use the explicit project/overlays via scripts.webhooks.compose for scoped stop/restart. Recovery uses up -d --no-deps --no-build --wait webhook-receiver. Compose dry-run health waiting can fail against an intentionally stopped container; inspect the scoped preview and actual health separately (see troubleshooting/webhook-runtime.md). Never remove orphan federation containers. A changed tenant roster or partial secret files is refused; adding signing tenants requires explicit reconciliation work, never deleting/regenerating retained files.
