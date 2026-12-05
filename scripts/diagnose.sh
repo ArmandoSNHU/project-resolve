@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-port="${1:-8088}"
-[[ "$port" =~ ^[0-9]+$ ]] && (( port >= 1 && port <= 65535 )) || { echo 'Invalid local port' >&2; exit 1; }
-printf 'checked_at=%s vantage=host-loopback target=project-resolve\n' "$(date -u +%FT%TZ)"
-curl --fail --silent --show-error --max-time 12 "http://127.0.0.1:$port/health/ready"
-printf '\n'
+# Fixed targets and JSON/exit contract are shared with the PowerShell launcher.
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if command -v python >/dev/null 2>&1; then
+  python_bin="$(command -v python)"
+elif command -v python3 >/dev/null 2>&1; then
+  python_bin="$(command -v python3)"
+else
+  printf '%s\n' '{"schema_version":1,"error":"python_unavailable"}'
+  exit 127
+fi
+exec "$python_bin" -I "$script_dir/diagnostics.py" "$@"

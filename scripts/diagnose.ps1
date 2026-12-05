@@ -1,12 +1,17 @@
-# Read-only Phase 1 probe. No credentials, external destinations or host changes.
-param([int]$Port = 8088)
+# Fixed local gateway diagnostics. No network access without -Run.
+param([string]$Target = 'compose', [switch]$Run, [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-if ($Port -lt 1 -or $Port -gt 65535) { throw 'Invalid local port' }
-$started = [DateTime]::UtcNow.ToString('o')
-try {
-    $result = Invoke-RestMethod "http://127.0.0.1:$Port/health/ready" -TimeoutSec 12
-    [pscustomobject]@{ checked_at=$started; vantage='host-loopback'; target='project-resolve'; readiness=$result } | ConvertTo-Json -Depth 6
-} catch {
-    [pscustomobject]@{ checked_at=$started; vantage='host-loopback'; target='project-resolve'; readiness='unavailable' } | ConvertTo-Json
-    exit 1
+if ($args.Count -gt 0) {
+    Write-Output '{"schema_version":1,"error":"invalid_arguments"}'
+    exit 2
 }
+$python = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $python) {
+    Write-Output '{"schema_version":1,"error":"python_unavailable"}'
+    exit 127
+}
+$probeArgs = @('-I', (Join-Path $PSScriptRoot 'diagnostics.py'), '--target', $Target)
+if ($Run) { $probeArgs += '--run' }
+if ($DryRun) { $probeArgs += '--dry-run' }
+& $python.Source @probeArgs
+exit $LASTEXITCODE

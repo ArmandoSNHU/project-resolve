@@ -27,6 +27,7 @@ Training covers technical/customer support, network and cloud support, applicati
 | [Local TLS](docs/TLS.md) | Optional HTTPS, CA-file verification and scoped recovery |
 | [Operations guide](docs/OPERATIONS.md) | Layer-by-layer checks, expected results, logs and recovery |
 | [Linux Operations](docs/LINUX_OPERATIONS.md) | Non-root Debian shell, Bash probes and disposable permission recovery |
+| [Gateway diagnostics](docs/DIAGNOSTICS.md) | Fixed-target PowerShell/Bash DNS, TCP, verified TLS and HTTP evidence |
 | [Organization configuration](docs/ORGANIZATION_GUIDE.md) | Tenant settings, conflict handling, migrations and customer handoff checks |
 | [Test matrix](docs/TEST_MATRIX.md) | Existing assertions, general verification and coverage gaps |
 | [Security controls](docs/SECURITY.md) | Implemented safeguards, verification and residual risks |

@@ -223,3 +223,8 @@ The retained cluster now runs independent worker/receiver configurations in immu
 ## Kubernetes delivery acceptance
 
 The operator accepts fixed actions, bounded lowercase tenant slugs and canonical UUIDs only; arbitrary SQL/destinations are rejected. Read-only previews precede mutations; organization row locks serialize atomic subscription/retry/audit changes. It checks the completed migration UID and owned PostgreSQL pod. Credentials stay in existing protected configuration; no new admin credential mount. Northstar-only enablement, cross-tenant403, revoked-key401, invalid/stale-signature401 and duplicate-receipt prevention passed against real cluster services. One acceptance key remains revoked, zero active.26original protected files unchanged. NetworkPolicy/encryption-at-rest/HA/retention and fresh-cluster release gates remain open.
+
+
+## Fixed host diagnostics
+
+Only localhost8443/9443 and /health/ready are addressable; all DNS answers must be loopback and TCP pins127.0.0.1. Explicit projectCA verifies TLS hostname/chain/time; no bypass or trust-store changes. Workers exclude proxy/Python-path/key-log environment and run isolated Python with bounded lifetime. No shell execution, credentials, HTTP headers/body or raw exceptions in JSON; redirects refused. Unknown PowerShell arguments now fail before launch. Tests use ephemeral loopback listeners and temporary test certificates, not service disruption. No diagnosis of arbitrary hosts/ports and no automatic engine/service startup. This does not implement K2 NetworkPolicy/RBAC or prove OS/browser trust.

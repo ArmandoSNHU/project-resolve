@@ -366,3 +366,8 @@ Exact script result: `Ran 184 tests in 2.311s` / `OK`. Guarded rollout result: `
 ## 2026-12-02 Kubernetes integration acceptance
 
 [Aggregate evidence](evidence/kubernetes-integrations.json): APIkeycreate201/ticket201/replay201same/conflict409/crossTenant403/restrictedRoute403/revoke204/revoked401. Private receiver duplicate200/wrong401/stale401, unchanged after service restart. Actual outage event8f153c2f-cca0-4fec-8276-f7cc06383d7d reacheddead/5/network_error; audited retry preserved its ID and delivered. Both owned webhook deployments restarted and ready. Final3tickets/1revokedkey/0active/2events/2delivered/2receipts/4operatoraudits. Northstar enabled; savedhandoff200, Composereadiness200 with trustedTLS.26protectedfiles/0changed. Full scripts `Ran 189 tests in 2.508s` / `OK`; backend167/frontend37 are prior unchanged runs. Actual screenshot reviewed. No learner credit.
+
+
+## 2026-12-04 diagnostics
+
+Full script suite: `Ran 206 tests in 6.121s` / `OK`. Four actual shell runs in [diagnostics-host evidence](evidence/diagnostics-host.json): PowerShell and Git Bash agree for compose/kubernetes, all exit1, DNS resolved/TCPconnection_refused/TLS+HTTPskipped. Local Docker API pipe absent and com.docker.service stopped; no engine startup authorized yet. Real isolated TLS/HTTP fixture positive/negative coverage passed.26protectedfiles checked/0changed. Browser capture returned local browser access unavailable; no screenshot taken. Independent read-only review found unknown PowerShell args and TLS reset misclassification; both reproduced/fixed/re-reviewed. Live positive acceptance remains pending; no learner exercise credit.

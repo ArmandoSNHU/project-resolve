@@ -1,0 +1,194 @@
+{
+  "shell_parity": true,
+  "checks": [
+    {
+      "shell": "PowerShell",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T04:56:05.957892+00:00",
+        "vantage": "host-loopback",
+        "target": "compose",
+        "origin": "https://localhost:8443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T04:56:05.957916+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 9.206
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T04:56:05.967143+00:00",
+            "status": "fail",
+            "code": "connection_refused",
+            "elapsed_ms": 2047.293
+          },
+          {
+            "layer": "tls",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          },
+          {
+            "layer": "http",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          }
+        ],
+        "elapsed_ms": 2056.642
+      }
+    },
+    {
+      "shell": "Bash",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T04:56:08.604464+00:00",
+        "vantage": "host-loopback",
+        "target": "compose",
+        "origin": "https://localhost:8443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T04:56:08.604489+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 9.837
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T04:56:08.614345+00:00",
+            "status": "fail",
+            "code": "connection_refused",
+            "elapsed_ms": 2031.484
+          },
+          {
+            "layer": "tls",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          },
+          {
+            "layer": "http",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          }
+        ],
+        "elapsed_ms": 2041.439
+      }
+    },
+    {
+      "shell": "PowerShell",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T04:56:11.483502+00:00",
+        "vantage": "host-loopback",
+        "target": "kubernetes",
+        "origin": "https://localhost:9443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T04:56:11.483526+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 9.109
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T04:56:11.492657+00:00",
+            "status": "fail",
+            "code": "connection_refused",
+            "elapsed_ms": 2072.047
+          },
+          {
+            "layer": "tls",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          },
+          {
+            "layer": "http",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          }
+        ],
+        "elapsed_ms": 2081.291
+      }
+    },
+    {
+      "shell": "Bash",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T04:56:14.135676+00:00",
+        "vantage": "host-loopback",
+        "target": "kubernetes",
+        "origin": "https://localhost:9443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T04:56:14.135701+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 9.479
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T04:56:14.145199+00:00",
+            "status": "fail",
+            "code": "connection_refused",
+            "elapsed_ms": 2022.684
+          },
+          {
+            "layer": "tls",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          },
+          {
+            "layer": "http",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          }
+        ],
+        "elapsed_ms": 2032.265
+      }
+    }
+  ],
+  "runtime_observation": "Docker local engine pipe absent; service stopped. No service startup performed.",
+  "suite": "Ran 206 tests in 6.121s; OK",
+  "fixture_tests": "Actual ephemeral loopback TLS/HTTP200, redirect302, unhealthy503, untrusted certificate rejection; existing services untouched.",
+  "protected_files_checked": 26,
+  "protected_files_changed": 0
+}

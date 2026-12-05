@@ -289,3 +289,8 @@ Scripts `Ran 184 tests in 2.311s` / `OK`: stable/partial secret refusal, exact m
 ## Kubernetes integration acceptance
 
 Scripts189testsOK: dry-default/no cluster access, malformed scope/action rejection, read-only previews/status, atomic scoped audit/retry SQL and metadata parsing. Real PostgreSQL execution verified enable/repeat-no-change/disable/enable and retry with4audit transitions. Real browser/API scoped key lifecycle and idempotency passed; actual receiver signature/replay checks and five-failure outage/recovery passed; both services restarted ready,2deliveries/2receipts persisted. Saved handoff200; Compose readiness200. See evidence/kubernetes-integrations.json. This is implementation acceptance, not completion of learner incidents or the whole project.
+
+
+## Structured host diagnostics
+
+17new tests plus existing189: `Ran 206 tests in 6.121s` / `OK`. Covers dry/no-I/O, injection/unknown arguments, unsafe/failed DNS, IPv6-only refusal, TCPrefusal/timeout, CA versus TLS failure, real trusted/untrusted TLS, HTTP200/302/503, no credential headers/body exposure, malformed HTTP/timeouts, deadline sanitization and invalid worker JSON. Actual PowerShell/Git Bash four-run classifications match for retained gateways, but all exit1 because listeners are absent with Docker stopped. Real ephemeral fixture positives are separate from live deployment validation. Backend167/frontend37/Linux10 remain prior unchanged runs; not rerun with engine unavailable.
