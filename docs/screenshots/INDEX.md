@@ -121,3 +121,6 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-02_kubernetes-delivery.png](2026-12-02_kubernetes-delivery.png): captured2026-12-03T01:04:07.828Z (December2 local),1350x2074. Actual trusted9443 Northstar Integrations screen: revoked acceptance key, enabled subscription,2acknowledged deliveries/0dead after outage recovery and webhook restarts. Playwright fallback; visually reviewed, no secrets. Uncommitted operator on51fdbbe; no learner incident credit. SHA256 `17141ab1808245e5ac0f453e6029c41e5bc8994a182dd3736c137398d9736851`.
+
+
+[2026-12-05_diagnostics-recovery.png](2026-12-05_diagnostics-recovery.png): captured2026-12-05T12:35:10.632Z,973x739. Actual browser rendering of recorded four-run diagnostic recovery evidence; explicitly a report, not application monitoring. Both shell/target combinations pass;208testsOK and26protectedfiles unchanged. Playwright tool became available again; visually reviewed, no secrets or unrelated apps. Uncommitted recovery on41ace0b. SHA256 `c04ce91e6758b24757470897f0478a3269695a55ef889a69831b02ba80149e03`.

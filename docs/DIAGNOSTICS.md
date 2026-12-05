@@ -45,3 +45,8 @@ On December4local, both PowerShell and Git Bash reported DNS pass/TCPconnection_
 The suite exercised real ephemeral loopback TLS/HTTP200, redirect302, unhealthy503 and untrusted certificates, without changing live services. These fixtures establish probe behavior, not current deployment health. No new screenshot was captured: browser access reported unavailable. Positive live gateway checks, isolated fault-target services, internal DNS/TCP diagnosis and K2 controls remain pending. No learner exercise completion is claimed.
 
 Implementation references: [Python SSL contexts](https://docs.python.org/3/library/ssl.html) and [subprocess timeout handling](https://docs.python.org/3.13/library/subprocess.html). Explicit SSLContext configuration avoids automatic SSLKEYLOGFILE handling; subprocess.run handles child termination on timeout.
+
+
+## December5 recovery result
+
+Startup was approved and Docker Desktop started successfully. Both shells now pass all four checks for both retained targets, exit0; [positive recovery evidence](evidence/diagnostics-recovery.json) supersedes December4runtime unavailability. Compose readiness briefly returned503 during identity warmup, then200. Kubernetes needed stale PID-record recovery: the PID belonged to a different executable, which was left untouched. Owned forwarding now verifies system-trusted readiness. Script suite208testsOK;26protected files unchanged. An actual evidence-report screenshot is indexed under screenshots/INDEX.md. Isolated fault targets/internal probes/K2 remain pending.

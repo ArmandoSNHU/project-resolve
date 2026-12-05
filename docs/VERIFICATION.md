@@ -371,3 +371,10 @@ Exact script result: `Ran 184 tests in 2.311s` / `OK`. Guarded rollout result: `
 ## 2026-12-04 diagnostics
 
 Full script suite: `Ran 206 tests in 6.121s` / `OK`. Four actual shell runs in [diagnostics-host evidence](evidence/diagnostics-host.json): PowerShell and Git Bash agree for compose/kubernetes, all exit1, DNS resolved/TCPconnection_refused/TLS+HTTPskipped. Local Docker API pipe absent and com.docker.service stopped; no engine startup authorized yet. Real isolated TLS/HTTP fixture positive/negative coverage passed.26protectedfiles checked/0changed. Browser capture returned local browser access unavailable; no screenshot taken. Independent read-only review found unknown PowerShell args and TLS reset misclassification; both reproduced/fixed/re-reviewed. Live positive acceptance remains pending; no learner exercise credit.
+
+
+## 2026-12-05 approved engine startup and gateway recovery
+
+[Actual four-run evidence](evidence/diagnostics-recovery.json): PowerShell and Git Bash, Compose8443 and Kubernetes9443, all exit0; DNS resolved/TCPconnected/TLSverified/HTTPready. Kubernetes ownership verify returned1Ready node/16Ready active pods; namespace/APIloopback/ownership true. Forward result: `{"trusted_gateway_ready":true,"origin":"https://localhost:9443"}`. Full scripts `Ran 208 tests in 7.652s` / `OK`.
+
+Retained Compose: schema10,tickets15,keys4,active0,deliveries4,receipts4,dead0. Kubernetes: schema10,tickets3,keys1,active0,deliveries2,receipts2,dead0.26protected files checked/0changed. Prior unavailable results remain in diagnostics-host.json; they are historical. Screenshot is an actual browser rendering of these measurements, labeled as a verification report, not an app dashboard. No learner incident credit.

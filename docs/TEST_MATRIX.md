@@ -294,3 +294,8 @@ Scripts189testsOK: dry-default/no cluster access, malformed scope/action rejecti
 ## Structured host diagnostics
 
 17new tests plus existing189: `Ran 206 tests in 6.121s` / `OK`. Covers dry/no-I/O, injection/unknown arguments, unsafe/failed DNS, IPv6-only refusal, TCPrefusal/timeout, CA versus TLS failure, real trusted/untrusted TLS, HTTP200/302/503, no credential headers/body exposure, malformed HTTP/timeouts, deadline sanitization and invalid worker JSON. Actual PowerShell/Git Bash four-run classifications match for retained gateways, but all exit1 because listeners are absent with Docker stopped. Real ephemeral fixture positives are separate from live deployment validation. Backend167/frontend37/Linux10 remain prior unchanged runs; not rerun with engine unavailable.
+
+
+## December5 live diagnostic recovery
+
+PID-reuse regression first failed with Recorded process still running; after executable check,8forward tests passed, including access-denied refusal. Native self-process executable lookup matched sys.executable. Full `Ran 208 tests in 7.652s` / `OK`. Both PowerShell and Git Bash pass four actual layers on both live gateways, exit0. Kubernetes1Ready node/16active pods, system-trusted9443ready. Schema10 and retained ticket/delivery/receipt counts verified separately;26protected files unchanged. No frontend/backend changes or fresh customer workflow claim.

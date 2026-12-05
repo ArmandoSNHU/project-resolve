@@ -228,3 +228,8 @@ The operator accepts fixed actions, bounded lowercase tenant slugs and canonical
 ## Fixed host diagnostics
 
 Only localhost8443/9443 and /health/ready are addressable; all DNS answers must be loopback and TCP pins127.0.0.1. Explicit projectCA verifies TLS hostname/chain/time; no bypass or trust-store changes. Workers exclude proxy/Python-path/key-log environment and run isolated Python with bounded lifetime. No shell execution, credentials, HTTP headers/body or raw exceptions in JSON; redirects refused. Unknown PowerShell arguments now fail before launch. Tests use ephemeral loopback listeners and temporary test certificates, not service disruption. No diagnosis of arbitrary hosts/ports and no automatic engine/service startup. This does not implement K2 NetworkPolicy/RBAC or prove OS/browser trust.
+
+
+## Forward PID reuse recovery
+
+After approved Docker startup, the saved forward PID belonged to unrelated Python. Recovery now checks the executable path via QueryFullProcessImageNameW using limited-query access. It never terminates that process; only stale project records are archived after checking the port is free. Unavailable identity remains a refusal; same-executable live process remains conservatively preserved. This check does not prove command-line identity for another kubectl process, and no kill capability was added. Namespace/CA/Service UID guards and tool checks remain.26protected files unchanged; data counts retained; all acceptance keys inactive.

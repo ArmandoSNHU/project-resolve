@@ -47,18 +47,43 @@ def running(pid):
         return code.value==259
     finally:kernel.CloseHandle(handle)
 
+def process_image(pid):
+    if type(pid) is not int or pid<=0 or os.name!='nt':raise ValueError('Invalid Windows process identity')
+    import ctypes
+    from ctypes import wintypes
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD];kernel.OpenProcess.restype=wintypes.HANDLE
+    kernel.QueryFullProcessImageNameW.argtypes=[wintypes.HANDLE,wintypes.DWORD,wintypes.LPWSTR,ctypes.POINTER(wintypes.DWORD)]
+    kernel.CloseHandle.argtypes=[wintypes.HANDLE]
+    handle=kernel.OpenProcess(0x1000,False,pid)
+    if not handle:
+        if ctypes.get_last_error()==87:return None
+        raise ValueError('Process image unavailable; retained record preserved')
+    try:
+        size=wintypes.DWORD(32768);buffer=ctypes.create_unicode_buffer(size.value)
+        if not kernel.QueryFullProcessImageNameW(handle,0,buffer,ctypes.byref(size)):raise ValueError('Process image unavailable; retained record preserved')
+        return buffer.value
+    finally:kernel.CloseHandle(handle)
+
+def forward_running(record):
+    if not running(record.get('pid')):return False
+    image=process_image(record['pid'])
+    # A reused PID belonging to a different executable is not our forward.
+    # Same executable or unavailable identity stays conservative: never kill it.
+    return image is not None and os.path.normcase(os.path.abspath(image))==os.path.normcase(os.path.abspath(command()[0]))
+
 def recover():
     kube_app.guard();path=kube_seed.file('forward.json')
     record=json.loads(path.read_text())
     if record.get('command')!=command():raise ValueError('Unrecognized forward record')
-    if running(record.get('pid')):
+    if forward_running(record):
         try:return verify()
         except (OSError,ValueError):pass
         # A request makes kubectl notice a replaced destination pod and exit.
         for _ in range(10):
-            if not running(record.get('pid')):break
+            if not forward_running(record):break
             time.sleep(0.2)
-        if running(record.get('pid')):raise ValueError('Recorded process still running; preserved')
+        if forward_running(record):raise ValueError('Recorded process still running; preserved')
     available();suffix=uuid.uuid4().hex
     path.rename(kube_seed.file('forward-'+suffix+'.json'))
     log=kube_seed.file('forward.log')

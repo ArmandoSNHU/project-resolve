@@ -1,0 +1,251 @@
+{
+  "shell_parity": true,
+  "checks": [
+    {
+      "shell": "PowerShell",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:34:51.067658+00:00",
+        "vantage": "host-loopback",
+        "target": "compose",
+        "origin": "https://localhost:8443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:34:51.067683+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 11.789
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:34:51.079491+00:00",
+            "status": "pass",
+            "code": "connected",
+            "address": "127.0.0.1",
+            "port": 8443,
+            "elapsed_ms": 0.681
+          },
+          {
+            "layer": "tls",
+            "checked_at": "2026-12-05T12:34:51.080184+00:00",
+            "status": "pass",
+            "code": "verified",
+            "protocol": "TLSv1.3",
+            "certificate_sha256": "f2ec8265268eb9c3811b131e1b9263a954e8503f03273c5b51af13029335e04b",
+            "not_after": "Mar  2 03:05:53 2027 GMT",
+            "elapsed_ms": 14.2
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:34:51.094394+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 20.566
+          }
+        ],
+        "elapsed_ms": 47.478
+      }
+    },
+    {
+      "shell": "Bash",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:34:51.827893+00:00",
+        "vantage": "host-loopback",
+        "target": "compose",
+        "origin": "https://localhost:8443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:34:51.827919+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 11.333
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:34:51.839272+00:00",
+            "status": "pass",
+            "code": "connected",
+            "address": "127.0.0.1",
+            "port": 8443,
+            "elapsed_ms": 0.584
+          },
+          {
+            "layer": "tls",
+            "checked_at": "2026-12-05T12:34:51.839862+00:00",
+            "status": "pass",
+            "code": "verified",
+            "protocol": "TLSv1.3",
+            "certificate_sha256": "f2ec8265268eb9c3811b131e1b9263a954e8503f03273c5b51af13029335e04b",
+            "not_after": "Mar  2 03:05:53 2027 GMT",
+            "elapsed_ms": 12.81
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:34:51.852683+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 20.993
+          }
+        ],
+        "elapsed_ms": 45.958
+      }
+    },
+    {
+      "shell": "PowerShell",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:34:52.838588+00:00",
+        "vantage": "host-loopback",
+        "target": "kubernetes",
+        "origin": "https://localhost:9443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:34:52.838647+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 13.035
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:34:52.851692+00:00",
+            "status": "pass",
+            "code": "connected",
+            "address": "127.0.0.1",
+            "port": 9443,
+            "elapsed_ms": 0.563
+          },
+          {
+            "layer": "tls",
+            "checked_at": "2026-12-05T12:34:52.852260+00:00",
+            "status": "pass",
+            "code": "verified",
+            "protocol": "TLSv1.3",
+            "certificate_sha256": "4a07aac7b61e5f0244e6ffcb0115d0ae0deec843f0cb15e5d330038a20195af1",
+            "not_after": "Mar  2 18:55:51 2027 GMT",
+            "elapsed_ms": 12.287
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:34:52.864559+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 23.743
+          }
+        ],
+        "elapsed_ms": 49.859
+      }
+    },
+    {
+      "shell": "Bash",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:34:53.526559+00:00",
+        "vantage": "host-loopback",
+        "target": "kubernetes",
+        "origin": "https://localhost:9443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:34:53.526584+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 11.082
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:34:53.537686+00:00",
+            "status": "pass",
+            "code": "connected",
+            "address": "127.0.0.1",
+            "port": 9443,
+            "elapsed_ms": 0.584
+          },
+          {
+            "layer": "tls",
+            "checked_at": "2026-12-05T12:34:53.538279+00:00",
+            "status": "pass",
+            "code": "verified",
+            "protocol": "TLSv1.3",
+            "certificate_sha256": "4a07aac7b61e5f0244e6ffcb0115d0ae0deec843f0cb15e5d330038a20195af1",
+            "not_after": "Mar  2 18:55:51 2027 GMT",
+            "elapsed_ms": 14.789
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:34:53.553083+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 25.754
+          }
+        ],
+        "elapsed_ms": 52.486
+      }
+    }
+  ],
+  "suite": "Ran 208 tests in 7.652s; OK",
+  "runtime_observation": "Docker Desktop started with user approval; retained services recovered; stale forward PID belonged to unrelated executable and was not terminated.",
+  "protected_files_checked": 26,
+  "protected_files_changed": 0,
+  "compose": {
+    "schema": 10,
+    "tickets": 15,
+    "keys": 4,
+    "active_keys": 0,
+    "deliveries": 4,
+    "receipts": 4,
+    "dead": 0
+  },
+  "kubernetes": {
+    "schema": 10,
+    "tickets": 3,
+    "keys": 1,
+    "active_keys": 0,
+    "deliveries": 2,
+    "receipts": 2,
+    "dead": 0
+  }
+}

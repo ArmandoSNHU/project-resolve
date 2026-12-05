@@ -3,6 +3,23 @@ from unittest.mock import patch
 import kube_forward
 
 class ForwardTests(unittest.TestCase):
+    def setUp(self):
+        self.image_patch=patch.object(kube_forward,'process_image',return_value=kube_forward.command()[0])
+        self.image_patch.start();self.addCleanup(self.image_patch.stop)
+
+    def test_unknown_process_image_preserves_record(self):
+        with patch.object(kube_forward,'running',return_value=True),patch.object(kube_forward,'process_image',side_effect=ValueError('access denied')):
+            with self.assertRaises(ValueError):kube_forward.forward_running({'pid':123})
+
+    def test_reused_pid_is_archived_without_touching_unrelated_process(self):
+        import tempfile,json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder,patch.object(kube_forward.kube_seed,'ROOT',Path(folder)),patch.object(kube_forward.kube_app,'guard'),patch.object(kube_forward,'running',return_value=True),patch.object(kube_forward,'process_image',return_value='C:/unrelated/python.exe',create=True),patch.object(kube_forward,'available'),patch.object(kube_forward,'start',return_value={'started':True}),patch.object(kube_forward,'verify',side_effect=OSError('not forwarded')),patch.object(kube_forward.time,'sleep'):
+            directory=kube_forward.kube_seed.folder();directory.mkdir(parents=True)
+            (directory/'forward.json').write_text(json.dumps({'pid':123,'command':kube_forward.command()}))
+            self.assertEqual(kube_forward.recover(),{'started':True})
+            self.assertEqual(len(list(directory.glob('forward-*.json'))),1)
+
     def test_default_never_launches(self):
         with patch.object(kube_forward,'start',side_effect=AssertionError('side effect')):
             self.assertEqual(kube_forward.main([]),0)

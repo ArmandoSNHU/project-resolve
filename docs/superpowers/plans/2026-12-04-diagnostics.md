@@ -25,7 +25,9 @@ Files: scripts/diagnostics.py and scripts/test_diagnostics.py. Interface: probe(
 
 Files: scripts/diagnose.ps1, scripts/diagnose.sh; wrapper integration tests in scripts/test_diagnostics.py.
 - [x] Add failing shell parity/default/exit tests; replace old arbitrary-port wrappers with quoted fixed-target launchers.
-- [ ] Run both shells against actual gateways and compare classifications (timestamps/timing may differ). Capture positive and controlled fixture failures; document unavailable service states honestly.
-- [ ] Review implementation, update STATE/OPERATIONS/SECURITY/TEST_MATRIX/VERIFICATION and troubleshooting evidence. Scan exact staging, commit and push feature/phase1-core, verify remote hash. Continue isolated diagnostic targets/K2.
+- [x] Run both shells against actual gateways and compare classifications (timestamps/timing may differ). Capture positive and controlled fixture failures; document unavailable service states honestly.
+- [x] Review implementation, update STATE/OPERATIONS/SECURITY/TEST_MATRIX/VERIFICATION and troubleshooting evidence. Scan exact staging, commit and push feature/phase1-core, verify remote hash. Continue isolated diagnostic targets/K2.
 
 Execution ledger:206testsOK. Shell negative parity and isolated fixture positives verified; positive retained gateways await Docker startup approval. Read-only review fixes completed. Browser capture unavailable. No services changed.
+
+December5 completion: user approved engine startup; both shells pass all four live gateway checks. PID-reuse recovery regression fixed;208testsOK. Reviewed actual evidence-report screenshot captured. Continue isolated targets/K2.

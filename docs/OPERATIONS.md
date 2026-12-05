@@ -377,3 +377,8 @@ Actual receiver scale1→0→1 used saved deployment UID guards, server previews
 ## Current structured gateway diagnostics
 
 [DIAGNOSTICS.md](DIAGNOSTICS.md) supersedes the old arbitrary-port HTTP wrappers. PowerShell: `pwsh -NoProfile -File scripts/diagnose.ps1 -Target compose -Run`; Bash: `bash scripts/diagnose.sh --target compose --run`; use kubernetes for9443. Omit execution flags for a no-I/O preview. Four ordered JSON checks, explicit projectCA,20second overall worker deadline; no body/credentials/redirects. Exit0 pass or preview,1 failure,2 invalid input. December4actual: both shells DNS pass/TCPrefused; Docker stopped. Starting the shared engine needs approval beyond project-only actions; preserve all data and perform scoped recovery after approval. No current positive live health claim.
+
+
+## December5 runtime recovery
+
+Mando approved starting the shared Docker Desktop engine; retained containers auto-started. Allow identity warmup: actual gateway readiness moved503→200 without recreation. `python scripts/kube.py verify --run` verified owned node/namespace/resources. `python scripts/kube_forward.py recover --dry-run` then `--run` recovered9443. Recovery now reads the saved PID executable with Windows limited-query access: a different executable proves PID reuse, so it preserves that process, checks port availability, archives stale records and starts a new owned forward. Same executable still running or inaccessible identity remains refused/preserved. This does not grant authority to stop unrelated processes. Both diagnostic wrappers pass all four checks for both targets. See evidence/diagnostics-recovery.json.
