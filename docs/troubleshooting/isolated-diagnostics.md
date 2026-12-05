@@ -1,0 +1,7 @@
+# Isolated diagnostics: runtime hardening drift
+
+Date:2026-12-05. Environment: Windows Docker Desktop, project-owned Compose diagnostics target. During source review, a mocked target with SYS_ADMIN capability and removed memory/PID limits passed the initial guard. No actual weakened container was created. Impact: an altered local target could have been controlled despite violating intended containment.
+
+Hypothesis: manifest restrictions were enforced only at creation, not checked by the operator. Review reproduced the gap with modified inspect data. A new test first failed because validate_target was absent. The correction extracts strict runtime validation of capabilities, security options, memory/CPU/PIDs, namespaces/devices and tmpfs alongside existing ownership/network/user/rootfs/ports/mount checks. Negative cases now reject drift; reviewer confirmed the finding resolved. Full scripts result: Ran217tests in9.672s / OK.
+
+Live start and guarded status/probes passed with the actual hardened configuration. The17record acceptance run intentionally triggered HTTP503/302/invalidstatus/timeout, refusedTCP and missingDNS; these are expected fixture symptoms, not application outages. Every mode reset toHTTP200, finalmodehealthy. API/receiver internal readiness, DB/cache TCP and both host gateways passed.26protectedfiles unchanged. Evidence: ../evidence/isolated-diagnostics.json; screenshot index: ../screenshots/INDEX.md. No unsuccessful live repair or learner exercise completion is claimed. Future unexpected guard failures require inspection, not bypass.

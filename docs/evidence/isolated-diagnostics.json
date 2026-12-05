@@ -1,0 +1,739 @@
+{
+  "checks": [
+    {
+      "step": "baseline",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:52:21.823795+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:52:21.823840+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 10.821
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:52:21.834717+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.2
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:52:21.834921+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 2.009
+          }
+        ],
+        "elapsed_ms": 13.196
+      }
+    },
+    {
+      "step": "unavailable",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:52:30.323819+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:52:30.323848+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 83.677
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:52:30.407547+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.206
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:52:30.407757+00:00",
+            "status": "fail",
+            "http_status": 503,
+            "code": "http_unhealthy",
+            "elapsed_ms": 1.237
+          }
+        ],
+        "elapsed_ms": 85.249
+      }
+    },
+    {
+      "step": "reset_after_unavailable",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:52:40.300671+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:52:40.300702+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 90.639
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:52:40.391359+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.539
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:52:40.391907+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 1.803
+          }
+        ],
+        "elapsed_ms": 93.115
+      }
+    },
+    {
+      "step": "redirect",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:52:49.022351+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:52:49.022378+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 86.787
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:52:49.109186+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.18
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:52:49.109371+00:00",
+            "status": "fail",
+            "http_status": 302,
+            "code": "redirect_refused",
+            "elapsed_ms": 1.161
+          }
+        ],
+        "elapsed_ms": 88.258
+      }
+    },
+    {
+      "step": "reset_after_redirect",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:52:56.548765+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:52:56.548796+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 88.723
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:52:56.637544+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.25
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:52:56.637799+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 1.199
+          }
+        ],
+        "elapsed_ms": 90.314
+      }
+    },
+    {
+      "step": "malformed",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:04.587864+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:04.587888+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 11.983
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:04.599892+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.193
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:53:04.600090+00:00",
+            "status": "fail",
+            "code": "http_protocol_error",
+            "elapsed_ms": 1.021
+          }
+        ],
+        "elapsed_ms": 13.301
+      }
+    },
+    {
+      "step": "reset_after_malformed",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:12.292413+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:12.292443+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 86.825
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:12.379284+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.219
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:53:12.379508+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 1.023
+          }
+        ],
+        "elapsed_ms": 88.167
+      }
+    },
+    {
+      "step": "slow",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:19.493059+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:19.493083+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 87.212
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:19.580311+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.201
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:53:19.580516+00:00",
+            "status": "fail",
+            "code": "timeout",
+            "elapsed_ms": 3002.15
+          }
+        ],
+        "elapsed_ms": 3089.726
+      }
+    },
+    {
+      "step": "reset_after_slow",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:30.067476+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "fixture",
+        "host": "diagnostic-target",
+        "port": 8091,
+        "path": "/",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:30.067504+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 84.079
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:30.151598+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.18
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:53:30.151783+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 1.329
+          }
+        ],
+        "elapsed_ms": 85.737
+      }
+    },
+    {
+      "step": "closed_port",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:34.431537+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "closed",
+        "host": "diagnostic-target",
+        "port": 8092,
+        "path": null,
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:34.431569+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.28.0.2"
+            ],
+            "elapsed_ms": 91.899
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:34.523494+00:00",
+            "status": "fail",
+            "code": "connection_refused",
+            "elapsed_ms": 0.546
+          }
+        ],
+        "elapsed_ms": 92.519
+      }
+    },
+    {
+      "step": "missing_dns",
+      "exit_code": 1,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:39.124495+00:00",
+        "vantage": "diagnostic-probe:fixture",
+        "target": "missing",
+        "host": "resolve-missing.invalid",
+        "port": 8091,
+        "path": null,
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": false,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:39.124519+00:00",
+            "status": "fail",
+            "code": "resolution_failed",
+            "elapsed_ms": 11.071
+          },
+          {
+            "layer": "tcp",
+            "status": "skipped",
+            "code": "previous_layer_failed"
+          }
+        ],
+        "elapsed_ms": 11.102
+      }
+    },
+    {
+      "step": "internal_api",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:45.599103+00:00",
+        "vantage": "diagnostic-probe:internal",
+        "target": "api",
+        "host": "api",
+        "port": 8000,
+        "path": "/health/ready",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:45.599125+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.24.0.6"
+            ],
+            "elapsed_ms": 91.086
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:45.690233+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.249
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:53:45.690491+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 22.542
+          }
+        ],
+        "elapsed_ms": 113.982
+      }
+    },
+    {
+      "step": "internal_postgres",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:50.041656+00:00",
+        "vantage": "diagnostic-probe:internal",
+        "target": "postgres",
+        "host": "postgres",
+        "port": 5432,
+        "path": null,
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:50.041682+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.24.0.4"
+            ],
+            "elapsed_ms": 88.064
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:50.129766+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.276
+          }
+        ],
+        "elapsed_ms": 88.398
+      }
+    },
+    {
+      "step": "internal_redis",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:55.059392+00:00",
+        "vantage": "diagnostic-probe:internal",
+        "target": "redis",
+        "host": "redis",
+        "port": 6379,
+        "path": null,
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:55.059420+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.24.0.5"
+            ],
+            "elapsed_ms": 85.733
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:55.145178+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.248
+          }
+        ],
+        "elapsed_ms": 86.045
+      }
+    },
+    {
+      "step": "internal_receiver",
+      "exit_code": 0,
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:53:59.650431+00:00",
+        "vantage": "diagnostic-probe:internal",
+        "target": "receiver",
+        "host": "webhook-receiver",
+        "port": 8090,
+        "path": "/health/ready",
+        "tls": "not_applicable",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:53:59.650460+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "172.24.0.3"
+            ],
+            "elapsed_ms": 12.946
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:53:59.663428+00:00",
+            "status": "pass",
+            "code": "connected",
+            "elapsed_ms": 0.236
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:53:59.663670+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 26.338
+          }
+        ],
+        "elapsed_ms": 39.661
+      }
+    },
+    {
+      "step": "host_compose",
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:54:00.373860+00:00",
+        "vantage": "host-loopback",
+        "target": "compose",
+        "origin": "https://localhost:8443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:54:00.373885+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 12.678
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:54:00.386583+00:00",
+            "status": "pass",
+            "code": "connected",
+            "address": "127.0.0.1",
+            "port": 8443,
+            "elapsed_ms": 0.653
+          },
+          {
+            "layer": "tls",
+            "checked_at": "2026-12-05T12:54:00.387246+00:00",
+            "status": "pass",
+            "code": "verified",
+            "protocol": "TLSv1.3",
+            "certificate_sha256": "f2ec8265268eb9c3811b131e1b9263a954e8503f03273c5b51af13029335e04b",
+            "not_after": "Mar  2 03:05:53 2027 GMT",
+            "elapsed_ms": 14.876
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:54:00.402133+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 22.163
+          }
+        ],
+        "elapsed_ms": 50.603
+      }
+    },
+    {
+      "step": "host_kubernetes",
+      "result": {
+        "schema_version": 1,
+        "checked_at": "2026-12-05T12:54:00.673482+00:00",
+        "vantage": "host-loopback",
+        "target": "kubernetes",
+        "origin": "https://localhost:9443",
+        "path": "/health/ready",
+        "trust": "project-ca",
+        "dry_run": false,
+        "ok": true,
+        "checks": [
+          {
+            "layer": "dns",
+            "checked_at": "2026-12-05T12:54:00.673506+00:00",
+            "status": "pass",
+            "code": "resolved",
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "elapsed_ms": 14.538
+          },
+          {
+            "layer": "tcp",
+            "checked_at": "2026-12-05T12:54:00.688063+00:00",
+            "status": "pass",
+            "code": "connected",
+            "address": "127.0.0.1",
+            "port": 9443,
+            "elapsed_ms": 21.435
+          },
+          {
+            "layer": "tls",
+            "checked_at": "2026-12-05T12:54:00.709514+00:00",
+            "status": "pass",
+            "code": "verified",
+            "protocol": "TLSv1.3",
+            "certificate_sha256": "4a07aac7b61e5f0244e6ffcb0115d0ae0deec843f0cb15e5d330038a20195af1",
+            "not_after": "Mar  2 18:55:51 2027 GMT",
+            "elapsed_ms": 13.133
+          },
+          {
+            "layer": "http",
+            "checked_at": "2026-12-05T12:54:00.722656+00:00",
+            "status": "pass",
+            "http_status": 200,
+            "code": "ready",
+            "elapsed_ms": 22.723
+          }
+        ],
+        "elapsed_ms": 72.088
+      }
+    }
+  ],
+  "target_reset": "healthy",
+  "protected_files_checked": 26,
+  "protected_files_changed": 0,
+  "learner_exercise_credit": false
+}

@@ -233,3 +233,10 @@ Only localhost8443/9443 and /health/ready are addressable; all DNS answers must 
 ## Forward PID reuse recovery
 
 After approved Docker startup, the saved forward PID belonged to unrelated Python. Recovery now checks the executable path via QueryFullProcessImageNameW using limited-query access. It never terminates that process; only stale project records are archived after checking the port is free. Unavailable identity remains a refusal; same-executable live process remains conservatively preserved. This check does not prove command-line identity for another kubectl process, and no kill capability was added. Namespace/CA/Service UID guards and tool checks remain.26protected files unchanged; data counts retained; all acceptance keys inactive.
+
+
+## Isolated diagnostics containment
+
+The fault target and fixture probe are confined to project-resolve_diagnostics (internal, no published ports); the separate one-shot internal probe joins only project-resolve_data. No injected fault targets the application services. All three containers use UID10003, read-only root, 16MiB tmpfs, dropped ALL capabilities, no-new-privileges, 64MiB memory, .25CPU and32PIDs. No secrets, volumes or host namespaces are supplied. Host operator validates project ownership and target hardening before control/probe actions. A review found missing runtime checks for capabilities/resources; those checks and negative regressions were added before live acceptance.
+
+Fixed target profiles, private IPv4 validation, bounded workers and sanitized failures prevent arbitrary destinations or credential output. This does not authenticate internal DNS or encrypt internal HTTP; DB/cache TCP checks do not prove authorization. Docker administrators remain trusted. K2 RBAC/network-policy controls and observability remain separate work. Actual evidence records26protectedfiles unchanged and healthy reset; no exercise credit.

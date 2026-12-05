@@ -124,3 +124,6 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-05_diagnostics-recovery.png](2026-12-05_diagnostics-recovery.png): captured2026-12-05T12:35:10.632Z,973x739. Actual browser rendering of recorded four-run diagnostic recovery evidence; explicitly a report, not application monitoring. Both shell/target combinations pass;208testsOK and26protectedfiles unchanged. Playwright tool became available again; visually reviewed, no secrets or unrelated apps. Uncommitted recovery on41ace0b. SHA256 `c04ce91e6758b24757470897f0478a3269695a55ef889a69831b02ba80149e03`.
+
+
+[2026-12-05_isolated-diagnostics.png](2026-12-05_isolated-diagnostics.png): captured2026-12-05T12:58:07.952Z,1200x1000. Browser-rendered report of17actual live acceptance records; explicitly not continuous monitoring. Expected faults/reset and internal/gateway checks;217testsOK,26protectedfiles unchanged. Playwright fallback; visually reviewed, no credentials/unrelated apps. Uncommitted build on43ed342. No learner exercise credit.

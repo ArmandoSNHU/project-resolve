@@ -1,0 +1,49 @@
+services:
+  diagnostic-target:
+    image: project-resolve-diagnostics:local
+    build: {context: ., dockerfile: diagnostics/Dockerfile}
+    user: "10003:10003"
+    networks: [diagnostics]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 32
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import http.client; c=http.client.HTTPConnection('127.0.0.1',8091,timeout=2); c.request('GET','/health/live'); assert c.getresponse().status==200"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+  diagnostic-probe:
+    image: project-resolve-diagnostics:local
+    profiles: [diagnostic-tools]
+    user: "10003:10003"
+    command: [python, probe.py, --target, fixture]
+    environment: {RESOLVE_PROBE_PROFILE: fixture}
+    networks: [diagnostics]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 32
+  internal-probe:
+    image: project-resolve-diagnostics:local
+    profiles: [diagnostic-tools]
+    user: "10003:10003"
+    command: [python, probe.py, --target, api]
+    environment: {RESOLVE_PROBE_PROFILE: internal}
+    networks: [data]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 32
+networks:
+  diagnostics: {internal: true}

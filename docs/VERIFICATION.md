@@ -378,3 +378,10 @@ Full script suite: `Ran 206 tests in 6.121s` / `OK`. Four actual shell runs in [
 [Actual four-run evidence](evidence/diagnostics-recovery.json): PowerShell and Git Bash, Compose8443 and Kubernetes9443, all exit0; DNS resolved/TCPconnected/TLSverified/HTTPready. Kubernetes ownership verify returned1Ready node/16Ready active pods; namespace/APIloopback/ownership true. Forward result: `{"trusted_gateway_ready":true,"origin":"https://localhost:9443"}`. Full scripts `Ran 208 tests in 7.652s` / `OK`.
 
 Retained Compose: schema10,tickets15,keys4,active0,deliveries4,receipts4,dead0. Kubernetes: schema10,tickets3,keys1,active0,deliveries2,receipts2,dead0.26protected files checked/0changed. Prior unavailable results remain in diagnostics-host.json; they are historical. Screenshot is an actual browser rendering of these measurements, labeled as a verification report, not an app dashboard. No learner incident credit.
+
+
+## 2026-12-05 isolated diagnostics live acceptance
+
+Existing pinned Python3.12.16 image built; only new diagnostic target/network started. Script suite `Ran 217 tests in 9.672s` / `OK`; focused9testsOK. Reviewer identified incomplete runtime hardening validation; negative regression and correction were reviewed before acceptance.
+
+Recorded17actual checks from12:52:21Z through12:54:00Z: baselineHTTP200; unavailable503/http_unhealthy, redirect302/redirect_refused, malformed/http_protocol_error, slow/timeout; each resetHTTP200; closed connection_refused; missing resolution_failed; internal API/receiver readiness and PostgreSQL/Redis TCP pass; both host gateways DNS/TCP/TLS/HTTP pass. Final targetresethealthy;26protectedfiles checked/0changed. No app data mutation, learner exercise credit, DB-auth or internal TLS claim. [Machine evidence](evidence/isolated-diagnostics.json). Screenshot is a browser-rendered evidence report, not a live monitoring dashboard.

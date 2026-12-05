@@ -50,3 +50,16 @@ Implementation references: [Python SSL contexts](https://docs.python.org/3/libra
 ## December5 recovery result
 
 Startup was approved and Docker Desktop started successfully. Both shells now pass all four checks for both retained targets, exit0; [positive recovery evidence](evidence/diagnostics-recovery.json) supersedes December4runtime unavailability. Compose readiness briefly returned503 during identity warmup, then200. Kubernetes needed stale PID-record recovery: the PID belonged to a different executable, which was left untouched. Owned forwarding now verifies system-trusted readiness. Script suite208testsOK;26protected files unchanged. An actual evidence-report screenshot is indexed under screenshots/INDEX.md. Isolated fault targets/internal probes/K2 remain pending.
+
+
+## Isolated diagnostic targets (December 5)
+
+Use `python scripts/isolated_diagnostics.py start --dry-run` to preview; `start --run` builds the existing pinned Python image and starts only the private diagnostic target. It publishes no host ports and joins only the owned internal diagnostics network. Existing app services are not recreated.
+
+Run `python scripts/isolated_diagnostics.py probe --target fixture --run` for DNS/TCP/HTTP200. Set an isolated fault with `python scripts/isolated_diagnostics.py mode --mode unavailable --run`; probe again for exit1/http_unhealthy. Other modes: redirect (redirect_refused), malformed (http_protocol_error), slow (timeout). Always finish with `python scripts/isolated_diagnostics.py reset --run`, then probe for exit0/ok true. `status --run` reports mode. Reset writes only the target's temporary mode file; no application data is modified.
+
+Probe targets `closed` and `missing` demonstrate connection_refused and resolution_failed. Targets `api`, `postgres`, `redis`, `receiver` launch a one-shot probe on the owned data network. API/receiver require readiness HTTP200; PostgreSQL/Redis only establish TCP acceptance, not authenticated queries. All actions default to preview without Docker/network access unless --run is supplied.
+
+If ownership/hardening checks refuse an operation, inspect the project target configuration; do not bypass the guards or run broad cleanup. The operator requires the expected project labels, internal network, no unrelated attachments, nonroot/read-only target, no ports/mounts/capabilities, fixed resource limits and temporary storage. DNS uses fixed names/private IPv4 answers and pins the selected address; HTTP redirects and response bodies are not consumed. Socket timeout3s, worker20s, Compose probe45s. Private probes do not provide TLS assurance.
+
+Actual fault/reset/internal/gateway checks are in [isolated evidence](evidence/isolated-diagnostics.json). This is diagnostic infrastructure acceptance, not a completed learner exercise.

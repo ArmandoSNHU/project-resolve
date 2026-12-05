@@ -382,3 +382,16 @@ Actual receiver scale1→0→1 used saved deployment UID guards, server previews
 ## December5 runtime recovery
 
 Mando approved starting the shared Docker Desktop engine; retained containers auto-started. Allow identity warmup: actual gateway readiness moved503→200 without recreation. `python scripts/kube.py verify --run` verified owned node/namespace/resources. `python scripts/kube_forward.py recover --dry-run` then `--run` recovered9443. Recovery now reads the saved PID executable with Windows limited-query access: a different executable proves PID reuse, so it preserves that process, checks port availability, archives stale records and starts a new owned forward. Same executable still running or inaccessible identity remains refused/preserved. This does not grant authority to stop unrelated processes. Both diagnostic wrappers pass all four checks for both targets. See evidence/diagnostics-recovery.json.
+
+
+## Isolated diagnostic targets (December 5)
+
+Use `python scripts/isolated_diagnostics.py start --dry-run` to preview; `start --run` builds the existing pinned Python image and starts only the private diagnostic target. It publishes no host ports and joins only the owned internal diagnostics network. Existing app services are not recreated.
+
+Run `python scripts/isolated_diagnostics.py probe --target fixture --run` for DNS/TCP/HTTP200. Set an isolated fault with `python scripts/isolated_diagnostics.py mode --mode unavailable --run`; probe again for exit1/http_unhealthy. Other modes: redirect (redirect_refused), malformed (http_protocol_error), slow (timeout). Always finish with `python scripts/isolated_diagnostics.py reset --run`, then probe for exit0/ok true. `status --run` reports mode. Reset writes only the target's temporary mode file; no application data is modified.
+
+Probe targets `closed` and `missing` demonstrate connection_refused and resolution_failed. Targets `api`, `postgres`, `redis`, `receiver` launch a one-shot probe on the owned data network. API/receiver require readiness HTTP200; PostgreSQL/Redis only establish TCP acceptance, not authenticated queries. All actions default to preview without Docker/network access unless --run is supplied.
+
+If ownership/hardening checks refuse an operation, inspect the project target configuration; do not bypass the guards or run broad cleanup. The operator requires the expected project labels, internal network, no unrelated attachments, nonroot/read-only target, no ports/mounts/capabilities, fixed resource limits and temporary storage. DNS uses fixed names/private IPv4 answers and pins the selected address; HTTP redirects and response bodies are not consumed. Socket timeout3s, worker20s, Compose probe45s. Private probes do not provide TLS assurance.
+
+Actual fault/reset/internal/gateway checks are in [isolated evidence](evidence/isolated-diagnostics.json). This is diagnostic infrastructure acceptance, not a completed learner exercise.

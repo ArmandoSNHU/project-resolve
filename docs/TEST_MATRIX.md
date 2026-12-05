@@ -299,3 +299,10 @@ Scripts189testsOK: dry-default/no cluster access, malformed scope/action rejecti
 ## December5 live diagnostic recovery
 
 PID-reuse regression first failed with Recorded process still running; after executable check,8forward tests passed, including access-denied refusal. Native self-process executable lookup matched sys.executable. Full `Ran 208 tests in 7.652s` / `OK`. Both PowerShell and Git Bash pass four actual layers on both live gateways, exit0. Kubernetes1Ready node/16active pods, system-trusted9443ready. Schema10 and retained ticket/delivery/receipt counts verified separately;26protected files unchanged. No frontend/backend changes or fresh customer workflow claim.
+
+
+## Isolated diagnostics verification
+
+`scripts/test_isolated_diagnostics.py`:9tests covering no-I/O defaults, profile allowlists, unsafe DNS refusal, mode validation, real HTTP modes/liveness/reset, network ownership, worker timeout, manifest containment and runtime hardening drift. Test-first missing-module failure preceded implementation; the additional runtime-hardening regression failed before its fix. Full scripts suite: `Ran 217 tests in 9.672s` / `OK`.
+
+Live evidence:17records, including baseline, four faults and each reset, closed TCP, missing DNS, four internal targets and both HTTPS gateways. Expected negative results are successful acceptance cases, not healthy probes. All26protectedfiles unchanged; target resethealthy. Backend167/frontend37/Linux10 are preceding runs, unchanged by this layer and not rerun. See evidence/isolated-diagnostics.json and troubleshooting/isolated-diagnostics.md.
