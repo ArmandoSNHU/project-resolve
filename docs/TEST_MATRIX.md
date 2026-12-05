@@ -306,3 +306,10 @@ PID-reuse regression first failed with Recorded process still running; after exe
 `scripts/test_isolated_diagnostics.py`:9tests covering no-I/O defaults, profile allowlists, unsafe DNS refusal, mode validation, real HTTP modes/liveness/reset, network ownership, worker timeout, manifest containment and runtime hardening drift. Test-first missing-module failure preceded implementation; the additional runtime-hardening regression failed before its fix. Full scripts suite: `Ran 217 tests in 9.672s` / `OK`.
 
 Live evidence:17records, including baseline, four faults and each reset, closed TCP, missing DNS, four internal targets and both HTTPS gateways. Expected negative results are successful acceptance cases, not healthy probes. All26protectedfiles unchanged; target resethealthy. Backend167/frontend37/Linux10 are preceding runs, unchanged by this layer and not rerun. See evidence/isolated-diagnostics.json and troubleshooting/isolated-diagnostics.md.
+
+
+## Kubernetes diagnostic RBAC
+
+Seven new unit tests cover exact manifests, privileged drift, unknown UID refusal, no-I/O default, identity/resource/verb/namespace denial matching, fixed subresource/server-dry-run commands and transport-error failure. Initial missing module failed before implementation. Review regressions then failed1/error1 before correction. Final `Ran 224 tests in 8.411s` / `OK`; focused7testsOK. Backend/frontend/Linux remain the previously recorded runs.
+
+Actual install and repeat retained all resource UIDs. Seven live cases passed:2allowed reads,3explicitForbidden requests,2no subresource authorization checks. Both gateways ready and26protectedfiles unchanged. Evidence: evidence/kubernetes-diagnostic-rbac.json. No independent learner exercise or full K2 completion credit.

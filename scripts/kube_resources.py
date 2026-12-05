@@ -11,7 +11,25 @@ IMAGES={
  'keycloak':'quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3'}
 ALLOWED={'Secret':{'database','realm-seed','web-tls','webhook-worker-v1','webhook-receiver-v1'},'ConfigMap':{'web-config','initialize-code'},'PersistentVolumeClaim':{'postgres-data'},
  'Service':{'postgres','redis','keycloak','api','web','webhook-receiver'},'StatefulSet':{'postgres'},
- 'Deployment':{'redis','keycloak','api','web','webhook-worker','webhook-receiver'},'Job':{'initialize-v1','migrate-v10'}}
+ 'Deployment':{'redis','keycloak','api','web','webhook-worker','webhook-receiver'},'Job':{'initialize-v1','migrate-v10'},
+ 'ServiceAccount':{'diagnostic-reader'},'Role':{'diagnostic-reader'},'RoleBinding':{'diagnostic-reader'}}
+
+def diagnostic_rbac():
+    name='diagnostic-reader';base={'apiVersion':'rbac.authorization.k8s.io/v1','metadata':metadata(name)}
+    rules=[{'apiGroups':[group],'resources':names,'verbs':['get','list','watch']} for group,names in [('', ['pods','services','events']),('apps',['deployments','replicasets','statefulsets']),('batch',['jobs']),('discovery.k8s.io',['endpointslices'])]]
+    return [{'apiVersion':'v1','kind':'ServiceAccount','metadata':metadata(name),'automountServiceAccountToken':False},
+      {**base,'kind':'Role','rules':rules},
+      {**base,'kind':'RoleBinding','roleRef':{'apiGroup':'rbac.authorization.k8s.io','kind':'Role','name':name},'subjects':[{'kind':'ServiceAccount','name':name,'namespace':NAMESPACE}]}]
+
+def validate_diagnostic_rbac(item):
+    expected=next(value for value in diagnostic_rbac() if value['kind']==item['kind'])
+    # Server metadata is allowed, authorization content must match exactly.
+    actual={k:v for k,v in item.items() if k!='metadata'}
+    if item['kind']=='ServiceAccount':
+        for key in ('secrets','imagePullSecrets'):
+            if actual.get(key):raise ValueError('Unexpected service account credentials')
+            actual.pop(key,None)
+    if actual!={k:v for k,v in expected.items() if k!='metadata'}:raise ValueError('Diagnostic RBAC drift refused')
 
 def metadata(name):
     return {'name':name,'namespace':NAMESPACE,'labels':{'app.kubernetes.io/part-of':NAMESPACE,'app.kubernetes.io/managed-by':OWNER}}
@@ -89,6 +107,7 @@ def validate(item):
     kind=item.get('kind');meta=item.get('metadata',{})
     if kind not in ALLOWED or meta.get('name') not in ALLOWED[kind] or meta.get('namespace')!=NAMESPACE:raise ValueError('Unapproved resource scope')
     if meta.get('labels',{}).get('app.kubernetes.io/managed-by')!=OWNER:raise ValueError('Unowned desired resource')
+    if kind in ('ServiceAccount','Role','RoleBinding'):validate_diagnostic_rbac(item)
     if kind=='Service' and (item['spec'].get('type')!='ClusterIP' or item['spec'].get('externalIPs') or any('nodePort' in p for p in item['spec']['ports'])):raise ValueError('External service refused')
     if kind in ('StatefulSet','Deployment','Job'):
         pod=item['spec']['template']['spec']

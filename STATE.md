@@ -4,14 +4,14 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Working: isolated diagnostics verified; saving layer, then K2 scoped diagnostic RBAC (2026-12-05).** Recovery43ed342 pushed. New layer:217script testsOK,17live acceptance records, targetresethealthy and26protectedfiles unchanged. Preserve both installations and original initialize-v1.
+Coordination: **K2 diagnostic RBAC verified; saving milestone (2026-12-05).** Isolated diagnostics ecfbeea pushed/remote hash matched. RBAC224script testsOK,7live permission cases, repeatUIDpreservation,26protectedfiles unchanged and both gatewaysready. Preserve existing installations/credentials/certificates/data.
 
-**Next:** Save/push isolated diagnostic layer, then K2 scoped diagnostic RBAC and operational/security checks, then observability and remaining roadmap phases. Last verified December2: Compose worker+receiver healthy; Northstar enabled,4delivered/4receipts/0dead after Postman acceptance. All4 API-key acceptance credentials are revoked. Preserve both installations and all secrets/certificates/data. No repeat approval needed for project-scoped work.
+**Next:** Save/push RBAC layer, then K2 quotas/Pod Security and operational fault/recovery checks; select compatible enforcing CNI before claiming NetworkPolicy isolation. Continue observability and remaining roadmap phases. Phase4 diagnostic infrastructure now has host/internal/fault/reset evidence. Full project and learner exercises remain incomplete.
 
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.
 
-Latest suites: scripts `Ran 217 tests in 9.672s` / `OK`; backend `167 passed, 1 warning in 19.66s`; frontend `Tests 37 passed (37)`; Linux `Ran 10 tests in 0.708s` / `OK`. Prior database baseline is schema10 in ephemeral test/Compose/Kubernetes; Compose and Kubernetes are now ready; ephemeral postgres-test remains stopped. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
+Latest suites: scripts `Ran 224 tests in 8.411s` / `OK`; backend `167 passed, 1 warning in 19.66s`; frontend `Tests 37 passed (37)`; Linux `Ran 10 tests in 0.708s` / `OK`. Prior database baseline is schema10 in ephemeral test/Compose/Kubernetes; Compose and Kubernetes are now ready; ephemeral postgres-test remains stopped. Read [verification](docs/VERIFICATION.md), [investigation](docs/troubleshooting/identity-integration.md) and [screenshot index](docs/screenshots/INDEX.md). No learner exercise completion claimed.
 
 Actual trusted browser acceptance: correct Northstar-admin/Cedar-member assignments; member write and forged-tenant403; unchanged organization version; support reason400/valid read200 with audit, unassigned/create403; instructor no membership/customer403; revoked member403 then restored200; expired captured access token401. POST logout/no query returned to root and next login required credentials. Storage had one stale callback entry from an interrupted flow, no JWT matches, empty session storage. Raw Playwright artifacts are private/ignored.
 
@@ -498,3 +498,8 @@ Both PowerShell/Git Bash targets now exit0 with DNS resolved/TCPconnected/TLSver
 ## 2026-12-05 isolated faults and internal probes
 
 Added private bounded HTTP target with local-exec modes, fixture/internal one-shot probes and dry-default guarded operator. Test-first implementation and review correction; full scripts `Ran 217 tests in 9.672s` / `OK`. Actual17records cover baseline/fourfaults/fourresets/closedTCP/missingDNS/fourinternalprobes/twogateways. Finalresethealthy;26protectedfiles unchanged. No application fault injection or learner credit. Runtime guard review/fix documented in troubleshooting/isolated-diagnostics.md. Next save/push layer, then K2 scoped diagnostic RBAC; observability, real exercises/customer scenarios and release gates remain.
+
+
+## 2026-12-05 K2 diagnostic authorization
+
+Isolated diagnostics ecfbeea pushed and remote verified. Added exact namespace-only diagnostic-reader SA/Role/Binding, tokenautomountfalse, no persistent tokens/workload changes. Test-first plus fresh review corrections; full scripts `Ran 224 tests in 8.411s` / `OK`. Actual install/repeatUIDpreservation and7authorization casespassed. Bothgatewaysready;26protectedfiles unchanged. See evidence/kubernetes-diagnostic-rbac.json and troubleshooting/diagnostic-rbac.md. No learnercredit/fullK2claim. Next save/push, then remaining K2 controls/faults and roadmap5–8/K3–K4.

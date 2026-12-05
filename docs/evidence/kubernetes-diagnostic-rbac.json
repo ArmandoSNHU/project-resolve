@@ -1,0 +1,161 @@
+{
+  "checked_at": "2026-12-05T13:03:39.960972+00:00",
+  "namespace": "project-resolve",
+  "principal": "system:serviceaccount:project-resolve:diagnostic-reader",
+  "method": "administrator impersonation with service-account groups",
+  "checks": [
+    {
+      "check": "pods_read",
+      "expected": "allowed",
+      "verified": true,
+      "exit_code": 0
+    },
+    {
+      "check": "services_read",
+      "expected": "allowed",
+      "verified": true,
+      "exit_code": 0
+    },
+    {
+      "check": "secrets_denied",
+      "expected": "forbidden",
+      "verified": true,
+      "exit_code": 1
+    },
+    {
+      "check": "other_namespace_denied",
+      "expected": "forbidden",
+      "verified": true,
+      "exit_code": 1
+    },
+    {
+      "check": "deployment_patch_denied",
+      "expected": "forbidden",
+      "verified": true,
+      "exit_code": 1
+    },
+    {
+      "check": "exec_denied",
+      "expected": "no",
+      "verified": true,
+      "exit_code": 1
+    },
+    {
+      "check": "portforward_denied",
+      "expected": "no",
+      "verified": true,
+      "exit_code": 1
+    }
+  ],
+  "persistent_tokens_created": 0,
+  "mutation_checks_server_dry_run": true,
+  "repeat_preserved_resource_uids": true,
+  "protected_files_unchanged": 26,
+  "gateways": {
+    "compose": {
+      "schema_version": 1,
+      "checked_at": "2026-12-05T13:03:40.168645+00:00",
+      "vantage": "host-loopback",
+      "target": "compose",
+      "origin": "https://localhost:8443",
+      "path": "/health/ready",
+      "trust": "project-ca",
+      "dry_run": false,
+      "ok": true,
+      "checks": [
+        {
+          "layer": "dns",
+          "checked_at": "2026-12-05T13:03:40.168670+00:00",
+          "status": "pass",
+          "code": "resolved",
+          "addresses": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "elapsed_ms": 10.607
+        },
+        {
+          "layer": "tcp",
+          "checked_at": "2026-12-05T13:03:40.179294+00:00",
+          "status": "pass",
+          "code": "connected",
+          "address": "127.0.0.1",
+          "port": 8443,
+          "elapsed_ms": 0.601
+        },
+        {
+          "layer": "tls",
+          "checked_at": "2026-12-05T13:03:40.179905+00:00",
+          "status": "pass",
+          "code": "verified",
+          "protocol": "TLSv1.3",
+          "certificate_sha256": "f2ec8265268eb9c3811b131e1b9263a954e8503f03273c5b51af13029335e04b",
+          "not_after": "Mar  2 03:05:53 2027 GMT",
+          "elapsed_ms": 13.276
+        },
+        {
+          "layer": "http",
+          "checked_at": "2026-12-05T13:03:40.193191+00:00",
+          "status": "pass",
+          "http_status": 200,
+          "code": "ready",
+          "elapsed_ms": 20.811
+        }
+      ],
+      "elapsed_ms": 45.528
+    },
+    "kubernetes": {
+      "schema_version": 1,
+      "checked_at": "2026-12-05T13:03:40.479958+00:00",
+      "vantage": "host-loopback",
+      "target": "kubernetes",
+      "origin": "https://localhost:9443",
+      "path": "/health/ready",
+      "trust": "project-ca",
+      "dry_run": false,
+      "ok": true,
+      "checks": [
+        {
+          "layer": "dns",
+          "checked_at": "2026-12-05T13:03:40.479987+00:00",
+          "status": "pass",
+          "code": "resolved",
+          "addresses": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "elapsed_ms": 12.169
+        },
+        {
+          "layer": "tcp",
+          "checked_at": "2026-12-05T13:03:40.492174+00:00",
+          "status": "pass",
+          "code": "connected",
+          "address": "127.0.0.1",
+          "port": 9443,
+          "elapsed_ms": 0.578
+        },
+        {
+          "layer": "tls",
+          "checked_at": "2026-12-05T13:03:40.492757+00:00",
+          "status": "pass",
+          "code": "verified",
+          "protocol": "TLSv1.3",
+          "certificate_sha256": "4a07aac7b61e5f0244e6ffcb0115d0ae0deec843f0cb15e5d330038a20195af1",
+          "not_after": "Mar  2 18:55:51 2027 GMT",
+          "elapsed_ms": 16.061
+        },
+        {
+          "layer": "http",
+          "checked_at": "2026-12-05T13:03:40.508830+00:00",
+          "status": "pass",
+          "http_status": 200,
+          "code": "ready",
+          "elapsed_ms": 24.113
+        }
+      ],
+      "elapsed_ms": 53.132
+    }
+  },
+  "learner_exercise_credit": false
+}

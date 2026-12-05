@@ -127,3 +127,6 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-05_isolated-diagnostics.png](2026-12-05_isolated-diagnostics.png): captured2026-12-05T12:58:07.952Z,1200x1000. Browser-rendered report of17actual live acceptance records; explicitly not continuous monitoring. Expected faults/reset and internal/gateway checks;217testsOK,26protectedfiles unchanged. Playwright fallback; visually reviewed, no credentials/unrelated apps. Uncommitted build on43ed342. No learner exercise credit.
+
+
+[2026-12-05_diagnostic-rbac.png](2026-12-05_diagnostic-rbac.png): captured2026-12-05T13:05:05.795Z,1200x850. Browser-rendered recorded live7-case authorization report; explicitly not continuous monitoring.224testsOK, repeated resource IDs preserved,26protectedfiles unchanged, bothgatewaysready. Playwright fallback; visually reviewed, no credentials/unrelated apps. Uncommitted build on ecfbeea. No token-authentication/fullK2/learnercredit claim.

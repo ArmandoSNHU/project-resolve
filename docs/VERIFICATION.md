@@ -385,3 +385,10 @@ Retained Compose: schema10,tickets15,keys4,active0,deliveries4,receipts4,dead0. 
 Existing pinned Python3.12.16 image built; only new diagnostic target/network started. Script suite `Ran 217 tests in 9.672s` / `OK`; focused9testsOK. Reviewer identified incomplete runtime hardening validation; negative regression and correction were reviewed before acceptance.
 
 Recorded17actual checks from12:52:21Z through12:54:00Z: baselineHTTP200; unavailable503/http_unhealthy, redirect302/redirect_refused, malformed/http_protocol_error, slow/timeout; each resetHTTP200; closed connection_refused; missing resolution_failed; internal API/receiver readiness and PostgreSQL/Redis TCP pass; both host gateways DNS/TCP/TLS/HTTP pass. Final targetresethealthy;26protectedfiles checked/0changed. No app data mutation, learner exercise credit, DB-auth or internal TLS claim. [Machine evidence](evidence/isolated-diagnostics.json). Screenshot is a browser-rendered evidence report, not a live monitoring dashboard.
+
+
+## 2026-12-05 namespace diagnostic RBAC
+
+Three project-owned authorization objects installed using guarded server dry-run then create; repeat apply preserved UIDs. Final unit suite `Ran 224 tests in 8.411s` / `OK`, focused7testsOK. Fresh review identified wrong can-i subresource argument syntax and insufficient Forbidden matching; both covered by failing regressions and fixed before live verification.
+
+Actual7checks passed under service-account impersonation with all three expected groups: pod/service listallowed, secret listForbidden, default-namespace pod listForbidden, API deployment patchForbidden (serverdryrun), exec/portforward can-i no. Both trusted host gateways remainedready;26protectedfiles unchanged. No token issued, workload restarted or data mutated. [Evidence](evidence/kubernetes-diagnostic-rbac.json), [investigation](troubleshooting/diagnostic-rbac.md), screenshot index. Report screenshot is recorded evidence, not continuous monitoring.

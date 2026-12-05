@@ -395,3 +395,14 @@ Probe targets `closed` and `missing` demonstrate connection_refused and resoluti
 If ownership/hardening checks refuse an operation, inspect the project target configuration; do not bypass the guards or run broad cleanup. The operator requires the expected project labels, internal network, no unrelated attachments, nonroot/read-only target, no ports/mounts/capabilities, fixed resource limits and temporary storage. DNS uses fixed names/private IPv4 answers and pins the selected address; HTTP redirects and response bodies are not consumed. Socket timeout3s, worker20s, Compose probe45s. Private probes do not provide TLS assurance.
 
 Actual fault/reset/internal/gateway checks are in [isolated evidence](evidence/isolated-diagnostics.json). This is diagnostic infrastructure acceptance, not a completed learner exercise.
+
+
+## Kubernetes diagnostic reader
+
+`python scripts/kube_rbac.py install --dry-run` previews the three fixed namespaced resources; `install --run` creates/reapplies them after cluster/namespace/UID checks and server dry-run. Unknown resources are never adopted. `python scripts/kube_rbac.py verify --run` checks exact recorded RBAC and runs seven fixed authorization cases. Default invocation without --run performs no cluster access.
+
+Expected: project pod/service reads succeed; secret list, default-namespace pod list and server-dry-run API deployment patch return explicit Forbidden for the matching identity, verb, resource and namespace. Exec and port-forward SelfSubjectAccessReview checks return no using --subresource. Generic connection/permission errors fail acceptance. The operator returns only aggregate results, not objects or raw error text.
+
+diagnostic-reader has get/list/watch on pods/services/events, deployments/replicasets/statefulsets, jobs and endpointslices in project-resolve only. It has no logs/configmaps/secrets/exec/portforward or write grants. Token automount is disabled; no tokens are created and no workloads are changed. Verification uses existing administrator impersonation with the real service-account groups, not a token login. RBAC drift or replaced objects stops repeat operations; inspect and resolve ownership before retrying, never bypass the ledger. No restart is necessary for these authorization objects.
+
+Live install/reapply/seven checks passed; see [RBAC evidence](evidence/kubernetes-diagnostic-rbac.json). This does not complete K2: quotas, further Pod Security controls, enforcing CNI and operational fault/recovery cases remain.
