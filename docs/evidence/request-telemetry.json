@@ -1,0 +1,133 @@
+{
+  "counter_deltas": {
+    "/api/v1/auth-config": 3.0,
+    "/api/v1/tickets": 2.0,
+    "__unmatched__": 1.0
+  },
+  "public_metrics_denials": {
+    "/internal": 404,
+    "/internal/metrics": 404,
+    "/internal/metrics?token=CANARY_QUERY": 404
+  },
+  "actual_readiness_outage": 503,
+  "recovered_readiness": 200,
+  "json_records_checked": 42,
+  "request_ids_correlated": 6,
+  "credential_canaries_absent": true,
+  "api_log_rotation": {
+    "Type": "json-file",
+    "Config": {
+      "max-file": "3",
+      "max-size": "5m"
+    }
+  },
+  "protected_files_unchanged": 26,
+  "gateways": {
+    "compose": {
+      "schema_version": 1,
+      "checked_at": "2026-12-06T07:15:07.337096+00:00",
+      "vantage": "host-loopback",
+      "target": "compose",
+      "origin": "https://localhost:8443",
+      "path": "/health/ready",
+      "trust": "project-ca",
+      "dry_run": false,
+      "ok": true,
+      "checks": [
+        {
+          "layer": "dns",
+          "checked_at": "2026-12-06T07:15:07.337120+00:00",
+          "status": "pass",
+          "code": "resolved",
+          "addresses": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "elapsed_ms": 9.84
+        },
+        {
+          "layer": "tcp",
+          "checked_at": "2026-12-06T07:15:07.346977+00:00",
+          "status": "pass",
+          "code": "connected",
+          "address": "127.0.0.1",
+          "port": 8443,
+          "elapsed_ms": 0.569
+        },
+        {
+          "layer": "tls",
+          "checked_at": "2026-12-06T07:15:07.347554+00:00",
+          "status": "pass",
+          "code": "verified",
+          "protocol": "TLSv1.3",
+          "certificate_sha256": "f2ec8265268eb9c3811b131e1b9263a954e8503f03273c5b51af13029335e04b",
+          "not_after": "Mar  2 03:05:53 2027 GMT",
+          "elapsed_ms": 11.076
+        },
+        {
+          "layer": "http",
+          "checked_at": "2026-12-06T07:15:07.358641+00:00",
+          "status": "pass",
+          "http_status": 200,
+          "code": "ready",
+          "elapsed_ms": 20.821
+        }
+      ],
+      "elapsed_ms": 42.597
+    },
+    "kubernetes": {
+      "schema_version": 1,
+      "checked_at": "2026-12-06T07:15:07.607644+00:00",
+      "vantage": "host-loopback",
+      "target": "kubernetes",
+      "origin": "https://localhost:9443",
+      "path": "/health/ready",
+      "trust": "project-ca",
+      "dry_run": false,
+      "ok": true,
+      "checks": [
+        {
+          "layer": "dns",
+          "checked_at": "2026-12-06T07:15:07.607668+00:00",
+          "status": "pass",
+          "code": "resolved",
+          "addresses": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "elapsed_ms": 9.624
+        },
+        {
+          "layer": "tcp",
+          "checked_at": "2026-12-06T07:15:07.617310+00:00",
+          "status": "pass",
+          "code": "connected",
+          "address": "127.0.0.1",
+          "port": 9443,
+          "elapsed_ms": 0.589
+        },
+        {
+          "layer": "tls",
+          "checked_at": "2026-12-06T07:15:07.617904+00:00",
+          "status": "pass",
+          "code": "verified",
+          "protocol": "TLSv1.3",
+          "certificate_sha256": "4a07aac7b61e5f0244e6ffcb0115d0ae0deec843f0cb15e5d330038a20195af1",
+          "not_after": "Mar  2 18:55:51 2027 GMT",
+          "elapsed_ms": 13.869
+        },
+        {
+          "layer": "http",
+          "checked_at": "2026-12-06T07:15:07.631786+00:00",
+          "status": "pass",
+          "http_status": 200,
+          "code": "ready",
+          "elapsed_ms": 23.607
+        }
+      ],
+      "elapsed_ms": 47.922
+    }
+  },
+  "kubernetes_telemetry_deployed": false,
+  "learner_exercise_credit": false
+}

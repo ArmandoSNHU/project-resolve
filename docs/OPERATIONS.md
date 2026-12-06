@@ -415,3 +415,14 @@ Live install/reapply/seven checks passed; see [RBAC evidence](evidence/kubernete
 Quota: requests.cpu3/limits.cpu12; requests.memory6Gi/limits.memory6Gi;20pods,2PVCs,10Gi requested storage. These are admission bounds, not reservations or measured runtime throttling. Existing containers already specify requests/limits; no default resources are injected. Future services require measured capacity planning within this budget.
 
 `python scripts/kube_policy.py verify --run` checks exact labels/quota/UID and existing pod hardening, then server-dry-runs five fixed Pod creations: compliant allowed; privileged/root, hostNetwork, missingseccomp and4CPUrequest rejected by the corresponding policy. No fixtures are persisted, images pulled or pods scheduled. Generic transport/RBAC/schema errors fail acceptance. If an existing pod fails audit or namespace admission emits warnings, inspect its configuration; never bypass guards or remove the quota to hide an issue. See evidence/kubernetes-namespace-policy.json. CNI enforcement and operational fault/rollback cases remain separate work.
+
+
+## API request telemetry foundation
+
+GET /internal/metrics on the private API8000 listener returns Prometheus text. Publicgateway /internal, /internal/metrics and query variants return404. All four NGINX configurations explicitly deny the prefix; Kustomize source is synchronized. Retained Kubernetes has not yet received telemetry images/config; its existing readiness remainsverified. Do not claim cluster telemetry parity.
+
+To inspect Compose metrics locally, use the fixed project/engine and existing OIDC+webhook overlays: `webhooks.command('exec','-T','api','python','-c',...)` with a fixed urllib GET to http://127.0.0.1:8000/internal/metrics; the acceptance helper parses output with prometheus_client.parser inside the API. Keep raw logs/captures private. Metrics are process-local; compare counters against processstart timestamp and use rate/increase after a Prometheus server is added. Response latency ends at headers, not streaming-body completion.
+
+API Docker logs rotate at5MiB x3files. JSON events use generated requestID for correlation; no request credentials/queries/rawpaths/tenant IDs. Unknown methods/routes collapse to fixedsentinels. Unexpectedexceptions returngeneric500 and emit measuredfailure without rawexceptions. DBfailures retain503. A real Redis stop produced503, metric/log evidence and recovery200; no application rows changed.
+
+Recovery lesson: validate the recovery command before injection. Docker Compose dry-run with --wait can report stopped/dead dependency state instead of simulating health; do not let a preview inside finally prevent actual authorized restoration. The acceptance rerun moved preview before stop, and finally always starts only projectRedis. No broad cleanup/orphan removal. postgres-test was stopped after fullsuite. Prometheus/Grafana/Loki/OTel/Tempo and alert/correlation/retention checks remain next work.

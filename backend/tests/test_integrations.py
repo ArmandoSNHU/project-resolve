@@ -40,7 +40,8 @@ def test_concurrent_retries_create_one_ticket_event_and_audit(auth):
 def test_outbox_failure_rolls_back_ticket_and_audit(auth,monkeypatch):
     c,grant,_,_=auth;grant('northstar','customer_admin');title='Rollback '+uuid4().hex
     monkeypatch.setattr(Store,'enqueue_ticket',lambda *a:(_ for _ in ()).throw(RuntimeError('synthetic enqueue failure')))
-    with pytest.raises(RuntimeError):c.post('/api/v1/tickets',headers=headers(),json={'title':title})
+    response=c.post('/api/v1/tickets',headers=headers(),json={'title':title})
+    assert response.status_code==500 and response.json()=={'detail':'Internal service error'}
     with psycopg.connect(os.environ['ADMIN_DATABASE_URL']) as conn:
         assert conn.execute('SELECT count(*) FROM tickets WHERE title=%s',(title,)).fetchone()[0]==0
 

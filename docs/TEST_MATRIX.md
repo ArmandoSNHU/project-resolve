@@ -320,3 +320,10 @@ Actual install and repeat retained all resource UIDs. Seven live cases passed:2a
 Ten new tests cover exactquota/scope/drift, pinned namespace contract, existingpod security and alternate privilege paths, noIO preview, ownership/recreation refusal, server-warning refusal, precise policy denial matching and serverdryrun-only fixtures. Initial missing module failure; review regressions2failures/2errors before fixes; live fixture schema regression1failure before correction. Final `Ran 234 tests in 9.007s` / `OK`, focused10testsOK.
 
 Live5admissioncases passed (oneaccepted/fourpolicyrejections),9existingpods audited, unchangedpod/quotaUIDs,26protectedfiles unchanged, bothgatewaysready. Backend167/frontend37/Linux10 remain preceding runs, not rerun for this infrastructure change. Actual evidence and troubleshooting record are linked from VERIFICATION.md.
+
+
+## Request telemetry
+
+Eight backendtests: independentregistry, counter/histogrambuckets,200concurrentupdates,500arbitraryinput labelcollapse, actual401/404/canary-safe logs/generatedIDs, generic500, successfulscrape exclusion, readiness503 and failedscrape telemetry. Two scriptchecks cover everynginxconfig and APIlogrotation. Initial missingmodule/gatewayrule tests failed before implementation. Review regressions caught omittedidentitygateway and failedscrape exclusion; fixed. Existingoutboxrollback test updated from raisedexception to generic500 while retaining realDBzero-ticket assertion; Kustomizecontract regenerated after failure.
+
+Final backend `175 passed, 1 warning in 22.47s`; scripts `Ran 236 tests in 7.583s` / `OK`. Existing httpx/Starlette deprecationwarning unchanged. Frontend37/Linux10 priorruns (sourcesunchanged). ActualCompose rebuild/restart, sixcounterincrements(3/2/1),3public404s, Redisoutage503/reset200,42JSONrecords/6correlatedIDs/canariesabsent, boundedlogconfig,26protectedfiles unchanged,bothgatewaysready. See evidence/request-telemetry.json. Kubernetes telemetry rollout stillpending.

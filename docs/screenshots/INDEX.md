@@ -133,3 +133,6 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-06_namespace-policy.png](2026-12-06_namespace-policy.png): captured2026-12-06T07:00:17.274Z,1200x800. Browser-rendered recorded5-case namespace admission evidence, not continuous monitoring.234testsOK,9podUIDs preserved,26protectedfiles unchanged,bothgatewaysready. No persisted fixtures or learnercredit. Playwright fallback; visually reviewed, no secrets/unrelated apps. Uncommitted build on e46fedc.
+
+
+[2026-12-06_request-telemetry.png](2026-12-06_request-telemetry.png): captured2026-12-06T07:17:07.752Z,1200x800. Recorded liveCompose metrics/log/outage/reset report; not continuousmonitoring.175backend/236script tests, sixcounterincrements/threepublicdenials,42JSONevents/6correlatedIDs,26protectedfiles unchanged. Playwrightfallback; visually reviewed, no secrets/unrelatedapps. Uncommittedbuild on56f3609. Kubernetes telemetry/centralstack pending; nolearnercredit.

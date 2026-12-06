@@ -42,3 +42,8 @@ Browser adapter keycloak-js 26.2.5 is exact-pinned with npm integrity in package
 ## Kubernetes K0 pins
 
 infra/kubernetes/versions.json owns exact Windows amd64 binary hashes/URLs and node digest. Verified local tools: kind0.33.0, kubectl1.37.3. Node selection: official kind0.33.0 release-tested Kubernetes1.37.0 image; not yet runtime-tested by the tooling slice, and behind current1.37.3 patch (matching kind node tag unavailable). Both client/server minor1.37 avoid skew; bundled host kubectl1.34.1 is not used. Sources checked2026-12-02: https://github.com/kubernetes-sigs/kind/releases/tag/v0.33.0 , https://kubernetes.io/releases/ , https://kind.sigs.k8s.io/docs/user/quick-start/ . Official release checksum assets were fetched before download.
+
+
+## Request telemetry client (2026-12-06)
+
+prometheus-client0.26.0 selected from official [PyPI version metadata](https://pypi.org/pypi/prometheus-client/0.26.0/json), Python>=3.9, Apache-2.0, no mandatory transitive dependencies. Exact wheel/sdist SHA256s added to both existing locks without changing prior pins. Built on pinned Python3.12.16; full backend175tests pass, including exposition parser/actualcounter acceptance inside runningAPI. Official [instrumentation guidance](https://prometheus.io/docs/practices/instrumentation/) informs bounded route labels; [textformat](https://prometheus.io/docs/instrumenting/exposition_formats/) matches endpoint content type. Monitoring server/collector images are not yet installed by this layer.

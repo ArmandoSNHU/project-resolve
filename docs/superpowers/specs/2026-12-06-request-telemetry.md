@@ -1,0 +1,9 @@
+# API request telemetry foundation
+
+Add per-process Prometheus request counters and latency histograms with bounded method, registered route template (unmatched sentinel) and status-class labels. No tenant/user/ID/rawpath/query/header/body labels. Scrape endpoint GET /internal/metrics is available only inside private container networking; all NGINX gateway configurations explicitly deny /internal and /internal/. Exclude successful metric scrapes from request instrumentation. Use independent CollectorRegistry per app, no global registries/environment collectors; reset counters naturally on restart, expose processstart timestamp. Use official prometheus-client0.26.0 (Python>=3.9,no mandatory transitive dependencies), exact PyPI wheel/sdist hashes. Single Uvicorn worker only; no multiprocess aggregation claim.
+
+Replace existing safe text requestlog with bounded JSON containing generated requestID, registeredroute, normalizedmethod, status, duration and UTCtimestamp. Never trust client requestID or log raw exceptions/credentials. Handle unexpected exceptions as generic500 and retain telemetry without exposing error text. Preserve existing503 DBhandling and tenant/identity behavior. No DB/schema changes.
+
+Test first: samplecounts/buckets, concurrency, bounded cardinality, independent registries, secretcanary omission, generatedIDs, unhandled500,401/404/503, gateway deny rules and docs-as-contract. Full realDB backend suite and script suite; scoped rebuild/restart API+gateway followed by actual internal scrape/publicdenial and readiness. This foundation is not a completed monitoring/trace stack. Next Prometheus/Grafana/Loki/OTel/Tempo integration with real correlation and retention.
+
+References: https://prometheus.io/docs/practices/instrumentation/ ; https://prometheus.io/docs/instrumenting/exposition_formats/ ; https://pypi.org/pypi/prometheus-client/0.26.0/json (checked2026-12-06).

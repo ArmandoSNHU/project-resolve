@@ -5,6 +5,7 @@ Local ingress: HTTPS Compose https://localhost:8443 and isolated Kubernetes http
 | Operation | Response |
 |---|---|
 | `GET /health/live` | Process liveness; 200 |
+| `GET /internal/metrics` | Private container-network Prometheus text metrics; explicitly denied404 at gateways; no customer authentication or sensitive labels; single-process counters reset on restart |
 | `GET /health/ready` | Real PostgreSQL and Redis checks; 200 ready or 503 degraded |
 | `GET /api/v1/auth-config` | Public authentication mode only; no credentials |
 | `GET /api/v1/me` | Bootstrap: token-bound tenant/organization. OIDC: subject, username and active memberships |
@@ -40,3 +41,10 @@ API-key implementation deployed in Compose schema9; Kubernetes remains schema6: 
 **Implemented in Compose (schema10); Kubernetes remains schema6:** optional `Idempotency-Key` to `POST /api/v1/tickets`:1-128 ASCII letters/digits or `. _ : -`, no spaces. Duplicate header fields400; invalid values422. Scope is the authenticated issuer/subject plus assigned tenant. Repeating the same key and validated payload returns the original201 response snapshot, even if the ticket later changes. Reusing it for different content returns409. Current authorization is checked on every retry. Without the header, each accepted request creates a new ticket. Keys are stored as SHA256 digests; no raw header logging. Records currently persist for the lab lifetime; retention controls remain pending.
 
 Every new ticket atomically inserts one ticket.created outbox event and its creation audit. Events contain IDs/tenant/severity/status/timestamp only, excluding title/description. Runtime rows enforce tenant RLS; idempotency rows also enforce actor scope. The private worker now sends signed events for explicitly enabled tenant subscriptions to the fixed project receiver; see OPERATIONS.md. Existing tickets are not backfilled. Kubernetes stays on the preceding image/schema until its explicit versioned migration gate is implemented.
+
+
+## Private request telemetry
+
+Unexpected application exceptions return500 with `Internal service error`; driver/runtime exception text is withheld. Existing database exceptions remain503. Request IDs are server-generated; client-supplied IDs are ignored. JSON request logs contain UTCtime, service/event, requestID, registeredroute template (or unmatched sentinel), normalizedmethod, status and milliseconds until response headers. Headers, cookies, queries, raw paths, payloads and tenant/user IDs are omitted.
+
+Internal metrics use Prometheus text0.0.4, request counter, response-header latency histogram and telemetry starttimestamp. Labels are normalizedmethod, registeredroute and statusclass; no rawclient values. Successful GET scrapes are excluded; failed scrapes remain observable. Counters reset on process restart; deployment currently uses one Uvicorn worker. This is not full-body/stream latency or multiprocess aggregation.

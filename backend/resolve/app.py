@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .config import Settings
 from .store import Store, IdempotencyConflict, KeyLimit
 from .identity import Validator, InvalidIdentity, IdentityUnavailable
+from .telemetry import Telemetry
 
 
 class TicketCreate(BaseModel):
@@ -146,12 +147,23 @@ def create_app(settings=None):
         request_id = str(uuid4())
         request.state.request_id = request_id
         start = time.perf_counter()
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:
+            # Never export raw exception text, which may include driver credentials.
+            response = JSONResponse(status_code=500,content={'detail':'Internal service error'})
         response.headers['X-Request-ID'] = request_id
         response.headers['Cache-Control'] = 'no-store'
-        # No headers, query strings, credentials, or request bodies in logs.
-        logger.warning('request_id=%s method=%s status=%s duration_ms=%.2f', request_id, request.method, response.status_code, (time.perf_counter() - start) * 1000)
+        route=getattr(request.scope.get('route'),'path',None)
+        if not (route=='/internal/metrics' and request.method=='GET' and response.status_code==200):
+            duration=time.perf_counter()-start
+            app.state.telemetry.observe(request.method,route,response.status_code,duration)
+            logger.warning(app.state.telemetry.log(request_id,request.method,route,response.status_code,duration))
         return response
+
+    @app.get('/internal/metrics')
+    def metrics():
+        return Response(content=app.state.telemetry.render(),headers={'Content-Type':'text/plain; version=0.0.4; charset=utf-8'})
 
     @app.exception_handler(psycopg.Error)
     async def database_error(request, exc):
@@ -283,4 +295,5 @@ def create_app(settings=None):
             raise HTTPException(404, 'Ticket not found')
         return result
 
+    app.state.telemetry=Telemetry([route.path for route in app.routes])
     return app

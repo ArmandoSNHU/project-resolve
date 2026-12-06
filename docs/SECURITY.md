@@ -254,3 +254,10 @@ Actual7permission checks passed with service-account groups; server-dry-run prev
 Project namespace now enforces/warns/audits Restricted Pod Security pinnedv1.37. The migration checks all regular/init/ephemeral containers, nonroot/seccomp/dropALL, no privilege escalation/hostnamespaces/hostports/unmaskedproc and only Restricted-compatible volume types; tokenautomount remainsfalse. Server warnings are refused, providing an additional authoritative admission audit. Existing pods are not retroactively evicted by Pod Security; actual verification confirms their current settings.
 
 lab-budget limits aggregate requested/limited CPU/memory, pods, PVCs and storage. Current podUIDs and26protectedfiles unchanged. Real serverdryrun confirms expected security/quota admission denials. This is not evidence of network isolation, secret encryption at rest, runtime resource-exhaustion recovery or fullK2completion. No persistent test pods or tokens were created.
+
+
+## Request telemetry controls
+
+Private API metrics are unauthenticated inside project container networking and denied at all gateway configs. They contain only bounded service metadata, not customer identifiers. Container-network administrators remain trusted; this is not an authentication boundary against a compromised peer. Successful scrapes do not self-count; failedscrapes do. Separate per-app CollectorRegistry avoids global/test leakage; official client locks protect concurrent increments.
+
+Logs select fields explicitly; clientrequestIDs, rawpaths/queries/headers/bodies and rawexception text never enter JSON requestevents. HTTP500 body is generic; DB503 behavior and tenant authorization preserved. API Docker logs bounded5MiB x3, but centralized logs/traces/retention still pending. Actual CANARY headers/query/path were absent from metrics and APIlogtail;42JSONrecords checked,6responseIDs correlated.26protectedfiles unchanged. No learnercredit or full observability claim.

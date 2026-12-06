@@ -60,6 +60,9 @@ services:
     depends_on: {postgres: {condition: service_healthy}}
     mem_limit: 256m
   api:
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
     build: {context: ., dockerfile: backend/Dockerfile, target: base}
     environment: *api-env
     networks: [edge, data]
