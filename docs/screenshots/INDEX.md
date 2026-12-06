@@ -136,3 +136,6 @@ No exercise run ID applies. Raw originals are retained under ignored `artifacts/
 
 
 [2026-12-06_request-telemetry.png](2026-12-06_request-telemetry.png): captured2026-12-06T07:17:07.752Z,1200x800. Recorded liveCompose metrics/log/outage/reset report; not continuousmonitoring.175backend/236script tests, sixcounterincrements/threepublicdenials,42JSONevents/6correlatedIDs,26protectedfiles unchanged. Playwrightfallback; visually reviewed, no secrets/unrelatedapps. Uncommittedbuild on56f3609. Kubernetes telemetry/centralstack pending; nolearnercredit.
+
+
+[2026-12-06_grafana-live.png](2026-12-06_grafana-live.png): actual Grafana dashboard,1440x1000; capture file timestamp 2026-12-06T07:35:09.828266+00:00. Playwright fallback, visually reviewed, no credentials/unrelated apps. Four panels show real scrape outage/recovery and request/latency series; server-error panel has no data. Uncommitted monitoring build on74fa41e. SHA256 `211ab1bce509eefff88c2e2c431a6295899ef6e63563d29a53e474886d39a93a`. No learner credit.

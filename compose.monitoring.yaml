@@ -1,0 +1,67 @@
+services:
+  api:
+    networks: [edge, data, telemetry]
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    user: '65534:65534'
+    networks: [telemetry]
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=72h, --storage.tsdb.retention.size=1GB, --web.listen-address=0.0.0.0:9090]
+    volumes:
+      - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    read_only: true
+    tmpfs: ['/tmp:size=32m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+    logging: {driver: json-file, options: {max-size: '5m', max-file: '3'}}
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    user: '472:472'
+    networks: [telemetry, monitoring-edge]
+    ports: ['127.0.0.1:3001:3000']
+    environment:
+      GF_SERVER_PROTOCOL: https
+      GF_SERVER_ROOT_URL: https://localhost:3001/
+      GF_SERVER_CERT_FILE: /run/tls/server.crt
+      GF_SERVER_CERT_KEY: /run/tls/server.key
+      GF_SECURITY_ADMIN_USER: resolve-operator
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/admin-password
+      GF_SECURITY_SECRET_KEY__FILE: /run/secrets/signing-key
+      GF_SECURITY_COOKIE_SECURE: 'true'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+      GF_LOG_MODE: console
+      GF_LOG_LEVEL: warn
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infra/monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/dashboards:/etc/resolve-dashboards:ro
+      - ./secrets/monitoring/admin-password:/run/secrets/admin-password:ro
+      - ./secrets/monitoring/signing-key:/run/secrets/signing-key:ro
+      - ./certs/resolve/server.crt:/run/tls/server.crt:ro
+      - ./certs/resolve/server.key:/run/tls/server.key:ro
+    read_only: true
+    tmpfs: ['/tmp:size=64m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+    logging: {driver: json-file, options: {max-size: '5m', max-file: '3'}}
+    restart: unless-stopped
+networks:
+  telemetry: {internal: true}
+  monitoring-edge: {}
+volumes:
+  prometheus-data: {}
+  grafana-data: {}

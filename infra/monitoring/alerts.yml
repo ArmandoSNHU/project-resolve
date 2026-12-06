@@ -1,0 +1,15 @@
+groups:
+  - name: resolve-api
+    rules:
+      - alert: ResolveAPIDown
+        expr: up{job="resolve-api"} == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: Project Resolve API scrape is unavailable
+      - alert: ResolveAPIErrors
+        expr: sum(rate(resolve_http_requests_total{job="resolve-api",status_class="5xx"}[1m])) > 0
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: Project Resolve API returned server errors
