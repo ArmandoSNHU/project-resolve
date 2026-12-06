@@ -313,3 +313,10 @@ Live evidence:17records, including baseline, four faults and each reset, closed 
 Seven new unit tests cover exact manifests, privileged drift, unknown UID refusal, no-I/O default, identity/resource/verb/namespace denial matching, fixed subresource/server-dry-run commands and transport-error failure. Initial missing module failed before implementation. Review regressions then failed1/error1 before correction. Final `Ran 224 tests in 8.411s` / `OK`; focused7testsOK. Backend/frontend/Linux remain the previously recorded runs.
 
 Actual install and repeat retained all resource UIDs. Seven live cases passed:2allowed reads,3explicitForbidden requests,2no subresource authorization checks. Both gateways ready and26protectedfiles unchanged. Evidence: evidence/kubernetes-diagnostic-rbac.json. No independent learner exercise or full K2 completion credit.
+
+
+## Namespace policy tests
+
+Ten new tests cover exactquota/scope/drift, pinned namespace contract, existingpod security and alternate privilege paths, noIO preview, ownership/recreation refusal, server-warning refusal, precise policy denial matching and serverdryrun-only fixtures. Initial missing module failure; review regressions2failures/2errors before fixes; live fixture schema regression1failure before correction. Final `Ran 234 tests in 9.007s` / `OK`, focused10testsOK.
+
+Live5admissioncases passed (oneaccepted/fourpolicyrejections),9existingpods audited, unchangedpod/quotaUIDs,26protectedfiles unchanged, bothgatewaysready. Backend167/frontend37/Linux10 remain preceding runs, not rerun for this infrastructure change. Actual evidence and troubleshooting record are linked from VERIFICATION.md.

@@ -406,3 +406,12 @@ Expected: project pod/service reads succeed; secret list, default-namespace pod 
 diagnostic-reader has get/list/watch on pods/services/events, deployments/replicasets/statefulsets, jobs and endpointslices in project-resolve only. It has no logs/configmaps/secrets/exec/portforward or write grants. Token automount is disabled; no tokens are created and no workloads are changed. Verification uses existing administrator impersonation with the real service-account groups, not a token login. RBAC drift or replaced objects stops repeat operations; inspect and resolve ownership before retrying, never bypass the ledger. No restart is necessary for these authorization objects.
 
 Live install/reapply/seven checks passed; see [RBAC evidence](evidence/kubernetes-diagnostic-rbac.json). This does not complete K2: quotas, further Pod Security controls, enforcing CNI and operational fault/recovery cases remain.
+
+
+## Namespace quota and Restricted Pod Security
+
+`python scripts/kube_policy.py install --dry-run` previews; `install --run` audits existing pod security, applies owned lab-budget quota and upgrades only the recorded namespace to Restricted v1.37 enforce/warn/audit. Fresh namespace creation uses the same policy. Existing namespace updates use UID/resourceVersion-conditional JSON Patch; unknown objects and missing recorded namespaces are refused. Server warnings stop the update. No workload restarts are needed for admission controls.
+
+Quota: requests.cpu3/limits.cpu12; requests.memory6Gi/limits.memory6Gi;20pods,2PVCs,10Gi requested storage. These are admission bounds, not reservations or measured runtime throttling. Existing containers already specify requests/limits; no default resources are injected. Future services require measured capacity planning within this budget.
+
+`python scripts/kube_policy.py verify --run` checks exact labels/quota/UID and existing pod hardening, then server-dry-runs five fixed Pod creations: compliant allowed; privileged/root, hostNetwork, missingseccomp and4CPUrequest rejected by the corresponding policy. No fixtures are persisted, images pulled or pods scheduled. Generic transport/RBAC/schema errors fail acceptance. If an existing pod fails audit or namespace admission emits warnings, inspect its configuration; never bypass guards or remove the quota to hide an issue. See evidence/kubernetes-namespace-policy.json. CNI enforcement and operational fault/rollback cases remain separate work.

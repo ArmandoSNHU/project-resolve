@@ -55,10 +55,13 @@ def environment():
     return env
 
 
-def execute(name,*args,timeout=30):
+def execute_result(name,*args,timeout=30):
     path=binary(name)
     if hashlib.sha256(path.read_bytes()).hexdigest()!=pins()[name]['sha256']:raise ValueError('Tool checksum differs')
-    result=subprocess.run([str(path),*args],cwd=ROOT,env=environment(),capture_output=True,timeout=timeout)
+    return subprocess.run([str(path),*args],cwd=ROOT,env=environment(),capture_output=True,timeout=timeout)
+
+def execute(name,*args,timeout=30):
+    result=execute_result(name,*args,timeout=timeout)
     if result.returncode:raise ValueError('Local tool failed; raw output withheld')
     return result.stdout
 

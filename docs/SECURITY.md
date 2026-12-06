@@ -247,3 +247,10 @@ Fixed target profiles, private IPv4 validation, bounded workers and sanitized fa
 Only diagnostic-reader ServiceAccount/Role/RoleBinding can be managed by the new operator. Exact authorization fields are validated on desired and current objects; wildcards, added rules/subjects, ClusterRole references, token automount and attached credentials are rejected. Existing namespace/cluster identity and resource UID ledger are required. The Role grants namespace metadata reads but no sensitive config/log APIs or mutations. Workload specs/events can still reveal operational configuration; keep literal secrets out of them. Administrator credentials remain necessary to run the verification impersonation and are never exported.
 
 Actual7permission checks passed with service-account groups; server-dry-run prevents a mutation even if the patch unexpectedly becomes allowed. No persistent service-account token was issued. Impersonation proves authorization, not token authentication or network isolation. Namespace baseline Pod Security and existing container restrictions remain; quota/CNI/at-rest encryption and remaining K2 work are not claimed complete.
+
+
+## Namespace admission controls
+
+Project namespace now enforces/warns/audits Restricted Pod Security pinnedv1.37. The migration checks all regular/init/ephemeral containers, nonroot/seccomp/dropALL, no privilege escalation/hostnamespaces/hostports/unmaskedproc and only Restricted-compatible volume types; tokenautomount remainsfalse. Server warnings are refused, providing an additional authoritative admission audit. Existing pods are not retroactively evicted by Pod Security; actual verification confirms their current settings.
+
+lab-budget limits aggregate requested/limited CPU/memory, pods, PVCs and storage. Current podUIDs and26protectedfiles unchanged. Real serverdryrun confirms expected security/quota admission denials. This is not evidence of network isolation, secret encryption at rest, runtime resource-exhaustion recovery or fullK2completion. No persistent test pods or tokens were created.

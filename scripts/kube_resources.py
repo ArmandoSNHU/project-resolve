@@ -12,7 +12,10 @@ IMAGES={
 ALLOWED={'Secret':{'database','realm-seed','web-tls','webhook-worker-v1','webhook-receiver-v1'},'ConfigMap':{'web-config','initialize-code'},'PersistentVolumeClaim':{'postgres-data'},
  'Service':{'postgres','redis','keycloak','api','web','webhook-receiver'},'StatefulSet':{'postgres'},
  'Deployment':{'redis','keycloak','api','web','webhook-worker','webhook-receiver'},'Job':{'initialize-v1','migrate-v10'},
- 'ServiceAccount':{'diagnostic-reader'},'Role':{'diagnostic-reader'},'RoleBinding':{'diagnostic-reader'}}
+ 'ServiceAccount':{'diagnostic-reader'},'Role':{'diagnostic-reader'},'RoleBinding':{'diagnostic-reader'},'ResourceQuota':{'lab-budget'}}
+
+def namespace_quota():
+    return resource('ResourceQuota','lab-budget',{'hard':{'requests.cpu':'3','limits.cpu':'12','requests.memory':'6Gi','limits.memory':'6Gi','pods':'20','persistentvolumeclaims':'2','requests.storage':'10Gi'}})
 
 def diagnostic_rbac():
     name='diagnostic-reader';base={'apiVersion':'rbac.authorization.k8s.io/v1','metadata':metadata(name)}
@@ -108,6 +111,7 @@ def validate(item):
     if kind not in ALLOWED or meta.get('name') not in ALLOWED[kind] or meta.get('namespace')!=NAMESPACE:raise ValueError('Unapproved resource scope')
     if meta.get('labels',{}).get('app.kubernetes.io/managed-by')!=OWNER:raise ValueError('Unowned desired resource')
     if kind in ('ServiceAccount','Role','RoleBinding'):validate_diagnostic_rbac(item)
+    if kind=='ResourceQuota' and (item.get('apiVersion')!='v1' or item.get('spec')!=namespace_quota()['spec']):raise ValueError('Resource quota drift refused')
     if kind=='Service' and (item['spec'].get('type')!='ClusterIP' or item['spec'].get('externalIPs') or any('nodePort' in p for p in item['spec']['ports'])):raise ValueError('External service refused')
     if kind in ('StatefulSet','Deployment','Job'):
         pod=item['spec']['template']['spec']

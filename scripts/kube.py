@@ -118,18 +118,42 @@ def available_port():
     with socket.socket() as listener:listener.bind(('127.0.0.1',16443))
 
 
+def namespace_manifest():
+    labels={'app.kubernetes.io/part-of':NAME}
+    for mode in ('enforce','warn','audit'):
+        labels['pod-security.kubernetes.io/'+mode]='restricted'
+        labels['pod-security.kubernetes.io/'+mode+'-version']='v1.37'
+    return {'apiVersion':'v1','kind':'Namespace','metadata':{'name':NAME,'labels':labels}}
+
+def validate_namespace_current(current,state):
+    saved=state.get('namespace_uid')
+    if current is None:
+        if saved:raise ValueError('Recorded namespace missing; recovery required')
+    elif not saved or current['metadata'].get('uid')!=saved or current['metadata'].get('labels',{}).get('app.kubernetes.io/part-of')!=NAME:
+        raise ValueError('Unowned namespace')
+
+def namespace_request(*args):
+    result=kube_tools.execute_result('kubectl','--kubeconfig',str(kubeconfig()),'--context',CONTEXT,'--namespace',NAME,'--request-timeout=10s',*args)
+    if result.returncode or result.stderr.strip():raise ValueError('Namespace update rejected or produced warnings; inspect existing pod policy')
+    return result.stdout
+
 def namespace():
     manifest=ROOT/'infra/kubernetes/namespace.json';value=json.loads(manifest.read_text())
-    expected={'apiVersion':'v1','kind':'Namespace','metadata':{'name':NAME,'labels':{'app.kubernetes.io/part-of':NAME,'pod-security.kubernetes.io/enforce':'baseline'}}}
+    expected=namespace_manifest()
     if value!=expected:raise ValueError('Unexpected namespace manifest')
     existing=kubectl('get','namespace',NAME,'--ignore-not-found=true','-o','json')
     state=owned()
-    if existing:
-        current=json.loads(existing)
-        if current['metadata'].get('labels',{}).get('app.kubernetes.io/part-of')!=NAME or state.get('namespace_uid') not in (None,current['metadata']['uid']):raise ValueError('Unowned namespace')
-    kubectl('apply','--dry-run=server','-f',str(manifest))
-    kubectl('apply','-f',str(manifest))
-    state['namespace_uid']=json.loads(kubectl('get','namespace',NAME,'-o','json'))['metadata']['uid'];save(state)
+    current=json.loads(existing) if existing else None
+    validate_namespace_current(current,state)
+    if current:
+        labels={**current['metadata'].get('labels',{}),**expected['metadata']['labels']}
+        patch=[{'op':'test','path':'/metadata/uid','value':state['namespace_uid']},{'op':'test','path':'/metadata/resourceVersion','value':current['metadata']['resourceVersion']},{'op':'add','path':'/metadata/labels','value':labels}]
+        args=['patch','namespace',NAME,'--type=json','--patch',json.dumps(patch)]
+    else:args=['create','-f',str(manifest)]
+    namespace_request(*args,'--dry-run=server','-o','json')
+    guard()
+    result=json.loads(namespace_request(*args,'-o','json'))
+    if not current:state['namespace_uid']=result['metadata']['uid'];save(state)
 
 
 def record_identity(state,digest,system_uid):

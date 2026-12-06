@@ -3,6 +3,14 @@
   "kind": "Namespace",
   "metadata": {
     "name": "project-resolve",
-    "labels": {"app.kubernetes.io/part-of": "project-resolve", "pod-security.kubernetes.io/enforce": "baseline"}
+    "labels": {
+      "app.kubernetes.io/part-of": "project-resolve",
+      "pod-security.kubernetes.io/enforce": "restricted",
+      "pod-security.kubernetes.io/enforce-version": "v1.37",
+      "pod-security.kubernetes.io/warn": "restricted",
+      "pod-security.kubernetes.io/warn-version": "v1.37",
+      "pod-security.kubernetes.io/audit": "restricted",
+      "pod-security.kubernetes.io/audit-version": "v1.37"
+    }
   }
 }
