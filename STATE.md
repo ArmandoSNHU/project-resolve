@@ -4,9 +4,9 @@
 
 **Full-auto authorization - 2026-12-02:** Continue project implementation, testing, documentation and sequential feature-branch commits/pushes. Preserve secrets, certificates, volumes and application data. Project AGENTS.md owns durable safety rules.
 
-Coordination: **Working: namespace quota/Restricted Pod Security verified; saving layer (2026-12-06).** Final234testsOK;5actualadmissionchecks pass;9podUIDs/quotaUID unchanged,26protectedfiles unchanged, bothgatewaysready. Next continue K2 operational/CNI and observability; fullgoal remains active.
+Coordination: **Working: namespace policy d3289a5 pushed and remote verified (2026-12-06).** Final234testsOK;5actualadmissionchecks pass;9podUIDs/quotaUID unchanged,26protectedfiles unchanged, bothgatewaysready. Next continue K2 operational/CNI and observability; fullgoal remains active. Final PDF user guide is required after project completion and verification; see PROJECT_SPEC.md.
 
-**Next:** Save/push namespace policy, continue K2 operational fault/recovery and compatible enforcing CNI, then observability/simulator/customer scenarios/release. User requires continuous completion with actual runtime validation; no routine approval stops. Do not claim full project or learner completion from infrastructure checks.
+**Next:** Continue K2 operational fault/recovery and compatible enforcing CNI, then observability/simulator/customer scenarios/release. Produce and inspect the PDF user guide after final verification. User requires continuous completion with actual runtime validation; no routine approval stops. Do not claim full project or learner completion from infrastructure checks.
 
 
 Live auth is **oidc**. Approved CurrentUser CA import completed; normal system trust and HTTPS browser navigation pass. Canonical origin https://localhost:8443; HTTP8088 redirects to that fixed root. Existing .env, certificates, identity passwords, database volumes and app rows preserved. Original six fixture identities remain with completed synthetic profiles; additional federated Cedar and operator-provisioned Harbor identities are documented below. Support audit records were added intentionally. Cedar membership revoke/restore check restored its original active state.

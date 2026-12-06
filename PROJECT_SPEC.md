@@ -67,6 +67,8 @@ Do not immediately reveal root causes. Keep solutions in a separate instructor m
 
 ## Portfolio deliverables
 
+User addition, December6,2026: after implementation is complete and verified, deliver a PDF user guide explaining how to use Project Resolve and its functions. Cover setup/startup, login and roles, feature workflows, integrations, diagnostics, monitoring, exercises, troubleshooting, backup/recovery and safe shutdown. Include reviewed screenshots from the verified running system, tested commands, a contents section and the tested release/commit. Keep credentials and instructor-only solutions out of the general user guide. Render and inspect the final PDF before delivery; a draft does not satisfy this requirement.
+
 Professional README; architecture diagrams; network topology; API documentation; customer implementation guides; troubleshooting runbooks; incident case studies; sample discovery documents; sample architecture proposals; automated test results; portfolio demonstration instructions; competency matrix linking completed exercises to engineering skills.
 
 Distinguish illustrative templates and planned exercises from executed case studies and measured results.
