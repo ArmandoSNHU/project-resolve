@@ -332,3 +332,8 @@ Final backend `175 passed, 1 warning in 22.47s`; scripts `Ran 236 tests in 7.583
 ## Private monitoring — 2026-12-06
 
 Script suite: `Ran 248 tests in 8.898s` / `OK` (12 monitoring tests). Covers dry default, stable/partial credentials, fixed request boundaries, runtime ownership/publication, OIDC preservation, scrape redirects and bounded history. Red regressions preceded fixes. Actual promtool config/rules check passed. Live tests: HTTPS health, anonymous401, provisioned dashboard and up1; API stop alert firing/reset clearing; monitoring restart preserving13 historical samples and2 credentials;26 original protected files unchanged, both gateways ready. Browser login/dashboard and screenshot reviewed. Backend175/frontend37/Linux10 are previous runs, not repeated for this infrastructure-only layer. Retention expiry/pressure and Kubernetes parity remain pending.
+
+
+## OTel source instrumentation — 2026-12-06
+
+`184 passed, 2 warnings in 20.73s` in rebuilt backend container, including real isolated-PostgreSQL child span under API request; no skips. Nine new cases cover safe SDK logs/spans, concurrent roots, ignored client trace/baggage, fixed destinations/redirects, disabled mode, environment injection, exporter failure and sanitized SDK diagnostics. Initial missing module and two raw-diagnostic regressions failed before fixes. Full scripts: `Ran 248 tests in 8.362s` / `OK`. Both existing gateways ready and26protectedfiles unchanged. No live OTLP delivery, worker/receiver propagation or retention claim; those remain Phase5 acceptance work.

@@ -1,4 +1,5 @@
 from contextlib import contextmanager
+from .observability import Observability
 import hashlib
 import hmac
 import secrets
@@ -52,20 +53,26 @@ class Store:
         from uuid import UUID
         match=re.fullmatch(r'rslv_([0-9a-f]{32})\.[A-Za-z0-9_-]{43}',token)
         if not match:return None
-        with psycopg.connect(self.database_url,connect_timeout=3,row_factory=dict_row) as conn:
+        with self.connection(self.database_url,connect_timeout=3,row_factory=dict_row) as conn:
             conn.execute("SELECT set_config('app.integration_key_id',%s,true)",(str(UUID(hex=match[1])),))
             conn.execute("SET LOCAL statement_timeout = '5s'")
             row=conn.execute('SELECT id,tenant_id,scopes,secret_hash FROM integration_keys WHERE id=%s AND revoked_at IS NULL AND expires_at>now()',(UUID(hex=match[1]),)).fetchone()
             if not row or not hmac.compare_digest(row.pop('secret_hash'),hashlib.sha256(token.encode()).hexdigest()):return None
             return row
 
-    def __init__(self, database_url):
+    def __init__(self, database_url, *, observability=None):
         self.database_url = database_url
+        self.observability=observability or Observability('resolve-api')
+
+    @contextmanager
+    def connection(self,*args,**kwargs):
+        with self.observability.span('db.transaction'):
+            with psycopg.connect(*args,**kwargs) as conn:yield conn
 
     @contextmanager
     def tenant(self, tenant_id):
         # Transaction-local context and fresh connections avoid leaked tenant state.
-        with psycopg.connect(self.database_url, connect_timeout=3, row_factory=dict_row) as conn:
+        with self.connection(self.database_url, connect_timeout=3, row_factory=dict_row) as conn:
             conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
             conn.execute("SET LOCAL statement_timeout = '5s'")
             for field in ('issuer','subject','role'):
@@ -73,7 +80,7 @@ class Store:
             yield conn
 
     def memberships(self, issuer, subject):
-        with psycopg.connect(self.database_url,connect_timeout=3,row_factory=dict_row) as conn:
+        with self.connection(self.database_url,connect_timeout=3,row_factory=dict_row) as conn:
             conn.execute("SELECT set_config('app.issuer',%s,true),set_config('app.subject',%s,true)",(issuer,subject))
             return conn.execute('SELECT tenant_id,role FROM memberships WHERE active ORDER BY tenant_id').fetchall()
 
@@ -83,7 +90,7 @@ class Store:
 
     def ping(self):
         try:
-            with psycopg.connect(self.database_url, connect_timeout=3) as conn:
+            with self.connection(self.database_url, connect_timeout=3) as conn:
                 conn.execute('SELECT 1 FROM tickets LIMIT 0')
                 conn.execute('SELECT 1 FROM organizations LIMIT 0')
             return True

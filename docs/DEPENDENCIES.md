@@ -47,3 +47,8 @@ infra/kubernetes/versions.json owns exact Windows amd64 binary hashes/URLs and n
 ## Request telemetry client (2026-12-06)
 
 prometheus-client0.26.0 selected from official [PyPI version metadata](https://pypi.org/pypi/prometheus-client/0.26.0/json), Python>=3.9, Apache-2.0, no mandatory transitive dependencies. Exact wheel/sdist SHA256s added to both existing locks without changing prior pins. Built on pinned Python3.12.16; full backend175tests pass, including exposition parser/actualcounter acceptance inside runningAPI. Official [instrumentation guidance](https://prometheus.io/docs/practices/instrumentation/) informs bounded route labels; [textformat](https://prometheus.io/docs/instrumenting/exposition_formats/) matches endpoint content type. Monitoring server/collector images are not yet installed by this layer.
+
+
+## Explicit OTel SDK (2026-12-06)
+
+Official PyPI metadata selected [opentelemetry-sdk1.46.1](https://pypi.org/project/opentelemetry-sdk/1.46.1/) and [OTLP HTTP exporter1.46.1](https://pypi.org/project/opentelemetry-exporter-otlp-proto-http/1.46.1/), Python>=3.10. Regenerated both hash locks with project-local pip-compile on Python3.12.10; container hash install and184tests passed on pinned Python3.12.16. Existing direct versions retained; OTel API aligned from1.45.3 to1.46.1 and matching exporter/protobuf/requests dependencies added. FastAPI currently imports the deprecated OTel _logs alias, producing a warning; explicit project code uses the new logs namespace. Starlette TestClient also retains its prior httpx deprecation warning. No vulnerability audit claim.

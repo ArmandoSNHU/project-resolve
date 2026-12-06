@@ -1,0 +1,116 @@
+{
+  "scope": "source instrumentation with actual SDK and isolated PostgreSQL; live export not enabled",
+  "backend": "184 passed, 2 warnings in 20.73s",
+  "scripts": "Ran 248 tests in 8.362s / OK",
+  "actual_database_span_parentage": true,
+  "canary_and_exporter_failure_regressions": true,
+  "protected_files_unchanged": 26,
+  "gateways": {
+    "compose": {
+      "schema_version": 1,
+      "checked_at": "2026-12-06T07:54:10.811547+00:00",
+      "vantage": "host-loopback",
+      "target": "compose",
+      "origin": "https://localhost:8443",
+      "path": "/health/ready",
+      "trust": "project-ca",
+      "dry_run": false,
+      "ok": true,
+      "checks": [
+        {
+          "layer": "dns",
+          "checked_at": "2026-12-06T07:54:10.811573+00:00",
+          "status": "pass",
+          "code": "resolved",
+          "addresses": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "elapsed_ms": 10.88
+        },
+        {
+          "layer": "tcp",
+          "checked_at": "2026-12-06T07:54:10.822472+00:00",
+          "status": "pass",
+          "code": "connected",
+          "address": "127.0.0.1",
+          "port": 8443,
+          "elapsed_ms": 18.829
+        },
+        {
+          "layer": "tls",
+          "checked_at": "2026-12-06T07:54:10.841317+00:00",
+          "status": "pass",
+          "code": "verified",
+          "protocol": "TLSv1.3",
+          "certificate_sha256": "f2ec8265268eb9c3811b131e1b9263a954e8503f03273c5b51af13029335e04b",
+          "not_after": "Mar  2 03:05:53 2027 GMT",
+          "elapsed_ms": 12.909
+        },
+        {
+          "layer": "http",
+          "checked_at": "2026-12-06T07:54:10.854236+00:00",
+          "status": "pass",
+          "http_status": 200,
+          "code": "ready",
+          "elapsed_ms": 21.211
+        }
+      ],
+      "elapsed_ms": 64.119
+    },
+    "kubernetes": {
+      "schema_version": 1,
+      "checked_at": "2026-12-06T07:54:11.141574+00:00",
+      "vantage": "host-loopback",
+      "target": "kubernetes",
+      "origin": "https://localhost:9443",
+      "path": "/health/ready",
+      "trust": "project-ca",
+      "dry_run": false,
+      "ok": true,
+      "checks": [
+        {
+          "layer": "dns",
+          "checked_at": "2026-12-06T07:54:11.141601+00:00",
+          "status": "pass",
+          "code": "resolved",
+          "addresses": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "elapsed_ms": 11.807
+        },
+        {
+          "layer": "tcp",
+          "checked_at": "2026-12-06T07:54:11.153426+00:00",
+          "status": "pass",
+          "code": "connected",
+          "address": "127.0.0.1",
+          "port": 9443,
+          "elapsed_ms": 0.575
+        },
+        {
+          "layer": "tls",
+          "checked_at": "2026-12-06T07:54:11.154008+00:00",
+          "status": "pass",
+          "code": "verified",
+          "protocol": "TLSv1.3",
+          "certificate_sha256": "4a07aac7b61e5f0244e6ffcb0115d0ae0deec843f0cb15e5d330038a20195af1",
+          "not_after": "Mar  2 18:55:51 2027 GMT",
+          "elapsed_ms": 12.664
+        },
+        {
+          "layer": "http",
+          "checked_at": "2026-12-06T07:54:11.166684+00:00",
+          "status": "pass",
+          "http_status": 200,
+          "code": "ready",
+          "elapsed_ms": 23.005
+        }
+      ],
+      "elapsed_ms": 48.345
+    }
+  },
+  "live_collector_validation": false,
+  "learner_exercise_credit": false
+}

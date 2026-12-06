@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import hmac
 import logging
 import time
@@ -16,6 +17,7 @@ from .config import Settings
 from .store import Store, IdempotencyConflict, KeyLimit
 from .identity import Validator, InvalidIdentity, IdentityUnavailable
 from .telemetry import Telemetry
+from .observability import Observability
 
 
 class TicketCreate(BaseModel):
@@ -82,10 +84,15 @@ class TenantAccess(str):
         value.issuer=issuer;value.subject=subject;value.role=role
         return value
 
-def create_app(settings=None):
+def create_app(settings=None, *, observability=None):
     settings = settings or Settings.from_env()
-    app = FastAPI(title='Project Resolve API', version='0.1.0', docs_url=None, redoc_url=None)
-    store = Store(settings.database_url)
+    observability=observability or Observability.from_env('resolve-api')
+    @asynccontextmanager
+    async def lifespan(app):
+        try:yield
+        finally:observability.shutdown()
+    app = FastAPI(lifespan=lifespan,title='Project Resolve API', version='0.1.0', docs_url=None, redoc_url=None)
+    store = Store(settings.database_url,observability=observability)
     cache = redis.Redis.from_url(settings.redis_url, socket_connect_timeout=2, socket_timeout=2)
     bearer = HTTPBearer(auto_error=False)
     logger = logging.getLogger('resolve.requests')
@@ -144,22 +151,25 @@ def create_app(settings=None):
 
     @app.middleware('http')
     async def request_log(request, call_next):
-        request_id = str(uuid4())
-        request.state.request_id = request_id
-        start = time.perf_counter()
-        try:
-            response = await call_next(request)
-        except Exception:
-            # Never export raw exception text, which may include driver credentials.
-            response = JSONResponse(status_code=500,content={'detail':'Internal service error'})
-        response.headers['X-Request-ID'] = request_id
-        response.headers['Cache-Control'] = 'no-store'
-        route=getattr(request.scope.get('route'),'path',None)
-        if not (route=='/internal/metrics' and request.method=='GET' and response.status_code==200):
-            duration=time.perf_counter()-start
-            app.state.telemetry.observe(request.method,route,response.status_code,duration)
-            logger.warning(app.state.telemetry.log(request_id,request.method,route,response.status_code,duration))
-        return response
+        with observability.span('http.request',root=True):
+            request_id = str(uuid4())
+            request.state.request_id = request_id
+            start = time.perf_counter()
+            try:
+                response = await call_next(request)
+            except Exception:
+                # Never export raw exception text, which may include driver credentials.
+                response = JSONResponse(status_code=500,content={'detail':'Internal service error'})
+            response.headers['X-Request-ID'] = request_id
+            response.headers['Cache-Control'] = 'no-store'
+            route=getattr(request.scope.get('route'),'path',None)
+            if not (route=='/internal/metrics' and request.method=='GET' and response.status_code==200):
+                duration=time.perf_counter()-start
+                app.state.telemetry.observe(request.method,route,response.status_code,duration)
+                logger.warning(app.state.telemetry.log(request_id,request.method,route,response.status_code,duration))
+            if not (route=='/internal/metrics' and request.method=='GET' and response.status_code==200):
+                observability.request(request.method,route,response.status_code,request_id)
+            return response
 
     @app.get('/internal/metrics')
     def metrics():
@@ -296,4 +306,5 @@ def create_app(settings=None):
         return result
 
     app.state.telemetry=Telemetry([route.path for route in app.routes])
+    observability.routes=app.state.telemetry.routes
     return app
